@@ -32,3 +32,6 @@ export const TAX = [
   { label: 'Holder sharing', pct: 15 },
   { label: 'Burn', pct: 5 },
 ];
+
+// shortcut: placeholder until the $DPFI token is deployed; set the real contract address here.
+export const CONTRACT_ADDRESS = '-';

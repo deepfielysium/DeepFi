@@ -83,8 +83,8 @@ button { font: inherit; }
 .announce .link-arrow { color: var(--mint-200); }
 
 /* Hero */
-.hero { position: relative; min-height: clamp(700px, 92vh, 880px); overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 70% 60%, #f3fbf2 0, transparent 60%), linear-gradient(#d4efda, #bfe6c9); }
-.hero-art { position: absolute; right: max(0px, calc(50% - 720px)); bottom: 2%; width: min(60%, 880px); z-index: -1; }
+.hero { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding-bottom: 36px; background: radial-gradient(ellipse at 50% 78%, #f3fbf2 0, transparent 55%), linear-gradient(#d4efda, #bfe6c9); }
+.hero-art { width: min(100% - 32px, 780px); margin: clamp(8px, 2vw, 24px) 0 clamp(-56px, -5vw, -12px); }
 .hero-art svg { overflow: visible; }
 .iso-art { display: inline-block; vertical-align: middle; }
 .iso-art svg { width: 100%; height: 100%; }
@@ -112,12 +112,20 @@ button { font: inherit; }
 .nav-menu a { display: block; padding: 11px 12px; border-radius: 8px; text-decoration: none; }
 .nav-menu a:hover { background: var(--mint-50); }
 
-.hero-copy { padding-top: clamp(40px, 8vh, 96px); }
-.hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.7rem); line-height: 1.04; letter-spacing: -0.03em; max-width: 12.5em; }
+.hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: clamp(32px, 6vh, 72px); }
+.hero h1 { font-size: clamp(2.4rem, 5.6vw, 4.6rem); line-height: 1.04; letter-spacing: -0.03em; }
 .hero h1 strong { display: block; font-weight: 700; }
-.hero h1 span { display: block; font-weight: 300; max-width: 9.5em; }
-.hero-copy > p { margin-top: 26px; max-width: 34em; font-size: 1.12rem; color: var(--ink-2); }
-.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 28px; margin-top: 34px; }
+.hero h1 span { display: block; font-weight: 300; }
+.hero-copy > p { margin-top: 20px; max-width: 38em; font-size: 1.12rem; color: var(--ink-2); }
+.hero-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.ca-btn {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 8px 8px 10px; border-radius: 12px; cursor: pointer;
+  background: rgb(255 255 255 / 0.7); border: 1px solid rgb(15 42 31 / 0.14); color: var(--ink); transition: border-color 0.2s, background 0.2s;
+}
+.ca-btn:hover { border-color: var(--ink); background: var(--card); }
+.ca-tag { font-family: var(--font-pixel), monospace; font-size: 0.8rem; background: var(--ink); color: var(--mint-200); padding: 4px 8px 3px; border-radius: 6px; }
+.ca-addr { min-width: 3ch; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-copy { font-size: 0.85rem; font-weight: 600; padding: 7px 10px; border-radius: 8px; background: var(--mint-100); }
 
 .btn-primary {
   display: inline-flex; align-items: center; gap: 18px; text-decoration: none; font-weight: 600;
@@ -129,7 +137,7 @@ button { font: inherit; }
 .btn-primary:hover .btn-chip { transform: translateX(2px); }
 
 .hero-receipt {
-  position: absolute; right: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 10px;
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 4px;
   font-family: var(--font-pixel), monospace; font-size: 0.85rem; background: rgb(255 255 255 / 0.85);
   padding: 8px 14px; border-radius: 8px; animation: appear 0.5s 6.2s both;
 }
@@ -325,10 +333,7 @@ button { font: inherit; }
 
 /* Phone */
 @media (max-width: 680px) {
-  .hero { min-height: 0; padding-bottom: 72px; display: flex; flex-direction: column; }
-  .hero-art { position: relative; right: auto; bottom: auto; width: 112%; margin: 12px -6% 0; z-index: 0; order: 2; }
   .hero-copy > p { font-size: 1.02rem; }
-  .hero-receipt { left: 16px; right: auto; bottom: 16px; }
   .btn-nav { padding: 11px 14px; }
   .updates { grid-template-columns: 1fr; gap: 16px; }
   .updates-head { flex-direction: row; align-items: center; }
@@ -342,6 +347,7 @@ button { font: inherit; }
   .orbit-map { height: auto; display: grid; gap: 12px; }
   .orbit-lines { display: none; }
   .orbit-core { position: relative; left: auto; top: auto; transform: none; padding: 32px 0 20px; }
+  .orbit-core::before { inset: -10px 0 -10px; }
   .duty { position: relative; inset: auto; }
   .console li { grid-template-columns: 1fr; gap: 2px; }
   .tax-art { position: static; margin-top: 20px; }

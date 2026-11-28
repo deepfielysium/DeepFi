@@ -31,7 +31,7 @@ const CARD_O: Pt = [26, -34, 14];
 const ROBOT_FROM: Pt = [150, -90, 120];
 
 const P = k.fitProjection(
-  [[-130, -100, -90], [140, 100, -90], [-130, 100, 0], [140, -100, 0], [HOVER[0], HOVER[1], HOVER[2] + 80], [CARD_O[0] + 60, CARD_O[1], 40]],
+  [[-130, -100, -90], [140, 100, -90], [-130, 100, 0], [140, -100, 0], [HOVER[0], HOVER[1], HOVER[2] + 62], [CARD_O[0] + 60, CARD_O[1], 40]],
   W,
   H,
   { pad: 16, azimuth: 45 },

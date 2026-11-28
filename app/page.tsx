@@ -3,7 +3,8 @@ import IsoArt from '@/components/IsoArt';
 import UpdatesRail, { Arrow } from '@/components/UpdatesRail';
 import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/LineIcons';
 import Logo from '@/components/Logo';
-import { LATEST_EPOCH, SHIFT_LOG, STATS, TAX } from '@/lib/site';
+import CopyCA from '@/components/CopyCA';
+import { CONTRACT_ADDRESS, LATEST_EPOCH, SHIFT_LOG, STATS, TAX } from '@/lib/site';
 
 const NAV = ['Protocol', 'Mining', 'Foreman', 'Docs', 'Transparency'];
 const NAV_HREF: Record<string, string> = { Mining: '/app', Foreman: '#foreman', Transparency: '/app/treasury' };
@@ -79,7 +80,6 @@ export default function Home() {
       </div>
 
       <header className="hero">
-        <HeroScene />
         <nav className="nav wrap" aria-label="Main">
           <Logo />
           <ul className="nav-links">
@@ -107,12 +107,14 @@ export default function Home() {
             <strong>Mine with an AI foreman.</strong>
             <span>Keep every shift on record.</span>
           </h1>
-          <p>Lock $DPFI, build mining power over 21 days and earn NVDA every hour. The Foreman agent settles epochs, plans your claims and reports the treasury. You sign every move.</p>
+          <p>Lock $DPFI and earn NVDA every hour. You sign, the agent keeps the shift.</p>
           <div className="hero-actions">
             <ButtonPrimary>Start mining</ButtonPrimary>
-            <a href="#" className="link-arrow on-hero">Read the whitepaper</a>
+            <CopyCA address={CONTRACT_ADDRESS} />
           </div>
         </div>
+
+        <HeroScene />
 
         <p className="hero-receipt" aria-live="polite">
           <span className="dot" /> Epoch {LATEST_EPOCH.id} settled · {LATEST_EPOCH.pool}
