@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import VoxelArt from './VoxelArt';
-import type { Model } from './VoxelArt';
+import IsoArt from './IsoArt';
+import type { Model } from './IsoArt';
 
 type Update = { title: string; model: Model; href: string };
 
@@ -27,7 +27,7 @@ export default function UpdatesRail({ items }: { items: Update[] }) {
         {items.map((u) => (
           <a key={u.title} href={u.href} className="update-card">
             <span className="update-art">
-              <VoxelArt model={u.model} box={84} />
+              <IsoArt model={u.model} box={96} />
             </span>
             <span className="update-body">
               <span className="update-title">{u.title}</span>

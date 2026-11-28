@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Hanken_Grotesk, Pixelify_Sans } from 'next/font/google';
+import '@/lib/iso/iso.css';
+import '@/lib/iso/theme.css';
 import './globals.css';
 
 const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-sans' });

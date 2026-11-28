@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import VoxelArt from '@/components/VoxelArt';
+import IsoArt from '@/components/IsoArt';
 import { useMiner } from '@/components/dapp/MinerProvider';
 import { STATS } from '@/lib/site';
 import {
@@ -21,7 +21,7 @@ export default function MinePage() {
     return (
       <main className="wrap app-main">
         <section className="gate">
-          <VoxelArt model="agent" box={150} />
+          <IsoArt model="agent" box={150} />
           <h1>Start your shift</h1>
           <p>Connect a wallet on Robinhood Chain to lock $DPFI, watch your mining power ramp and claim NVDA every hour.</p>
           <button type="button" className="btn-solid" onClick={connect} disabled={!!busy}>
@@ -107,7 +107,7 @@ function LockCard({ pos, now }: { pos: Position; now: number }) {
           <h2 id="lock-title">{activeLock(pos) ? 'Top up your lock' : 'Lock $DPFI'}</h2>
           <p>Up to 20M per wallet. Power ramps to 100% over 21 days.</p>
         </div>
-        <VoxelArt model="lock" box={56} />
+        <IsoArt model="lock" box={72} />
       </div>
       <form
         onSubmit={(e) => {
@@ -153,7 +153,7 @@ function RampCard({ pos, now }: { pos: Position; now: number }) {
           <h2 id="ramp-title">Power ramp</h2>
           <p>{activeLock(pos) ? `Full power on ${date(pos.lockStart + (RULES.rampDays - 1) * DAY)}` : 'Lock $DPFI to start the ramp'}</p>
         </div>
-        <VoxelArt model="ramp" box={56} />
+        <IsoArt model="ramp" box={72} />
       </div>
       <svg viewBox="0 0 320 140" className="ramp-chart" role="img" aria-label={`Mining power ramps to 100% on day 21, then unlocks 10% a day until day 31. You are on day ${day}.`}>
         <rect x={x(21)} y={y(1) - 8} width={x(31) - x(21)} height={y(0) - y(1) + 8} className="ramp-unlock" />
@@ -219,7 +219,7 @@ function ClaimCard({ pos, pending }: { pos: Position; pending: number }) {
           <h2 id="claim-title">Claim NVDA</h2>
           <p>{fmt(pos.claimed, 4)} NVDA claimed to date</p>
         </div>
-        <VoxelArt model="coins" box={56} />
+        <IsoArt model="coins" box={72} />
       </div>
       <p className="claim-total">
         {nvda(pending)} <small>NVDA from {list.length} epoch{list.length === 1 ? '' : 's'}</small>
@@ -265,7 +265,7 @@ function ForemanCard({ pos, now, pending, left }: { pos: Position; now: number; 
   return (
     <section className="panel foreman" aria-labelledby="foreman-title">
       <div className="foreman-head">
-        <VoxelArt model="agent" box={84} />
+        <IsoArt model="agent" box={96} theme="dark" />
         <div>
           <span className="pixel-tag">Foreman</span>
           <h2 id="foreman-title">On shift for you</h2>

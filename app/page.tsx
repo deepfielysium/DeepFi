@@ -1,5 +1,5 @@
 import HeroScene from '@/components/HeroScene';
-import VoxelArt from '@/components/VoxelArt';
+import IsoArt from '@/components/IsoArt';
 import UpdatesRail, { Arrow } from '@/components/UpdatesRail';
 import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/LineIcons';
 import Logo from '@/components/Logo';
@@ -155,7 +155,7 @@ export default function Home() {
               <article key={p.title} className="card problem">
                 <div className="problem-art">
                   <Orbit variant={p.orbit} />
-                  <VoxelArt model={p.model} box={130} />
+                  <IsoArt model={p.model} box={160} />
                 </div>
                 <h3>{p.title}</h3>
                 <p>{p.body}</p>
@@ -204,13 +204,13 @@ export default function Home() {
               <path d="M300 210 L120 90 M300 210 L480 90 M300 210 L120 330 M300 210 L480 330" strokeDasharray="2 4" />
             </svg>
             <div className="orbit-core">
-              <VoxelArt model="agent" box={150} />
+              <IsoArt model="agent" box={150} />
               <span className="pixel-tag">Foreman</span>
             </div>
             {DUTIES.map((d) => (
               <div key={d.name} className={`duty duty-${d.pos}`}>
                 <span className="duty-art">
-                  <VoxelArt model={d.model} box={48} />
+                  <IsoArt model={d.model} box={56} />
                 </span>
                 <span>
                   <strong>{d.name}</strong>
@@ -226,7 +226,7 @@ export default function Home() {
             <h2 className="h2">The DeepFi advantage</h2>
             <p className="lead">An agent that works the night shift, on a protocol that turns its trading tax into real GPUs.</p>
             <div className="adv-art">
-              <VoxelArt model="gpu" box={260} />
+              <IsoArt model="gpu" box={380} />
             </div>
           </div>
           <div className="accordion">
@@ -270,7 +270,7 @@ export default function Home() {
                 ))}
               </ul>
               <div className="tax-art">
-                <VoxelArt model="pie" box={150} />
+                <IsoArt model="pie" box={170} />
               </div>
             </div>
           </div>
@@ -312,7 +312,7 @@ export default function Home() {
             {RESOURCES.map((r) => (
               <a key={r.title} href="#" className="card resource">
                 <span className="resource-art">
-                  <VoxelArt model={r.model} box={150} />
+                  <IsoArt model={r.model} box={190} />
                 </span>
                 <span className="pixel-tag">{r.tag}</span>
                 <span className="resource-title">{r.title}</span>
@@ -332,7 +332,7 @@ export default function Home() {
               <ButtonPrimary>Start mining</ButtonPrimary>
             </div>
             <div className="cta-art">
-              <VoxelArt model="agent" box={280} />
+              <IsoArt model="agent" box={280} />
             </div>
           </div>
         </section>

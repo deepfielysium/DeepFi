@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import VoxelArt from '@/components/VoxelArt';
+import IsoArt from '@/components/IsoArt';
 import { TAX } from '@/lib/site';
 
 export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
@@ -63,7 +63,7 @@ export default function TreasuryPage() {
                 <h2 id="tax-title">Where the 3% trade tax goes</h2>
                 <p>Split on every buy and sell of $DPFI.</p>
               </div>
-              <VoxelArt model="pie" box={72} />
+              <IsoArt model="pie" box={96} />
             </div>
             <div className="tax-bar" role="img" aria-label={`Tax split: ${TAX.map((t) => `${t.label} ${t.pct}%`).join(', ')}`}>
               {TAX.map((t) => (
@@ -86,7 +86,7 @@ export default function TreasuryPage() {
                 <h2 id="gpu-title">GPU fund</h2>
                 <p>Phase 2: the treasury buys real hardware.</p>
               </div>
-              <VoxelArt model="gpu" box={96} />
+              <IsoArt model="gpu" box={130} />
             </div>
             <ul className="rigs">
               {RIGS.map((r) => (
@@ -111,7 +111,7 @@ export default function TreasuryPage() {
                 <h2 id="receipts-title">Epoch receipts</h2>
                 <p>Settled by the Foreman, today in UTC.</p>
               </div>
-              <VoxelArt model="report" box={56} />
+              <IsoArt model="report" box={72} />
             </div>
             <div className="table-scroll">
               <table className="receipts">
