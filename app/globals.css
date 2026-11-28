@@ -40,7 +40,7 @@ img, svg, canvas { display: block; }
 button { font: inherit; }
 
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
-.on-dark :focus-visible, .dark-panel :focus-visible, .journey :focus-visible, .footer :focus-visible, .announce :focus-visible { outline-color: var(--mint-300); }
+.on-dark :focus-visible, .dark-panel :focus-visible, .journey :focus-visible, .footer :focus-visible { outline-color: var(--mint-300); }
 
 .wrap { width: min(1240px, 100% - 32px); margin-inline: auto; }
 .center { text-align: center; }
@@ -74,17 +74,10 @@ button { font: inherit; }
 
 .dot { display: inline-block; width: 8px; height: 8px; background: var(--mint-400); border-radius: 2px; box-shadow: 0 0 0 3px rgb(111 196 140 / 0.25); }
 
-/* Announcement */
-.announce {
-  display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
-  padding: 9px 16px; background: var(--forest); color: var(--on-dark); font-size: 0.9rem; text-align: center;
-}
-.announce .pixel-tag { background: var(--mint-300); color: var(--ink); }
-.announce .link-arrow { color: var(--mint-200); }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding-bottom: 36px; background: radial-gradient(ellipse at 50% 78%, #f3fbf2 0, transparent 55%), linear-gradient(#d4efda, #bfe6c9); }
-.hero-art { width: min(100% - 32px, 780px); margin: clamp(8px, 2vw, 24px) 0 clamp(-56px, -5vw, -12px); }
+.hero-art { width: min(100% - 32px, 1280px); margin: clamp(8px, 2vw, 24px) 0 clamp(-56px, -5vw, -12px); }
 .hero-art svg { overflow: visible; }
 .iso-art { display: inline-block; vertical-align: middle; }
 .iso-art svg { width: 100%; height: 100%; }
@@ -334,6 +327,7 @@ button { font: inherit; }
 /* Phone */
 @media (max-width: 680px) {
   .hero-copy > p { font-size: 1.02rem; }
+  .hero-art { width: 190%; max-width: none; flex: none; }
   .btn-nav { padding: 11px 14px; }
   .updates { grid-template-columns: 1fr; gap: 16px; }
   .updates-head { flex-direction: row; align-items: center; }

@@ -61,3 +61,6 @@
 .iso .leaf > .iso-shade[data-shade='0'], .iso .leaf > .iso-shade[data-shade='1'] { fill: #6fc48c; }
 .iso .water > .iso-top, .iso .water > .iso-fill, .iso .water > .iso-shade { fill: #a8dcd6; }
 .iso .fall { stroke: #e9f7f5; }
+.iso .pave > .iso-top, .iso .pave > .iso-fill, .iso .pave > .iso-shade { fill: #eef6ea; }
+.iso .beltface > .iso-top, .iso .beltface > .iso-fill, .iso .beltface > .iso-shade { fill: #2c5440; }
+.iso .lampglow > .iso-fill, .iso .lampglow > .iso-top, .iso .lampglow > .iso-shade { fill: #f2cf7e; }

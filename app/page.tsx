@@ -73,11 +73,6 @@ export default function Home() {
     <>
       <a href="#main" className="skip">Skip to content</a>
 
-      <div className="announce">
-        <span className="pixel-tag">Mainnet</span>
-        <span>DeepFi is live on Robinhood Chain. Foreman v1 now settles every epoch.</span>
-        <a href="#foreman" className="link-arrow">See what changed</a>
-      </div>
 
       <header className="hero">
         <nav className="nav wrap" aria-label="Main">
