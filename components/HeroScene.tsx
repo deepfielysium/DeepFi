@@ -7,11 +7,10 @@ import { tubePieces, tubeSvg } from '@/lib/iso/tube.mjs';
 import { GPU, agentBody, coinStack, fanBlades, gpuCard, vaultBody } from '@/lib/iso/figures.mjs';
 
 // The mining line, left to right on one long island: shaft → ore belt → refinery →
-// NVDA coin belt → coin tray → treasury vault → GPU statue. The Foreman flies the line
-// once, stopping over each station, then hovers over the coin tray while everything settles.
+// NVDA coin belt → coin tray → treasury vault → GPU statue. The Foreman tours the line
+// station to station in a loop while the belts, cart and GPU fans keep running.
 const W = 1400;
 const H = 620;
-const END = 7600; // ms of motion before the scene holds its still frame
 
 type Pt = [number, number, number];
 type Ring = [number, number][];
@@ -325,17 +324,22 @@ const SCENE = k.figureSvg({
 
 const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const lerp3 = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-// The robot's path: one eased leg to each stop, with a short pause over each station.
-const LEG = 1100;
-const PAUSE = 300;
+// The robot's path: it flies in once, then tours the stations round and round,
+// one eased leg to each stop and a pause over each, bobbing gently all the while.
+const LEG = 1400;
+const PAUSE = 900;
+const STEP = LEG + PAUSE;
 function robotAt(t: number): Pt {
-  const path = [START, ...STOPS];
-  for (let i = 0; i < path.length - 1; i++) {
-    const t0 = i * (LEG + PAUSE);
-    if (t < t0 + LEG) return lerp3(path[i], path[i + 1], ease((t - t0) / LEG));
-    if (t < t0 + LEG + PAUSE) return path[i + 1];
-  }
-  return STOPS[STOPS.length - 1];
+  const bob = Math.sin(t / 420) * 1.6;
+  const lift = ([x, y, z]: Pt): Pt => [x, y, z + bob];
+  if (t < LEG) return lift(lerp3(START, STOPS[0], ease(t / LEG)));
+  const n = STOPS.length;
+  const s = t - LEG;
+  const i = Math.floor(s / STEP);
+  const into = s - i * STEP;
+  const from = STOPS[i % n];
+  if (into < PAUSE) return lift(from);
+  return lift(lerp3(from, STOPS[(i + 1) % n], ease((into - PAUSE) / LEG)));
 }
 // agentBody draws the thruster 14 units above its origin; lift the origin to put it at the stop.
 const place = ([x, y, z]: Pt) => k.translateAlong(P, [x, y, z - 14]);
@@ -370,23 +374,26 @@ export default function HeroScene() {
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return still();
 
+    // Runs for as long as the hero is on screen; the clock pauses while it is scrolled away.
     let frame = 0;
-    const t0 = performance.now();
+    let t = 0;
+    let last = 0;
     const tick = (now: number) => {
-      const t = now - t0;
-      if (t >= END) return still();
-      const settle = 1 - Math.pow(1 - t / END, 3); // eases from 0 to 1 and stops at END
+      t += last ? Math.min(now - last, 50) : 16;
+      last = now;
       robot?.setAttribute('transform', place(robotAt(t)));
-      cartEl?.setAttribute('transform', k.translateAlong(P, [Math.sin(settle * Math.PI * 3) * 28, 0, 0]));
-      // Belts travel a whole number of gaps by END, so the still frame matches the start.
-      ride(ores, settle * ORE_GAP * 8, ORE_GAP, BELT1.x0, BELT1.x1);
-      ride(coins, settle * COIN_GAP * 6, COIN_GAP, BELT2.x0, BELT2.x1);
-      fanAt(settle * 14);
+      cartEl?.setAttribute('transform', k.translateAlong(P, [Math.sin(t / 1600) * 28, 0, 0]));
+      ride(ores, t * 0.012, ORE_GAP, BELT1.x0, BELT1.x1);
+      ride(coins, t * 0.01, COIN_GAP, BELT2.x0, BELT2.x1);
+      fanAt(t * 0.006);
       frame = requestAnimationFrame(tick);
     };
+    const start = () => { if (!frame) { last = 0; frame = requestAnimationFrame(tick); } };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
     robot?.setAttribute('transform', place(START));
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const seen = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()));
+    seen.observe(root);
+    return () => { stop(); seen.disconnect(); };
   }, []);
 
   return <div ref={ref} className="hero-art iso" data-theme="light" dangerouslySetInnerHTML={{ __html: SCENE }} />;
