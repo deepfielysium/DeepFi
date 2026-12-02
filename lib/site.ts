@@ -8,6 +8,9 @@ import { fetchNetwork, fmt } from './chain';
 
 export const CONTRACT_ADDRESS = TOKEN_ADDRESS ?? '';
 export const REWARD_ADDRESS = REWARD_TOKEN_ADDRESS ?? '';
+// The token contract is deployed but not publicly launched — hide the CA
+// button until NEXT_PUBLIC_TOKEN_LIVE=1 is set (flip on Railway at launch).
+export const TOKEN_LIVE = process.env.NEXT_PUBLIC_TOKEN_LIVE === '1';
 
 const num = (x: bigint) => Number(ethers.formatEther(x));
 

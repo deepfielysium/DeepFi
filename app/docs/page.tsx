@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
-import { TAX } from '@/lib/site';
+import { TAX, TOKEN_LIVE } from '@/lib/site';
 import chains from '@/config/chains.json' with { type: 'json' };
 
 export const metadata: Metadata = {
@@ -254,7 +254,7 @@ export default function DocsPage() {
               <dl className="docs-kv">
                 <div><dt>Chain</dt><dd>Elysium · chainId {active.chainId} · native HYPE</dd></div>
                 <div><dt>Mining contract</dt><dd className="mono">{contracts.MINING_CONTRACT ?? 'pending deployment'}</dd></div>
-                <div><dt>DeepFi token</dt><dd className="mono">{contracts.DEEPFI_TOKEN ?? 'launching on Montra'}</dd></div>
+                <div><dt>DeepFi token</dt><dd className="mono">{TOKEN_LIVE ? (contracts.DEEPFI_TOKEN ?? 'launching on Montra') : 'launching on Montra'}</dd></div>
                 <div><dt>Reward token</dt><dd className="mono">{contracts.REWARD_TOKEN ?? 'wNVDAx, wired at deploy'}</dd></div>
               </dl>
               <table className="receipts docs-table">

@@ -5,7 +5,7 @@ import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/
 import CopyCA from '@/components/CopyCA';
 import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
-import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats, type ShiftRow, type Stat } from '@/lib/site';
+import { CONTRACT_ADDRESS, TAX, TOKEN_LIVE, fetchLatestEpoch, fetchShiftLog, fetchStats, type ShiftRow, type Stat } from '@/lib/site';
 import { simStats, simLatestEpoch, simShiftLog } from '@/lib/sim';
 import { fmt, short, ELYSIUM } from '@/lib/chain';
 
@@ -90,7 +90,7 @@ export default async function Home() {
           <p>Lock $DeepFi, earn wNVDAx every hour, and fund the GPU rigs that agents pay to use.</p>
           <div className="hero-actions">
             <ButtonPrimary>Start mining</ButtonPrimary>
-            {CONTRACT_ADDRESS && <CopyCA address={CONTRACT_ADDRESS} />}
+            {TOKEN_LIVE && CONTRACT_ADDRESS && <CopyCA address={CONTRACT_ADDRESS} />}
           </div>
         </div>
 
