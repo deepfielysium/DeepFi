@@ -27,7 +27,7 @@ contract MockReward {
         balanceOf[to] += amount;
         emit Transfer(address(0), to, amount);
     }
-    function transfer(address to, uint256 amount) external returns (bool) {
+    function transfer(address to, uint256 amount) external virtual returns (bool) {
         require(balanceOf[msg.sender] >= amount, "bal");
         balanceOf[msg.sender] -= amount;
         balanceOf[to] += amount;
@@ -59,6 +59,20 @@ contract MockFeeReward is MockReward {
         balanceOf[from] -= amount;
         balanceOf[to] += (amount * 9) / 10; // 10% burned
         emit Transfer(from, to, (amount * 9) / 10);
+        return true;
+    }
+}
+
+// Pausable reward token — proves a failed keeper transfer can't stall settlement.
+contract MockPausableReward is MockReward {
+    bool public paused;
+    function setPaused(bool p) external { paused = p; }
+    function transfer(address to, uint256 amount) external override returns (bool) {
+        require(!paused, "paused");
+        require(balanceOf[msg.sender] >= amount, "bal");
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
+        emit Transfer(msg.sender, to, amount);
         return true;
     }
 }
@@ -198,6 +212,35 @@ contract MiningContractTest {
         bool ok;
         try mining.setRewardToken(address(token)) { ok = true; } catch { ok = false; }
         assert(!ok);
+    }
+
+    function test_rule_reward_token_cannot_be_lock_token() public {
+        bool ok;
+        try mining.setRewardToken(address(token)) { ok = true; } catch { ok = false; }
+        assert(!ok); // lock token as reward token would drain miners' stakes
+    }
+
+    function test_rule_paused_reward_token_carries_keeper_cut() public {
+        MockPausableReward pr = new MockPausableReward();
+        mining.setRewardToken(address(pr));
+        _lock(alice, LOCK);
+        pr.mint(address(this), 100 * 1e18);
+        pr.approve(address(mining), 100 * 1e18);
+        mining.depositReward(100 * 1e18);
+        vm.warp(block.timestamp + 1 days);
+        vm.warp(block.timestamp + 1 hours);
+
+        pr.setPaused(true);
+        mining.advanceEpoch(); // must NOT stall — settlement survives a dead token
+        (,, uint256 rewardPool,,, bool fin) = mining.epochs(1);
+        assert(fin);
+        assertEq(mining.pendingRewardPool(), 0.1 * 1e18); // keeper cut carried
+        assertEq(rewardPool, 99.9 * 1e18);                // epoch pool still finalized
+
+        pr.setPaused(false);
+        vm.prank(alice);
+        mining.claim(1);
+        assert(pr.balanceOf(alice) > 0);
     }
 
     function assertEq(uint256 a, uint256 b) internal pure {

@@ -99,8 +99,12 @@ contract MiningContract {
     }
 
     /// @notice One-time wiring of the external reward token (wNVDAx).
+    /// The reward token must differ from the lock token — otherwise the reward
+    /// pool and users' locked stakes would share one balance and claims could
+    /// pay rewards out of other miners' locked funds.
     function setRewardToken(address token) external onlyOwner {
         require(token != address(0), "Invalid reward token");
+        require(token != address(deepfiToken), "Reward token cannot be the lock token");
         require(address(rewardToken) == address(0), "Reward token already set");
         rewardToken = IERC20(token);
         emit RewardTokenSet(token);
@@ -259,15 +263,23 @@ contract MiningContract {
             if (keeperDeepfi > 0) {
                 require(deepfiToken.transfer(msg.sender, keeperDeepfi), "Keeper DeepFi transfer failed");
             }
+            // The external reward token can fail (pause/blacklist/keeper is a
+            // blocked address) — carry the keeper cut into the next epoch
+            // instead of letting one bad transfer stall settlement forever.
+            uint256 carryReward = 0;
             if (keeperReward > 0) {
-                require(rewardToken.transfer(msg.sender, keeperReward), "Keeper reward transfer failed");
+                try rewardToken.transfer(msg.sender, keeperReward) returns (bool ok) {
+                    if (!ok) carryReward = keeperReward;
+                } catch {
+                    carryReward = keeperReward;
+                }
             }
 
             emit EpochAdvanced(currentEpoch, epochNative, epochDeepfi, epochReward, weight, msg.sender);
 
             pendingNativePool = 0;
             pendingDeepfiPool = 0;
-            pendingRewardPool = 0;
+            pendingRewardPool = carryReward;
         }
 
         currentEpoch++;
