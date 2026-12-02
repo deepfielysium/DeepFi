@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { Hanken_Grotesk, Pixelify_Sans } from 'next/font/google';
+import { Instrument_Serif, Inter_Tight, Pixelify_Sans } from 'next/font/google';
 import '@/lib/iso/iso.css';
 import '@/lib/iso/theme.css';
 import './globals.css';
 
-const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
+const sans = Inter_Tight({ subsets: ['latin'], variable: '--font-sans' });
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif' });
 const pixel = Pixelify_Sans({ subsets: ['latin'], variable: '--font-pixel' });
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${pixel.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${pixel.variable}`}>
       <body>{children}</body>
     </html>
   );
