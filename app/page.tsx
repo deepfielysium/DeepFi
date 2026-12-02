@@ -46,9 +46,9 @@ const OUTCOMES = [
 ];
 
 const RESOURCES = [
-  { tag: 'Whitepaper', title: 'DeepFi whitepaper v1.0: mining, tax and the Foreman', model: 'book' },
-  { tag: 'Developers', title: 'DeepFi SDK: read epochs and build claim flows', model: 'terminal' },
-  { tag: 'Transparency', title: 'Treasury receipts: every payout traceable on-chain', model: 'report' },
+  { tag: 'Source', title: 'DeepFi contracts: mining, ramps and the 21-day lock', model: 'book', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/contracts' },
+  { tag: 'Developers', title: 'Chain library: read epochs and build claim flows', model: 'terminal', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/lib' },
+  { tag: 'Transparency', title: 'Treasury receipts: every payout traceable on-chain', model: 'report', href: '/app/treasury' },
 ] as const;
 
 const REPO = 'https://github.com/tobiazlincoln/DeepFi_Elysium';
@@ -337,7 +337,7 @@ export default async function Home() {
           <h2 className="h2">Additional resources</h2>
           <div className="grid-3">
             {RESOURCES.map((r) => (
-              <a key={r.title} href="#" className="card resource">
+              <a key={r.title} href={r.href} className="card resource">
                 <span className="resource-art">
                   <IsoArt model={r.model} box={190} />
                 </span>
