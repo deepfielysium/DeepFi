@@ -85,10 +85,10 @@ export default function DocsPage() {
         <SiteNav />
         <div className="wrap docs-hero">
           <p className="eyebrow">Documentation</p>
-          <h1>Mine with an AI foreman.<br /><span>Keep every shift on record.</span></h1>
+          <h1>The internet has money.<br /><span>It still needs compute.</span></h1>
           <p className="docs-lede">
-            DeepFi is a mining dApp on Elysium: lock $DeepFi, earn wNVDAx every hour,
-            and let a transparent on-chain receipt trail prove where every token went.
+            DeepFi is a mining protocol on Elysium. Lock $DeepFi, earn wNVDAx every
+            hour, and fund the GPU rigs that agents pay to use.
           </p>
         </div>
       </header>
@@ -114,25 +114,43 @@ export default function DocsPage() {
             <section id="manifesto" className="docs-section docs-manifesto">
               <h2>Manifesto</h2>
               <blockquote>
-                Mining shouldn’t reward whoever clicks fastest. It should reward whoever
-                stays on shift. DeepFi pays patience: your power is earned over 21 days,
-                your rewards settle every hour, and the treasury is a public ledger,
-                not a promise.
+                <p>
+                  mining is not a click race. it is a shift. whoever stays longest
+                  owns the yield.
+                </p>
+                <p>
+                  power is not bought. it is earned: five percent on day one, full
+                  power by day twenty-one. epochs settle every hour, and every
+                  settlement is a public receipt. how much power, who got paid,
+                  where the tax went. all on-chain.
+                </p>
+                <p>
+                  trading volume becomes compute. the tax builds rigs, the rigs do
+                  paid work, and the work feeds the pools again. when emissions end,
+                  real revenue keeps the shift running.
+                </p>
+                <p>
+                  we cannot expect markets to build this for us. DeepFi builds.
+                </p>
               </blockquote>
             </section>
 
             <section id="what" className="docs-section panel">
               <h2>What is DeepFi</h2>
               <p>
-                DeepFi is a time-locked mining protocol on Elysium. Holders lock the $DeepFi
-                token to gain mining power; every hour a settled epoch pays them a share of
-                the wNVDAx, HYPE and DeepFi pools. The protocol’s trade tax on Montra buys
-                real GPU compute over time, so the yield story graduates from emissions to
-                paid work: rigs, inference, and an agent-facing compute market.
+                DeepFi is a time-locked mining protocol on Elysium. Holders lock $DeepFi
+                to gain mining power, and every hour a settled epoch pays their share of
+                the wNVDAx, HYPE and DeepFi pools.
+              </p>
+              <p>
+                The vision is to turn trading volume into compute. The 3% trade tax on
+                Montra accumulates in the treasury and buys GPU rigs over time. The rigs
+                serve paid inference to AI agents, and that revenue returns to the pools.
+                Yield that starts as emissions graduates into real work.
               </p>
               <p>
                 Everything that matters is on-chain and readable: locks, epochs, pools,
-                claims, treasury inflows. Where the site can’t prove a number, it shows
+                claims, treasury inflows. Where the site cannot prove a number it shows
                 “—” instead of inventing one.
               </p>
             </section>
