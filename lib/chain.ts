@@ -1,6 +1,9 @@
 // shortcut: simulated chain state and transactions for the mainnet-style prototype; replace with viem reads/writes once the DeepFi contracts are deployed.
 
-export const CHAIN = { id: 4663, name: 'Robinhood Chain' };
+import registry from '../config/chains.json' with { type: 'json' };
+
+const active = registry.chains[registry.active as keyof typeof registry.chains];
+export const CHAIN = { id: active.chainId, name: active.name };
 
 export const RULES = {
   rampDays: 21, // power = locked × min(1, day / 21)

@@ -1,0 +1,23 @@
+{
+  "active": "elysium-mainnet",
+  "chains": {
+    "elysium-mainnet": {
+      "chainId": 99901,
+      "name": "Elysium",
+      "nativeCurrency": {
+        "name": "HYPE",
+        "symbol": "HYPE",
+        "decimals": 18
+      },
+      "rpc": [
+        "https://rpc.elysium.kinetiq.xyz"
+      ],
+      "explorer": "https://elysium.kinetiq.xyz",
+      "envRpcVar": "ELYSIUM_RPC",
+      "contracts": {},
+      "expectedSurface": {},
+      "notes": "rebrand target chain for DeepFi — contracts{} empty until redeployed"
+    }
+  },
+  "external": {}
+}

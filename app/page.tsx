@@ -25,7 +25,7 @@ const DUTIES = [
 
 const ADVANTAGES = [
   { title: 'Non-custodial by design', body: 'The Foreman reads the chain and prepares transactions. Your wallet signs every one. The agent never holds keys or funds.' },
-  { title: 'Paid in NVDA, every hour', body: 'Mining rewards settle in the NVDA stock token on Robinhood Chain at the end of each one-hour epoch.' },
+  { title: 'Paid in NVDA, every hour', body: 'Mining rewards settle in the NVDA stock token on Elysium at the end of each one-hour epoch.' },
   { title: 'Power has to be earned', body: 'Mining power ramps from 5% to 100% over 21 days, so a last-minute deposit cannot farm a payout.' },
   { title: 'Receipts, not roadmaps', body: 'Every epoch, burn and treasury transfer is published with its transaction hash on Blockscout.' },
 ];
@@ -131,7 +131,7 @@ export default function Home() {
         </section>
 
         <section className="stats wrap" aria-labelledby="stats-title">
-          <p id="stats-title" className="eyebrow center">Running on Robinhood Chain mainnet</p>
+          <p id="stats-title" className="eyebrow center">Running on Elysium mainnet</p>
           <dl className="stats-row">
             {STATS.map((s) => (
               <div key={s.label}>
@@ -141,7 +141,7 @@ export default function Home() {
             ))}
           </dl>
           <p className="built-on">
-            <span>Built on</span> Robinhood Chain <i /> Uniswap v4 <i /> Chainlink feeds <i /> Blockscout
+            <span>Built on</span> Elysium <i /> Uniswap v4 <i /> Chainlink feeds <i /> Blockscout
           </p>
         </section>
 
@@ -339,7 +339,7 @@ export default function Home() {
         <div className="wrap footer-grid">
           <div>
             <Logo />
-            <p className="footer-note">Mining with an AI foreman on Robinhood Chain.</p>
+            <p className="footer-note">Mining with an AI foreman on Elysium.</p>
           </div>
           {Object.entries(FOOTER).map(([head, links]) => (
             <nav key={head} aria-label={head}>
@@ -356,7 +356,7 @@ export default function Home() {
         </div>
         <div className="wrap footer-base">
           <p>© 2026 DeepFi. Rewards depend on trading volume. Not investment advice.</p>
-          <p>Not affiliated with NVIDIA or Robinhood Markets.</p>
+          <p>Not affiliated with NVIDIA or Kinetiq.</p>
         </div>
       </footer>
     </>

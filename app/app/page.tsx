@@ -23,7 +23,7 @@ export default function MinePage() {
         <section className="gate">
           <IsoArt model="agent" box={150} />
           <h1>Start your shift</h1>
-          <p>Connect a wallet on Robinhood Chain to lock $DPFI, watch your mining power ramp and claim NVDA every hour.</p>
+          <p>Connect a wallet on Elysium to lock $DPFI, watch your mining power ramp and claim NVDA every hour.</p>
           <button type="button" className="btn-solid" onClick={connect} disabled={!!busy}>
             {busy ? 'Connecting…' : 'Connect wallet'}
           </button>

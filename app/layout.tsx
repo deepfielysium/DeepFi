@@ -10,7 +10,7 @@ const pixel = Pixelify_Sans({ subsets: ['latin'], variable: '--font-pixel' });
 export const metadata: Metadata = {
   title: 'DeepFi | Mine with an AI foreman',
   description:
-    'Lock $DPFI on Robinhood Chain, build mining power over 21 days, earn hourly NVDA rewards. The Foreman agent runs epochs, plans claims and reports the treasury.',
+    'Lock $DPFI on Elysium, build mining power over 21 days, earn hourly NVDA rewards. The Foreman agent runs epochs, plans claims and reports the treasury.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
