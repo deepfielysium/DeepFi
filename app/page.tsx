@@ -262,7 +262,7 @@ export default async function Home() {
             </div>
             <div className="tax-card">
               <p className="eyebrow">Where the 3% trade tax goes</p>
-              <div className="tax-bar" role="img" aria-label="Tax split: treasury 30%, mining pool 25%, operator reserve 20%, holder sharing 15%, burn 5%">
+              <div className="tax-bar" role="img" aria-label={`Tax split: ${TAX.map((t) => `${t.label} ${t.pct}%`).join(', ')}`}>
                 {TAX.map((t) => (
                   <span key={t.label} style={{ flexGrow: t.pct }} />
                 ))}

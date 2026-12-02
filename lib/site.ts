@@ -105,8 +105,7 @@ export async function fetchShiftLog(count = 6): Promise<ShiftRow[]> {
 // published distribution targets, not on-chain contract state.
 export const TAX = [
   { label: 'Treasury', pct: 30 },
-  { label: 'Mining pool', pct: 25 },
-  { label: 'Operator reserve', pct: 20 },
-  { label: 'Holder sharing', pct: 15 },
-  { label: 'Burn', pct: 5 },
+  { label: 'Mining pool', pct: 30 },
+  { label: 'Operator reserve', pct: 30 },
+  { label: 'Buyback & burn', pct: 10 },
 ];
