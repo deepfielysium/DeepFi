@@ -8,7 +8,7 @@ export const CHAIN = { id: active.chainId, name: active.name };
 export const RULES = {
   rampDays: 21, // power = locked × min(1, day / 21)
   unlockDays: 10, // after day 21, 10% unlocks per day
-  cap: 20_000_000, // max $DPFI locked per wallet
+  cap: 20_000_000, // max $DeepFi locked per wallet
   exitPenalty: 0.1,
   epochPool: 0.264, // NVDA paid per hourly epoch, network-wide
   networkPower: 141_800_000, // total mining power of everyone else
@@ -22,10 +22,10 @@ const BASE_TIME = Date.UTC(2026, 10, 26, 14);
 
 export type Pending = { epoch: number; nvda: number };
 export type Position = {
-  wallet: number; // $DPFI in the wallet
-  locked: number; // $DPFI in the mining contract
+  wallet: number; // $DeepFi in the wallet
+  locked: number; // $DeepFi in the mining contract
   lockStart: number; // ms, 0 when nothing is locked
-  withdrawn: number; // unlocked $DPFI already taken back
+  withdrawn: number; // unlocked $DeepFi already taken back
   claimed: number; // NVDA claimed to date
   pending: Pending[];
   lastEpoch: number; // last epoch accounted into `pending`

@@ -31,7 +31,7 @@ const ADVANTAGES = [
 ];
 
 const JOURNEY = [
-  { step: 'Commit', q: 'How much $DPFI do you lock?', a: 'Up to 20M per wallet, 2% of supply.' },
+  { step: 'Commit', q: 'How much $DeepFi do you lock?', a: 'Up to 20M per wallet, 2% of supply.' },
   { step: 'Ramp', q: 'How fast does your power grow?', a: 'From 5% on day one to 100% on day 21.' },
   { step: 'Mine', q: 'What does an epoch pay?', a: 'Your share of the hourly NVDA pool.' },
   { step: 'Claim', q: 'When do you collect?', a: 'Any time, batched by the Foreman.' },
@@ -102,7 +102,7 @@ export default function Home() {
             <strong>Mine with an AI foreman.</strong>
             <span>Keep every shift on record.</span>
           </h1>
-          <p>Lock $DPFI and earn NVDA every hour. You sign, the agent keeps the shift.</p>
+          <p>Lock $DeepFi and earn NVDA every hour. You sign, the agent keeps the shift.</p>
           <div className="hero-actions">
             <ButtonPrimary>Start mining</ButtonPrimary>
             <CopyCA address={CONTRACT_ADDRESS} />

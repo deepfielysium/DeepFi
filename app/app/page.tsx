@@ -23,7 +23,7 @@ export default function MinePage() {
         <section className="gate">
           <IsoArt model="agent" box={150} />
           <h1>Start your shift</h1>
-          <p>Connect a wallet on Elysium to lock $DPFI, watch your mining power ramp and claim NVDA every hour.</p>
+          <p>Connect a wallet on Elysium to lock $DeepFi, watch your mining power ramp and claim NVDA every hour.</p>
           <button type="button" className="btn-solid" onClick={connect} disabled={!!busy}>
             {busy ? 'Connecting…' : 'Connect wallet'}
           </button>
@@ -59,7 +59,7 @@ export default function MinePage() {
       </div>
 
       <dl className="kpis">
-        <div><dt>Locked</dt><dd>{fmt(activeLock(pos))} <small>DPFI</small></dd></div>
+        <div><dt>Locked</dt><dd>{fmt(activeLock(pos))} <small>DeepFi</small></dd></div>
         <div><dt>Mining power</dt><dd>{fmt(miningPower(pos, now))} <small>{pct(share)}</small></dd></div>
         <div><dt>Pending rewards</dt><dd>{nvda(pending)} <small>NVDA</small></dd></div>
         <div><dt>Earning now</dt><dd>{nvda(epochReward(pos, now) * 24)} <small>NVDA / day</small></dd></div>
@@ -104,7 +104,7 @@ function LockCard({ pos, now }: { pos: Position; now: number }) {
     <section className="panel" aria-labelledby="lock-title">
       <div className="panel-head">
         <div>
-          <h2 id="lock-title">{activeLock(pos) ? 'Top up your lock' : 'Lock $DPFI'}</h2>
+          <h2 id="lock-title">{activeLock(pos) ? 'Top up your lock' : 'Lock $DeepFi'}</h2>
           <p>Up to 20M per wallet. Power ramps to 100% over 21 days.</p>
         </div>
         <IsoArt model="lock" box={72} />
@@ -113,14 +113,14 @@ function LockCard({ pos, now }: { pos: Position; now: number }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!n || error) return;
-          send('Approve and lock', `Locked ${fmt(n)} DPFI`, (p, t) => lock(p, n, t)).then(() => setAmt(''));
+          send('Approve and lock', `Locked ${fmt(n)} DeepFi`, (p, t) => lock(p, n, t)).then(() => setAmt(''));
         }}
       >
         <label htmlFor="lock-amt" className="field-label">Amount</label>
         <div className="amount">
           <input id="lock-amt" inputMode="decimal" autoComplete="off" placeholder="0" value={amt} onChange={(e) => setAmt(e.target.value)} aria-describedby="lock-hint lock-error" />
           <button type="button" onClick={() => setAmt(String(Math.max(0, Math.min(pos.wallet, room))))}>Max</button>
-          <span>DPFI</span>
+          <span>DeepFi</span>
         </div>
         <p id="lock-hint" className="hint">Wallet {fmt(pos.wallet)} · room under cap {fmt(room)}</p>
         <p id="lock-error" className="field-error" role="alert">{error}</p>
@@ -151,7 +151,7 @@ function RampCard({ pos, now }: { pos: Position; now: number }) {
       <div className="panel-head">
         <div>
           <h2 id="ramp-title">Power ramp</h2>
-          <p>{activeLock(pos) ? `Full power on ${date(pos.lockStart + (RULES.rampDays - 1) * DAY)}` : 'Lock $DPFI to start the ramp'}</p>
+          <p>{activeLock(pos) ? `Full power on ${date(pos.lockStart + (RULES.rampDays - 1) * DAY)}` : 'Lock $DeepFi to start the ramp'}</p>
         </div>
         <IsoArt model="ramp" box={72} />
       </div>
@@ -189,8 +189,8 @@ function ExitCard({ pos, now }: { pos: Position; now: number }) {
       <h2 id="exit-title">Unlock and exit</h2>
       {unlockedShare(pos, now) > 0 ? (
         <div className="row-between">
-          <p>{fmt(free)} DPFI unlocked and ready to withdraw.</p>
-          <button type="button" className="btn-line" disabled={!free || !!busy} onClick={() => send('Withdraw', `Withdrew ${fmt(free)} DPFI`, withdraw)}>
+          <p>{fmt(free)} DeepFi unlocked and ready to withdraw.</p>
+          <button type="button" className="btn-line" disabled={!free || !!busy} onClick={() => send('Withdraw', `Withdrew ${fmt(free)} DeepFi`, withdraw)}>
             Withdraw
           </button>
         </div>
@@ -199,8 +199,8 @@ function ExitCard({ pos, now }: { pos: Position; now: number }) {
       )}
       <details className="danger-zone">
         <summary>Emergency exit</summary>
-        <p>Take back {fmt(keep)} DPFI now and forfeit {fmt(activeLock(pos) - keep)} DPFI (10%). Your power and pending ramp are lost.</p>
-        <button type="button" className="btn-danger" disabled={!!busy} onClick={() => send('Emergency exit', `Exited with ${fmt(keep)} DPFI`, emergencyExit)}>
+        <p>Take back {fmt(keep)} DeepFi now and forfeit {fmt(activeLock(pos) - keep)} DeepFi (10%). Your power and pending ramp are lost.</p>
+        <button type="button" className="btn-danger" disabled={!!busy} onClick={() => send('Emergency exit', `Exited with ${fmt(keep)} DeepFi`, emergencyExit)}>
           Exit with 10% penalty
         </button>
       </details>
@@ -258,7 +258,7 @@ function ForemanCard({ pos, now, pending, left }: { pos: Position; now: number; 
         ? `Day ${day} of 21. Hold top-ups until ${date(pos.lockStart + (RULES.rampDays - 1) * DAY)} or the ramp restarts.`
         : 'Full power. A top-up now would restart your ramp.',
     locked && unlockedShare(pos, now) < 1
-      ? `An emergency exit today costs ${fmt(activeLock(pos) * RULES.exitPenalty)} DPFI. Waiting until ${date(pos.lockStart + (RULES.rampDays + RULES.unlockDays) * DAY)} costs nothing.`
+      ? `An emergency exit today costs ${fmt(activeLock(pos) * RULES.exitPenalty)} DeepFi. Waiting until ${date(pos.lockStart + (RULES.rampDays + RULES.unlockDays) * DAY)} costs nothing.`
       : '',
   ].filter(Boolean);
 

@@ -9,7 +9,7 @@ const POOLS = [
   { label: 'Treasury', value: '6.84 ETH', note: 'GPU fund and operations' },
   { label: 'Operator reserve', value: '4.51 ETH', note: 'Paid to rig operators from phase 3' },
   { label: 'Holder sharing', value: '3.37 ETH', note: 'Distributed weekly' },
-  { label: 'Supply burned', value: '41.2M DPFI', note: '4.1% of supply' },
+  { label: 'Supply burned', value: '41.2M DeepFi', note: '4.1% of supply' },
 ];
 
 const RIGS = [
@@ -61,7 +61,7 @@ export default function TreasuryPage() {
             <div className="panel-head">
               <div>
                 <h2 id="tax-title">Where the 3% trade tax goes</h2>
-                <p>Split on every buy and sell of $DPFI.</p>
+                <p>Split on every buy and sell of $DeepFi.</p>
               </div>
               <IsoArt model="pie" box={96} />
             </div>

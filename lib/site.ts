@@ -1,6 +1,6 @@
 // shortcut: sample mainnet figures for the design, replace with live RPC reads and deployed addresses before launch.
 export const STATS = [
-  { label: 'DPFI locked', value: '182.4M' },
+  { label: 'DeepFi locked', value: '182.4M' },
   { label: 'Active miners', value: '1,284' },
   { label: 'Epochs settled', value: '1,602' },
   { label: 'NVDA paid to miners', value: '412.7' },
@@ -33,5 +33,5 @@ export const TAX = [
   { label: 'Burn', pct: 5 },
 ];
 
-// shortcut: placeholder until the $DPFI token is deployed; set the real contract address here.
+// shortcut: placeholder until the $DeepFi token is deployed; set the real contract address here.
 export const CONTRACT_ADDRESS = '-';

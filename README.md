@@ -1,6 +1,6 @@
 # DeepFi
 
-Mine with an AI foreman on Elysium. Lock $DPFI, build mining power over 21 days and earn NVDA every hour. The Foreman agent settles epochs, plans claims and reports the treasury; your wallet signs every move.
+Mine with an AI foreman on Elysium. Lock $DeepFi, build mining power over 21 days and earn NVDA every hour. The Foreman agent settles epochs, plans claims and reports the treasury; your wallet signs every move.
 
 ## Pages
 

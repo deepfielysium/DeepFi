@@ -3,7 +3,7 @@ import MinerProvider from '@/components/dapp/MinerProvider';
 import AppHeader from '@/components/dapp/AppHeader';
 
 export const metadata: Metadata = {
-  title: 'DeepFi App | Mine $DPFI, earn NVDA',
+  title: 'DeepFi App | Mine $DeepFi, earn NVDA',
 };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

@@ -37,7 +37,7 @@ export default function AppHeader() {
           <details className="wallet">
             <summary>
               <span className="mono">{short(address)}</span>
-              <span className="wallet-bal">{fmt(pos.wallet)} DPFI</span>
+              <span className="wallet-bal">{fmt(pos.wallet)} DeepFi</span>
             </summary>
             <div className="wallet-menu">
               <p className="eyebrow">Connected</p>
