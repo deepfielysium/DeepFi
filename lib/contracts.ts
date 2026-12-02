@@ -36,8 +36,10 @@ const alchemyUrl = alchemyKey && ALCHEMY_HOST[active.chainId]
   ? `https://${ALCHEMY_HOST[active.chainId]}/v2/${alchemyKey}`
   : null;
 
+// ethers rejects relative URLs ("unsupported protocol /api/rpc"), which
+// silently killed every browser read — the proxy needs the absolute origin.
 const rpcUrls = isBrowser
-  ? ['/api/rpc', ...active.rpc]
+  ? [`${window.location.origin}/api/rpc`, ...active.rpc]
   : [alchemyUrl, ...active.rpc].filter((u): u is string => Boolean(u));
 
 export const provider = rpcUrls.length === 1
