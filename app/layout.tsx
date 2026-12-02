@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { Instrument_Serif, Inter_Tight, Pixelify_Sans } from 'next/font/google';
+import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from 'next/font/google';
 import '@/lib/iso/iso.css';
 import '@/lib/iso/theme.css';
 import './globals.css';
 
 const sans = Inter_Tight({ subsets: ['latin'], variable: '--font-sans' });
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif' });
-const pixel = Pixelify_Sans({ subsets: ['latin'], variable: '--font-pixel' });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${pixel.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

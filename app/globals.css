@@ -18,7 +18,7 @@
   --on-dark-2: #9fc7ac;
   --lamp: #f2cf7e;
   --radius: 14px;
-  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --mono: var(--font-mono), ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -58,7 +58,7 @@ button { font: inherit; }
 
 .pixel-tag {
   display: inline-block;
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--mono);
   font-size: 0.78rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -116,7 +116,7 @@ button { font: inherit; }
   background: rgb(255 255 255 / 0.7); border: 1px solid rgb(15 42 31 / 0.14); color: var(--ink); transition: border-color 0.2s, background 0.2s;
 }
 .ca-btn:hover { border-color: var(--ink); background: var(--card); }
-.ca-tag { font-family: var(--font-pixel), monospace; font-size: 0.8rem; background: var(--ink); color: var(--mint-200); padding: 4px 8px 3px; border-radius: 6px; }
+.ca-tag { font-family: var(--mono); font-size: 0.8rem; background: var(--ink); color: var(--mint-200); padding: 4px 8px 3px; border-radius: 6px; }
 .ca-addr { min-width: 3ch; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ca-copy { font-size: 0.85rem; font-weight: 600; padding: 7px 10px; border-radius: 8px; background: var(--mint-100); }
 
@@ -131,7 +131,7 @@ button { font: inherit; }
 
 .hero-receipt {
   display: inline-flex; align-items: center; gap: 10px; margin-top: 4px;
-  font-family: var(--font-pixel), monospace; font-size: 0.85rem; background: rgb(255 255 255 / 0.85);
+  font-family: var(--mono); font-size: 0.85rem; background: rgb(255 255 255 / 0.85);
   padding: 8px 14px; border-radius: 8px; animation: appear 0.5s 6.2s both;
 }
 @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
@@ -230,7 +230,7 @@ button { font: inherit; }
   padding: 18px 12px; font-size: 1.15rem; font-weight: 500; border-radius: 10px;
 }
 .accordion summary::-webkit-details-marker { display: none; }
-.accordion summary::after { content: '+'; font-family: var(--font-pixel), monospace; font-size: 1.3rem; color: var(--ink-3); }
+.accordion summary::after { content: '+'; font-family: var(--mono); font-size: 1.3rem; color: var(--ink-3); }
 .accordion details[open] { background: var(--mint-100); border-radius: 12px; border-bottom-color: transparent; }
 .accordion details[open] summary::after { content: '–'; }
 .accordion details p { padding: 0 12px 20px; color: var(--ink-2); max-width: 36em; }
@@ -241,7 +241,7 @@ button { font: inherit; }
   background: var(--card); border-radius: var(--radius); padding: clamp(24px, 4vw, 40px);
   border: 1px dashed var(--mint-400);
 }
-.receipt-id { font-family: var(--font-pixel), monospace; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.1; margin: 6px 0 20px; }
+.receipt-id { font-family: var(--mono); font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.1; margin: 6px 0 20px; }
 .receipt dl { margin: 0 0 24px; }
 .receipt dl div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px dashed var(--line); }
 .receipt dt { color: var(--ink-3); }
@@ -439,7 +439,7 @@ button { font: inherit; }
 .ramp-now-line { stroke: var(--mint-400); stroke-dasharray: 2 3; }
 .ramp-now { fill: var(--lamp); stroke: var(--ink); stroke-width: 1.4; }
 .ramp-small { font-size: 10px; fill: var(--ink-3); }
-.ramp-label { font-size: 10px; font-family: var(--font-pixel), monospace; fill: var(--ink); }
+.ramp-label { font-size: 10px; font-family: var(--mono); fill: var(--ink); }
 
 .danger-zone { border-top: 1px solid var(--line); padding-top: 12px; }
 .danger-zone summary { cursor: pointer; font-weight: 600; color: #8a2f12; padding: 4px 0; }
@@ -604,3 +604,27 @@ button { font: inherit; }
 .logo { font-weight: 600; letter-spacing: -0.03em; }
 .logo { gap: 8px; }
 .logo span { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: 1.75rem; letter-spacing: -0.01em; line-height: 1; }
+
+/* serif for every title and headline number; mono replaces the pixel face */
+.panel h2, .docs-section h2, .problem h3, .outcomes h3, .journey-grid h3,
+.receipt-id, .stats-row dd, .kpis dd, .claim-total, .stat-grid dd {
+  font-family: var(--font-serif), Georgia, serif; font-weight: 400; letter-spacing: -0.005em;
+}
+.panel h2 { font-size: 1.6rem; line-height: 1.1; }
+.docs-section h2 { font-size: 1.9rem; line-height: 1.1; }
+.docs-manifesto h2 { font-family: var(--mono); font-size: 0.78rem; }
+.problem h3, .outcomes h3 { font-size: 1.5rem; line-height: 1.15; }
+.journey-grid h3 { font-size: 1.9rem; }
+.receipt-id { font-size: clamp(3rem, 6.6vw, 4.6rem); line-height: 1; }
+.stats-row dd { font-size: clamp(2rem, 3.6vw, 2.8rem); }
+.kpis dd { font-size: clamp(1.7rem, 2.8vw, 2.2rem); }
+.claim-total { font-size: 2.5rem; }
+.stat-grid dd { font-size: 1.6rem; }
+.pixel-tag, .ca-tag { font-weight: 600; letter-spacing: 0.04em; }
+.docs-steps b, .phases b, .docs-eco b, .docs-thesis b, .accordion summary, .docs-faq summary {
+  font-family: var(--font-serif), Georgia, serif; font-weight: 400; letter-spacing: -0.005em;
+}
+.docs-steps b, .phases b { font-size: 1.35rem; }
+.docs-eco b, .docs-thesis b { font-size: 1.5rem; }
+.accordion summary { font-size: 1.4rem; }
+.docs-faq summary { font-size: 1.3rem; }
