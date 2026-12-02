@@ -11,43 +11,40 @@ const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 const C = {
   forest: '#10291D', forest2: '#1A3D2C', deep: '#0B1E15', line: '#2C5440',
   mint: '#BEE9CB', mint300: '#9ED9AE', mint100: '#E8F6EC', paper: '#F4FAF5',
-  gold: '#F2CF7E', ink3: '#6E8A7B',
+  gold: '#F2CF7E', ink3: '#7FA08E', starLit: '#D4F1DC', starShade: '#86C79B',
 };
 
-// Isometric shift block (viewBox 0 0 100 108): mint top, Foreman's eye,
-// rig vents on the left face, three rising power bars on the right face.
-const bars = [[56, 64, 14, 0.5], [70, 78, 24, 0.75], [84, 92, 34, 1]].map(([a, b, h, o]) => {
-  const yb = (x) => 108 - (x - 50) * 0.54 - 10;
-  return `<path d="M${a} ${yb(a)} L${b} ${yb(b)} L${b} ${yb(b) - h} L${a} ${yb(a) - h} Z" fill="${C.gold}" fill-opacity="${o}"/>`;
-}).join('');
-const vents = [18, 28, 38].map((d) =>
-  `<path d="M10 ${27 + 10 * 0.54 + d} L40 ${27 + 40 * 0.54 + d}" stroke="${C.deep}" stroke-width="3.6" stroke-linecap="round" stroke-opacity="0.6"/>`).join('');
-export const MARK = `
-  <path d="M50 0 L100 27 L50 54 L0 27 Z" fill="${C.mint}"/>
-  <path d="M0 27 L50 54 L50 108 L0 81 Z" fill="${C.forest2}"/>
-  <path d="M100 27 L50 54 L50 108 L100 81 Z" fill="${C.deep}"/>
-  ${vents}${bars}
-  <path d="M50 20.5 L62 27 L50 33.5 L38 27 Z" fill="${C.gold}"/>`;
+// Shift Star (viewBox 0 0 100 100): four rays, the lower one reaching deeper.
+// Eight facets, lit and shaded in turn. Mirrors components/Logo.tsx.
+const FACETS = [
+  ['50 7', '46 24', '42.5 33.5'], ['50 7', '54 24', '57.5 33.5'],
+  ['78 41', '66 37', '57.5 33.5'], ['78 41', '66 45', '57.5 48.5'],
+  ['50 93', '54 64', '57.5 48.5'], ['50 93', '46 64', '42.5 48.5'],
+  ['22 41', '34 45', '42.5 48.5'], ['22 41', '34 37', '42.5 33.5'],
+];
+const star = (lit = C.starLit, shade = C.starShade) =>
+  FACETS.map(([t, q, i], n) => `<path d="M${t} Q${q} ${i} L50 41 Z" fill="${n % 2 ? shade : lit}"/>`).join('');
+export const MARK = star();
 const mark = (size, extra = '') =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 108" width="${size}" height="${size * 1.08}" ${extra}>${MARK}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" ${extra}>${MARK}</svg>`;
 
-const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Pixelify+Sans:wght@500&display=block" rel="stylesheet">`;
+const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">`;
 const BASE = `*{margin:0;box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden}
-body{font-family:'Hanken Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .grid{background-color:${C.forest};background-image:linear-gradient(rgb(190 233 203/.06) 1px,transparent 1px),linear-gradient(90deg,rgb(190 233 203/.06) 1px,transparent 1px)}
 .glow{position:absolute;border-radius:50%;filter:blur(60px);background:radial-gradient(${C.line},transparent 70%)}
 .tag{font-family:ui-monospace,Menlo,monospace;font-weight:600;color:${C.forest};background:${C.mint};border-radius:8px;display:inline-block}
-.wm{font-weight:600;letter-spacing:-.02em;color:${C.paper}}
-h1{font-weight:600;letter-spacing:-.035em;line-height:1.02;color:${C.paper}}
-h1 span{color:${C.mint300};font-weight:400}
+.wm{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;color:${C.paper}}
+h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1;color:${C.paper}}
+h1 span{color:${C.mint300};font-style:italic}
 .sub{color:${C.ink3};font-weight:500}
 .chip{font-family:ui-monospace,Menlo,monospace;color:${C.mint300};border:1px solid ${C.line};border-radius:999px;display:inline-flex;white-space:nowrap;align-items:center;gap:.6em}
-.dot{width:.55em;height:.55em;border-radius:50%;background:${C.gold};display:inline-block}`;
+.dot{width:.55em;height:.55em;border-radius:50%;background:${C.mint300};display:inline-block}`;
 
 // Square icon: mark centered inside the inner 62% so circular crops keep it whole.
 const icon = (s, bg = 'grid') => `<body class="${bg}" style="display:grid;place-items:center;background-size:${s / 12}px ${s / 12}px">
   <div class="glow" style="width:${s * 0.8}px;height:${s * 0.8}px;left:${s * 0.1}px;top:${s * 0.12}px"></div>
-  <div style="position:relative;transform:translateY(${s * 0.01}px)">${mark(s * 0.5)}</div></body>`;
+  <div style="position:relative;">${mark(s * 0.64)}</div></body>`;
 
 const banner = (w, h, { avatarSafe = false } = {}) => `<body class="grid" style="position:relative;background-size:${h / 10}px ${h / 10}px">
   <div class="glow" style="width:${h * 1.4}px;height:${h * 1.4}px;right:${-h * 0.15}px;top:${-h * 0.2}px"></div>
@@ -57,7 +54,7 @@ const banner = (w, h, { avatarSafe = false } = {}) => `<body class="grid" style=
       ${mark(h * 0.075)}<span class="wm" style="font-size:${h * 0.062}px">DeepFi</span>
       <span class="tag" style="font-size:${h * 0.034}px;padding:${h * 0.008}px ${h * 0.018}px">on Elysium</span>
     </div>
-    <h1 style="font-size:${h * 0.118}px">The internet has money.<br><span>It still needs compute.</span></h1>
+    <h1 style="font-size:${h * 0.14}px">The internet has money.<br><span>It still needs compute.</span></h1>
     <p class="sub" style="font-size:${h * 0.044}px;margin-top:${h * 0.055}px">Lock $DeepFi · earn wNVDAx every hour · fund the rigs agents pay to use</p>
   </div></body>`;
 
@@ -67,7 +64,7 @@ const og = (w, h) => `<body class="grid" style="position:relative;background-siz
   <div style="position:absolute;left:${w * 0.07}px;top:${h * 0.11}px;display:flex;align-items:center;gap:${h * 0.025}px">
     ${mark(h * 0.08)}<span class="wm" style="font-size:${h * 0.06}px">DeepFi</span></div>
   <div style="position:absolute;left:${w * 0.07}px;bottom:${h * 0.13}px;width:${w * 0.62}px">
-    <h1 style="font-size:${h * 0.095}px">The internet has money.<br><span>It still needs compute.</span></h1>
+    <h1 style="font-size:${h * 0.118}px">The internet has money.<br><span>It still needs compute.</span></h1>
     <div style="margin-top:${h * 0.06}px;display:flex;gap:${h * 0.02}px">
       ${['Mining on Elysium', 'Paid in wNVDAx', 'Receipts on-chain'].map((t) => `<span class="chip" style="font-size:${h * 0.03}px;padding:${h * 0.012}px ${h * 0.026}px"><i class="dot"></i>${t}</span>`).join('')}
     </div></div></body>`;
@@ -76,7 +73,7 @@ const post = (s) => `<body class="grid" style="position:relative;background-size
   <div class="glow" style="width:${s * 0.8}px;height:${s * 0.8}px;left:${s * 0.1}px;top:${s * 0.02}px"></div>
   <div style="position:absolute;left:50%;top:${s * 0.11}px;transform:translateX(-50%)">${mark(s * 0.36)}</div>
   <div style="position:absolute;left:${s * 0.08}px;right:${s * 0.08}px;bottom:${s * 0.1}px;text-align:center">
-    <h1 style="font-size:${s * 0.072}px">The internet has money.<br><span>It still needs compute.</span></h1>
+    <h1 style="font-size:${s * 0.088}px">The internet has money.<br><span>It still needs compute.</span></h1>
     <p class="sub" style="font-size:${s * 0.027}px;margin-top:${s * 0.04}px">mining is not a click race. it is a shift.</p>
     <div style="margin-top:${s * 0.045}px;display:flex;justify-content:center;align-items:center;gap:${s * 0.014}px">
       <span class="wm" style="font-size:${s * 0.034}px">DeepFi</span>
@@ -100,9 +97,10 @@ mkdirSync(OUT, { recursive: true });
 const tmp = join(tmpdir(), 'deepfi-brand');
 mkdirSync(tmp, { recursive: true });
 
-writeFileSync(join(OUT, 'deepfi-mark.svg'), mark(100).replace(' width="100" height="108"', ''));
+writeFileSync(join(OUT, 'deepfi-mark.svg'), mark(100).replace(' width="100" height="100"', ''));
+writeFileSync(join(OUT, 'deepfi-mark-dark.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${star('#1A3D2C', '#10291D')}</svg>`);
 writeFileSync(join(OUT, 'deepfi-icon.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="${C.forest}"/><g transform="translate(30 26) scale(.6)">${MARK}</g></svg>`);
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="${C.forest}"/><g transform="translate(18 19) scale(.84)">${MARK}</g></svg>`);
 
 for (const [name, w, h, body] of ASSETS) {
   const html = join(tmp, `${name}.html`);

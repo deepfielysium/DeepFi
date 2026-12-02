@@ -6,8 +6,8 @@ export default function SiteFooter() {
     <footer className="footer">
       <div className="wrap footer-grid">
         <div>
-          <Logo />
-          <p className="footer-note">Mining with an AI foreman on Elysium.</p>
+          <Logo tone="mint" />
+          <p className="footer-note">The internet has money. It still needs compute.</p>
         </div>
         {Object.entries(FOOTER).map(([head, links]) => (
           <nav key={head} aria-label={head}>

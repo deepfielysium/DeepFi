@@ -602,3 +602,5 @@ button { font: inherit; }
 .docs-closer h2 { font-size: clamp(2.2rem, 4.2vw, 3.2rem); }
 .docs-manifesto blockquote { font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.45; }
 .logo { font-weight: 600; letter-spacing: -0.03em; }
+.logo { gap: 8px; }
+.logo span { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: 1.75rem; letter-spacing: -0.01em; line-height: 1; }
