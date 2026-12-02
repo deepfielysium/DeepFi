@@ -8,9 +8,9 @@ const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
 const pixel = Pixelify_Sans({ subsets: ['latin'], variable: '--font-pixel' });
 
 export const metadata: Metadata = {
-  title: 'DeepFi | Mine with an AI foreman',
+  title: 'DeepFi | Mining on Elysium',
   description:
-    'Lock $DeepFi on Elysium, build mining power over 21 days, earn hourly wNVDAx rewards. The Foreman agent runs epochs, plans claims and reports the treasury.',
+    'Lock $DeepFi, earn wNVDAx every hour, and fund the GPU rigs that agents pay to use. Power ramps over 21 days. Every receipt is public.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
