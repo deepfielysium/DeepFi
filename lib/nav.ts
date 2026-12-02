@@ -1,4 +1,4 @@
-export const REPO = 'https://github.com/tobiazlincoln/DeepFi_Elysium';
+export const REPO = '';
 
 export const NAV = ['Protocol', 'Mining', 'Foreman', 'Docs', 'Transparency'] as const;
 

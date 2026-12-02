@@ -45,8 +45,8 @@ const OUTCOMES = [
 ];
 
 const RESOURCES = [
-  { tag: 'Source', title: 'DeepFi contracts: mining, ramps and the 21-day lock', model: 'book', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/contracts' },
-  { tag: 'Developers', title: 'Chain library: read epochs and build claim flows', model: 'terminal', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/lib' },
+  { tag: 'Source', title: 'DeepFi contracts: mining, ramps and the 21-day lock', model: 'book', href: '/docs#contract' },
+  { tag: 'Developers', title: 'Chain library: read epochs and build claim flows', model: 'terminal', href: '/docs' },
   { tag: 'Transparency', title: 'Treasury receipts: every payout traceable on-chain', model: 'report', href: '/app/treasury' },
 ] as const;
 
@@ -106,7 +106,7 @@ export default async function Home() {
           <div className="wrap">
             <UpdatesRail
               items={[
-                { title: 'Mining contract audited, deploys with the DeepFi token launch', model: 'agent', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/contracts' },
+                { title: 'Mining contract audited, deploys with the DeepFi token launch', model: 'agent', href: '/docs#contract' },
                 { title: 'Epoch receipts: wNVDAx pool settles every hour', model: 'coins', href: '/app/treasury' },
                 { title: 'DeepFi paired with wNVDAx', model: 'gpu', href: 'https://montramarkets.xyz' },
                 { title: 'Treasury: every split published on-chain', model: 'burn', href: '/app/treasury' },

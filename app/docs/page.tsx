@@ -288,7 +288,7 @@ export default function DocsPage() {
               <ul className="docs-links">
                 <li><a href={explorer}>Elysium explorer</a>. Every call and receipt</li>
                 <li><a href="/app/treasury">Treasury</a>. Pools, creator earn, epoch receipts</li>
-                <li><a href="https://github.com/tobiazlincoln/DeepFi_Elysium">Source</a>. Contracts, tests, keeper</li>
+                <li>Source. Contracts, tests, keeper — repo opens at launch</li>
                 <li><a href="https://montramarkets.xyz/docs">Montra docs</a>. The launchpad underneath</li>
               </ul>
             </section>
