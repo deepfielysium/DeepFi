@@ -9,11 +9,13 @@ export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 export const dynamic = 'force-dynamic';
 
 const PHASES = [
-  { title: 'Contract audited', body: 'Mining contract hardened and tested — 14 invariants proven on Elysium tooling.', state: 'Done' },
-  { title: 'Mining live', body: 'Deploys with the DeepFi token launch. Hourly wNVDAx epochs, Foreman keeper on mainnet.', state: 'Next' },
-  { title: 'First GPUs', body: 'Treasury buys GPU rigs once tax revenue lands, and publishes the invoices.', state: 'Later' },
-  { title: 'Open operators', body: 'External rig operators earn a share of compute revenue. Admin keys renounced.', state: 'Later' },
-  { title: 'Inference API', body: 'Rigs serve paid inference. Revenue flows back to miners.', state: 'Later' },
+  { q: "Q4 '26", title: 'Contract audited', body: 'Mining contract hardened and tested — 14 invariants proven on Elysium tooling.', state: 'Done' },
+  { q: "Q4 '26", title: 'Mining live', body: 'DeepFi launches on Montra paired with wNVDAx at the 3% tier; the contract deploys the same day. Foreman keeper settles hourly epochs and auto-claims creator fees.', state: 'Next' },
+  { q: "Q1 '27", title: 'Treasury compounding', body: 'Creator fees stream into the reward pools; every split published as on-chain receipts. Community channels go live.', state: 'Later' },
+  { q: "Q1 '27", title: 'First GPUs', body: 'Treasury buys GPU rigs once tax revenue lands, and publishes the invoices.', state: 'Later' },
+  { q: "Q2 '27", title: 'Open operators', body: 'External rig operators earn a share of compute revenue. Admin keys renounced.', state: 'Later' },
+  { q: "Q2 '27", title: 'Buyback & burn', body: 'The 10% lane buys DeepFi on-market and burns it — every burn a receipt.', state: 'Later' },
+  { q: "Q3 '27", title: 'Inference API', body: 'Rigs serve paid inference. Revenue flows back to miners.', state: 'Later' },
 ];
 
 export default async function TreasuryPage() {
@@ -156,9 +158,9 @@ export default async function TreasuryPage() {
           <section className="panel" aria-labelledby="phase-title">
             <h2 id="phase-title">Roadmap, as receipts</h2>
             <ol className="phases">
-              {PHASES.map((p, i) => (
+              {PHASES.map((p) => (
                 <li key={p.title} data-state={p.state}>
-                  <span className="pixel-tag">0{i + 1}</span>
+                  <span className="pixel-tag">{p.q}</span>
                   <div>
                     <b>{p.title}</b>
                     <p>{p.body}</p>
