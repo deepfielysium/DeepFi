@@ -16,7 +16,8 @@
       "envRpcVar": "ELYSIUM_RPC",
       "contracts": {
         "DEEPFI_TOKEN": "0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f",
-        "MINING_CONTRACT": "0x855734842c0a922fE636CBa942FED451A1410838"
+        "MINING_CONTRACT": "0x855734842c0a922fE636CBa942FED451A1410838",
+        "REWARD_TOKEN": "0x11265018bf2d5a99fb71efae73ad670203c1df44"
       },
       "expectedSurface": {
         "MINING_CONTRACT": [

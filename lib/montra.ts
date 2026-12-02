@@ -28,13 +28,17 @@ export async function fetchCreatorFees(token = TOKEN_ADDRESS): Promise<CreatorFe
     const res = await fetch(`${API}/api/tokens/${token}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const j = await res.json();
+    // Current API shape: live.creatorClaimable (+pendingCreator), recipient.
+    // Older deployments expose creatorFees{owed,claimed,wallet} — support both.
+    const live = j.live;
     const f = j.creatorFees;
-    if (!f) return null;
+    if (!live && !f) return null;
+    const owedNum = BigInt(live?.creatorClaimable ?? '0') + BigInt(live?.pendingCreator ?? '0');
     return {
-      owed: f.owed ?? null,
-      claimed: f.claimed ?? null,
-      wallet: f.wallet ?? null,
-      claims: Array.isArray(f.claims) ? f.claims : [],
+      owed: live ? String(owedNum) : (f.owed ?? null),
+      claimed: f?.claimed ?? null,
+      wallet: j.recipient ?? f?.wallet ?? null,
+      claims: Array.isArray(f?.claims) ? f.claims : [],
       quoteSymbol: j.quote?.symbol ?? 'quote',
       quoteDecimals: j.quote?.decimals ?? 18,
     };
