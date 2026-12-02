@@ -17,18 +17,18 @@ const explorer = active.explorer;
 const contracts = active.contracts as Record<string, string>;
 
 const STEPS: { t: string; d: string }[] = [
-  { t: 'Lock', d: 'Lock $DeepFi — 1,000 minimum, 20M cap per wallet. Your lock becomes mining power.' },
+  { t: 'Lock', d: 'Lock $DeepFi. 1,000 minimum, 20M cap per wallet. Your lock becomes mining power.' },
   { t: 'Ramp', d: 'Power climbs from 5% to 100% over 21 days. Patience is the edge; farmers can’t ape a payout.' },
   { t: 'Settle', d: 'Every hour the Foreman settles an epoch and snapshots the pools. 0.1% keeper fee, on-chain.' },
-  { t: 'Claim', d: 'Claim wNVDAx whenever — pending epochs bundle into a single transaction to save gas.' },
+  { t: 'Claim', d: 'Claim wNVDAx whenever you want. Pending epochs bundle into a single transaction to save gas.' },
   { t: 'Unlock', d: 'From day 22 the lock releases 10% per full day. Emergency exit returns 90% instantly.' },
 ];
 
 const RULES: [string, string][] = [
   ['Minimum lock', '1,000 DeepFi per wallet'],
-  ['Wallet cap', '20M DeepFi — 2% of the 1B supply'],
+  ['Wallet cap', '20M DeepFi, 2% of the 1B supply'],
   ['Power ramp', '5% at lock → 100% at day 21 (+4.5% per day)'],
-  ['Epoch length', '1 hour — advanceEpoch() settles it, permissionless'],
+  ['Epoch length', '1 hour. advanceEpoch() settles it, permissionless'],
   ['Keeper fee', '0.1% of each pool snapshot, paid to the settler'],
   ['Top-up', 'Adds to the lock and restarts the whole ramp'],
   ['Withdraw', 'Day 22 onward: 10% of the original lock per full day'],
@@ -38,22 +38,22 @@ const RULES: [string, string][] = [
 const POOLS: [string, string][] = [
   ['wNVDAx', 'The main reward asset. The keeper claims Montra creator fees and deposits them here via depositReward.'],
   ['HYPE', 'Native revenue. Any plain HYPE transfer to the contract feeds this pool.'],
-  ['DeepFi', 'Emergency-exit penalties recycle here and get paid back to miners — never burned.'],
+  ['DeepFi', 'Emergency-exit penalties recycle here and get paid back to miners. Never burned.'],
 ];
 
 const FUNCS: [string, string][] = [
   ['lock(uint256)', 'Stake DeepFi and start mining'],
-  ['advanceEpoch()', 'Settle the hourly epoch — anyone may call it'],
+  ['advanceEpoch()', 'Settle the hourly epoch. Anyone may call it'],
   ['claim(uint256) / claimBatch(uint256[])', 'Collect your share of settled epochs'],
   ['withdraw()', 'Pull the unlocked portion of a lock'],
   ['emergencyExit()', 'Leave early: 90% back, rewards forfeited'],
   ['depositReward(uint256)', 'Fund the wNVDAx reward pool'],
   ['depositRevenue(uint256)', 'Fund the HYPE (payable) and DeepFi pools'],
-  ['setRewardToken(address)', 'Wire wNVDAx — owner, once, before keys are renounced'],
+  ['setRewardToken(address)', 'Wire wNVDAx. Owner-only, once, before keys are renounced'],
 ];
 
 const ECO: { name: string; role: string }[] = [
-  { name: 'Elysium', role: 'The chain. An Arbitrum Orbit L2 settling to HyperEVM — chainId 99901, native gas HYPE.' },
+  { name: 'Elysium', role: 'The chain. An Arbitrum Orbit L2 settling to HyperEVM. ChainId 99901, native gas HYPE.' },
   { name: 'wNVDAx', role: 'The pair and the reward. DeepFi trades against it; miners are paid in it.' },
   { name: 'Montra', role: 'The launchpad. Token launch, Uniswap v4 pool, and the 3% creator fee route.' },
   { name: 'Hyperliquid', role: 'The settlement layer. Elysium reads HyperCore market data and settles to HyperEVM.' },
@@ -62,19 +62,19 @@ const ECO: { name: string; role: string }[] = [
 const FAQ: { q: string; a: string }[] = [
   {
     q: 'Does the Foreman hold my funds?',
-    a: 'No. The contract is non-custodial: your wallet signs every lock, claim and withdraw. The keeper only settles epochs and forwards treasury revenue — it can never touch a user’s lock.',
+    a: 'No. The contract is non-custodial: your wallet signs every lock, claim and withdraw. The keeper only settles epochs and forwards treasury revenue. It can never touch a user’s lock.',
   },
   {
     q: 'Can rewards change?',
-    a: 'Reward amounts depend on real trading volume and treasury revenue. Nothing is a fixed APY promise — the pools only pay what actually arrived.',
+    a: 'Reward amounts depend on real trading volume and treasury revenue. Nothing is a fixed APY promise. The pools only pay what actually arrived.',
   },
   {
     q: 'What happens if nobody settles an epoch?',
-    a: 'advanceEpoch is permissionless — anyone can call it and earn the keeper fee. The DeepFi keeper runs it on schedule as a guarantee, not a gate.',
+    a: 'advanceEpoch is permissionless. Anyone can call it and earn the keeper fee. The DeepFi keeper runs it on schedule as a guarantee, not a gate.',
   },
   {
     q: 'Where do creator fees actually go?',
-    a: 'Montra pays them in the pool’s quote asset (wNVDAx). The keeper claims them and splits to the published targets below — every transfer is a receipt on the treasury page.',
+    a: 'Montra pays them in the pool’s quote asset (wNVDAx). The keeper claims them and splits to the published targets below. Every transfer is a receipt on the treasury page.',
   },
 ];
 
@@ -114,7 +114,7 @@ export default function DocsPage() {
             <section id="manifesto" className="docs-section docs-manifesto">
               <h2>Manifesto</h2>
               <blockquote>
-                Mining shouldn’t reward whoever clicks fastest — it should reward whoever
+                Mining shouldn’t reward whoever clicks fastest. It should reward whoever
                 stays on shift. DeepFi pays patience: your power is earned over 21 days,
                 your rewards settle every hour, and the treasury is a public ledger,
                 not a promise.
@@ -131,7 +131,7 @@ export default function DocsPage() {
                 paid work: rigs, inference, and an agent-facing compute market.
               </p>
               <p>
-                Everything that matters is on-chain and readable — locks, epochs, pools,
+                Everything that matters is on-chain and readable: locks, epochs, pools,
                 claims, treasury inflows. Where the site can’t prove a number, it shows
                 “—” instead of inventing one.
               </p>
@@ -177,7 +177,7 @@ export default function DocsPage() {
               <p>
                 The Foreman is the protocol’s keeper: an automated agent that settles each
                 hourly epoch, claims the pool’s creator fees on Montra, and forwards revenue
-                into the reward pools — claim, deposit, repeat. It never signs on behalf of
+                into the reward pools. Claim, deposit, repeat. It never signs on behalf of
                 users and never holds their funds.
               </p>
               <p>
@@ -191,7 +191,7 @@ export default function DocsPage() {
               <p>
                 DeepFi trades on Montra at the 3% tier, paired with wNVDAx. The creator side
                 of each trade fee is claimed automatically and split to these published
-                targets — every move lands on the treasury page with its transaction hash.
+                targets. Every move lands on the treasury page with its transaction hash.
               </p>
               <ul className="tax-list wide docs-tax">
                 {TAX.map((t) => (
@@ -218,7 +218,7 @@ export default function DocsPage() {
                 <div><dt>Chain</dt><dd>Elysium · chainId {active.chainId} · native HYPE</dd></div>
                 <div><dt>Mining contract</dt><dd className="mono">{contracts.MINING_CONTRACT ?? 'pending deployment'}</dd></div>
                 <div><dt>DeepFi token</dt><dd className="mono">{contracts.DEEPFI_TOKEN ?? 'launching on Montra'}</dd></div>
-                <div><dt>Reward token</dt><dd className="mono">{contracts.REWARD_TOKEN ?? 'wNVDAx — wired at deploy'}</dd></div>
+                <div><dt>Reward token</dt><dd className="mono">{contracts.REWARD_TOKEN ?? 'wNVDAx, wired at deploy'}</dd></div>
               </dl>
               <table className="receipts docs-table">
                 <tbody>
@@ -244,10 +244,10 @@ export default function DocsPage() {
             <section id="verify" className="docs-section panel">
               <h2>Verify it yourself</h2>
               <ul className="docs-links">
-                <li><a href={explorer}>Elysium explorer</a> — every call and receipt</li>
-                <li><a href="/app/treasury">Treasury</a> — pools, creator earn, epoch receipts</li>
-                <li><a href="https://github.com/tobiazlincoln/DeepFi_Elysium">Source</a> — contracts, tests, keeper</li>
-                <li><a href="https://montramarkets.xyz/docs">Montra docs</a> — the launchpad underneath</li>
+                <li><a href={explorer}>Elysium explorer</a>. Every call and receipt</li>
+                <li><a href="/app/treasury">Treasury</a>. Pools, creator earn, epoch receipts</li>
+                <li><a href="https://github.com/tobiazlincoln/DeepFi_Elysium">Source</a>. Contracts, tests, keeper</li>
+                <li><a href="https://montramarkets.xyz/docs">Montra docs</a>. The launchpad underneath</li>
               </ul>
             </section>
           </div>

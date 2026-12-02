@@ -12,13 +12,13 @@ export const dynamic = 'force-dynamic';
 // lands (mining live = ≥1 epoch settled; compounding = fees claimed or pools
 // funded). Off-chain work (hardware, socials) stays manual on purpose.
 const PHASES = [
-  { q: "Q4 '26", title: 'Contract audited', body: 'Mining contract hardened and tested — 14 invariants proven on Elysium tooling.', state: 'Done' },
+  { q: "Q4 '26", title: 'Contract audited', body: 'Mining contract hardened and tested. 14 invariants proven on Elysium tooling.', state: 'Done' },
   { q: "Q4 '26", title: 'Mining live', body: 'DeepFi launches on Montra paired with wNVDAx at the 3% tier; the contract deploys the same day. Foreman keeper settles hourly epochs and auto-claims creator fees.', state: 'Next', live: (n: Network) => n.epoch >= 2 },
   { q: "Q1 '27", title: 'Treasury compounding', body: 'Creator fees stream into the reward pools; every split published as on-chain receipts. Community channels go live.', state: 'Later', live: (n: Network, f: CreatorFees | null) => (f != null && f.claimed != null && f.claimed !== '0') || n.pendingReward > 0 || n.pendingNative > 0 },
   { q: "Q1 '27", title: 'First GPUs', body: 'Treasury buys GPU rigs once tax revenue lands, and publishes the invoices.', state: 'Later' },
   { q: "Q2 '27", title: 'Open operators', body: 'External rig operators earn a share of compute revenue. Admin keys renounced.', state: 'Later' },
   { q: "Q3 '27", title: 'Inference API', body: 'Rigs serve paid inference over an OpenAI-compatible endpoint. Revenue flows back to miners.', state: 'Later' },
-  { q: "Q4 '27", title: 'Agent marketplace', body: 'On-chain model registry: AI agents pick the model per task and pay per call in wNVDAx — Akash/Morpheus-style compute market on Elysium.', state: 'Later' },
+  { q: "Q4 '27", title: 'Agent marketplace', body: 'On-chain model registry: AI agents pick the model per task and pay per call in wNVDAx. An Akash/Morpheus-style compute market on Elysium.', state: 'Later' },
 ];
 
 export default async function TreasuryPage() {
@@ -119,7 +119,7 @@ export default async function TreasuryPage() {
                   ))}
                   {(!inflows || inflows.length === 0) && (
                     <tr><td colSpan={5} className="muted">
-                      {fees ? 'No inbound transfers yet — fees accrue in the pool until claimed.' : 'Token not launched yet.'}
+                      {fees ? 'No inbound transfers yet. Fees accrue in the pool until claimed.' : 'Token not launched yet.'}
                     </td></tr>
                   )}
                 </tbody>

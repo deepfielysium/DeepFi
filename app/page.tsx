@@ -97,7 +97,7 @@ export default async function Home() {
           <div className="wrap">
             <UpdatesRail
               items={[
-                { title: 'Mining contract audited — deploys with the DeepFi token launch', model: 'agent', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/contracts' },
+                { title: 'Mining contract audited, deploys with the DeepFi token launch', model: 'agent', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/contracts' },
                 { title: 'Epoch receipts: wNVDAx pool settles every hour', model: 'coins', href: '/app/treasury' },
                 { title: 'DeepFi paired with wNVDAx', model: 'gpu', href: 'https://montramarkets.xyz' },
                 { title: 'Treasury: every split published on-chain', model: 'burn', href: '/app/treasury' },
@@ -228,7 +228,7 @@ export default async function Home() {
                   <div><dt>Transaction</dt><dd>{latest.tx ? <a href={`${ELYSIUM.blockExplorers.default.url}/tx/${latest.tx}`} className="mono">{short(latest.tx)}</a> : '—'}</dd></div>
                 </dl>
               ) : (
-                <p className="muted">No epoch settled yet — the first one finalizes an hour after the contract goes live.</p>
+                <p className="muted">No epoch settled yet. The first one finalizes an hour after the contract goes live.</p>
               )}
               <a href="/app/treasury" className="link-arrow">All receipts</a>
             </div>
