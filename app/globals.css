@@ -526,6 +526,18 @@ button { font: inherit; }
 .docs-manifesto blockquote p { margin: 0 0 1em; }
 .docs-manifesto blockquote p:last-child { margin: 0; }
 
+.docs-thesis { padding-block: 8px; }
+.docs-thesis h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 22px; }
+.docs-thesis ol { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px 40px; list-style: none; }
+.docs-thesis li { display: flex; gap: 14px; align-items: baseline; }
+.docs-thesis-n { font-family: var(--mono); font-size: 0.82rem; font-weight: 600; color: var(--ink-3); }
+.docs-thesis b { font-size: 1.05rem; }
+.docs-thesis p { margin-top: 4px; color: var(--ink-2); line-height: 1.6; }
+
+.docs-closer { padding-block: 18px 6px; }
+.docs-closer h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; }
+.docs-closer p { margin-top: 10px; color: var(--ink-2); font-size: 1.05rem; }
+
 .docs-steps { display: grid; gap: 0; }
 .docs-steps li { display: flex; gap: 20px; padding: 16px 0; border-bottom: 1px dashed var(--line); }
 .docs-steps li:last-child { border-bottom: 0; }
@@ -563,5 +575,6 @@ button { font: inherit; }
   .docs-toc { position: static; flex-direction: row; flex-wrap: wrap; padding-top: 8px; }
   .docs-toc b { width: 100%; }
   .docs-eco { grid-template-columns: 1fr; }
+  .docs-thesis ol { grid-template-columns: 1fr; }
   .docs-table td:first-child { width: auto; }
 }

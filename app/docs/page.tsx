@@ -17,11 +17,11 @@ const explorer = active.explorer;
 const contracts = active.contracts as Record<string, string>;
 
 const STEPS: { t: string; d: string }[] = [
-  { t: 'Lock', d: 'Lock $DeepFi. 1,000 minimum, 20M cap per wallet. Your lock becomes mining power.' },
-  { t: 'Ramp', d: 'Power climbs from 5% to 100% over 21 days. Patience is the edge; farmers can’t ape a payout.' },
+  { t: 'Lock', d: 'Lock $DeepFi to start mining. 1,000 minimum, 20M cap per wallet.' },
+  { t: 'Ramp', d: 'Power grows from 5% to 100% over 21 days. Time is the edge.' },
   { t: 'Settle', d: 'Every hour the Foreman settles an epoch and snapshots the pools. 0.1% keeper fee, on-chain.' },
-  { t: 'Claim', d: 'Claim wNVDAx whenever you want. Pending epochs bundle into a single transaction to save gas.' },
-  { t: 'Unlock', d: 'From day 22 the lock releases 10% per full day. Emergency exit returns 90% instantly.' },
+  { t: 'Claim', d: 'Claim wNVDAx whenever you want. Pending epochs bundle into one transaction.' },
+  { t: 'Unlock', d: 'Day 22 onward the lock releases 10% per day. Emergency exit returns 90% at once.' },
 ];
 
 const RULES: [string, string][] = [
@@ -52,29 +52,36 @@ const FUNCS: [string, string][] = [
   ['setRewardToken(address)', 'Wire wNVDAx. Owner-only, once, before keys are renounced'],
 ];
 
+const THESIS: [string, string][] = [
+  ['Mining', 'Lock $DeepFi, earn wNVDAx every hour.'],
+  ['Treasury', 'Every trade fee is claimed and published.'],
+  ['Rigs', 'The treasury buys GPU compute over time.'],
+  ['Agents', 'Agents pay per call. Revenue returns to miners.'],
+];
+
 const ECO: { name: string; role: string }[] = [
-  { name: 'Elysium', role: 'The chain. An Arbitrum Orbit L2 settling to HyperEVM. ChainId 99901, native gas HYPE.' },
-  { name: 'wNVDAx', role: 'The pair and the reward. DeepFi trades against it; miners are paid in it.' },
-  { name: 'Montra', role: 'The launchpad. Token launch, Uniswap v4 pool, and the 3% creator fee route.' },
+  { name: 'Elysium', role: 'The chain. An Arbitrum Orbit L2 settling to HyperEVM. ChainId 99901, gas in HYPE.' },
+  { name: 'wNVDAx', role: 'The pair and the reward. DeepFi trades against it, miners are paid in it.' },
+  { name: 'Montra', role: 'The launchpad. Token launch, Uniswap v4 pool, and the 3% creator fee.' },
   { name: 'Hyperliquid', role: 'The settlement layer. Elysium reads HyperCore market data and settles to HyperEVM.' },
 ];
 
 const FAQ: { q: string; a: string }[] = [
   {
     q: 'Does the Foreman hold my funds?',
-    a: 'No. The contract is non-custodial: your wallet signs every lock, claim and withdraw. The keeper only settles epochs and forwards treasury revenue. It can never touch a user’s lock.',
+    a: 'No. Your wallet signs every lock, claim and withdraw. The keeper only settles epochs and forwards revenue. It can never touch a user’s lock.',
   },
   {
     q: 'Can rewards change?',
-    a: 'Reward amounts depend on real trading volume and treasury revenue. Nothing is a fixed APY promise. The pools only pay what actually arrived.',
+    a: 'Yes. Rewards depend on real trading volume and treasury revenue. There is no fixed APY. The pools only pay what actually arrived.',
   },
   {
     q: 'What happens if nobody settles an epoch?',
-    a: 'advanceEpoch is permissionless. Anyone can call it and earn the keeper fee. The DeepFi keeper runs it on schedule as a guarantee, not a gate.',
+    a: 'Anyone can call advanceEpoch and earn the keeper fee. The DeepFi keeper runs it on schedule as a guarantee, not a gate.',
   },
   {
     q: 'Where do creator fees actually go?',
-    a: 'Montra pays them in the pool’s quote asset (wNVDAx). The keeper claims them and splits to the published targets below. Every transfer is a receipt on the treasury page.',
+    a: 'Montra pays them in the pool’s quote asset, wNVDAx. The keeper claims them and splits to the published targets. Every transfer is a receipt on the treasury page.',
   },
 ];
 
@@ -99,6 +106,7 @@ export default function DocsPage() {
             <b>Contents</b>
             <a href="#manifesto">Manifesto</a>
             <a href="#what">What is DeepFi</a>
+            <a href="#thesis">The plan</a>
             <a href="#how">How it works</a>
             <a href="#rules">Mining rules</a>
             <a href="#pools">Reward pools</a>
@@ -155,6 +163,18 @@ export default function DocsPage() {
               </p>
             </section>
 
+            <section id="thesis" className="docs-section docs-thesis">
+              <h2>Trading volume becomes compute.</h2>
+              <ol>
+                {THESIS.map(([t, d], i) => (
+                  <li key={t}>
+                    <span className="docs-thesis-n">0{i + 1}</span>
+                    <div><b>{t}</b><p>{d}</p></div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
             <section id="how" className="docs-section panel">
               <h2>How it works</h2>
               <ol className="docs-steps">
@@ -193,14 +213,13 @@ export default function DocsPage() {
             <section id="foreman-doc" className="docs-section panel">
               <h2>The Foreman</h2>
               <p>
-                The Foreman is the protocol’s keeper: an automated agent that settles each
-                hourly epoch, claims the pool’s creator fees on Montra, and forwards revenue
-                into the reward pools. Claim, deposit, repeat. It never signs on behalf of
-                users and never holds their funds.
+                The Foreman is an automated keeper. It settles each hourly epoch, claims
+                creator fees on Montra, and forwards revenue into the reward pools. It
+                never signs for users and never holds their funds.
               </p>
               <p>
-                <code>advanceEpoch()</code> is permissionless, so settlement can’t be gated
-                by the keeper failing; it’s a guarantee, not a gatekeeper.
+                <code>advanceEpoch()</code> is permissionless, so settlement cannot be
+                gated. The keeper runs it on schedule as a guarantee, not a gatekeeper.
               </p>
             </section>
 
@@ -257,6 +276,11 @@ export default function DocsPage() {
                   </details>
                 ))}
               </div>
+            </section>
+
+            <section className="docs-section docs-closer">
+              <h2>Stay on shift.</h2>
+              <p>The miners own the yield. The receipts are public.</p>
             </section>
 
             <section id="verify" className="docs-section panel">
