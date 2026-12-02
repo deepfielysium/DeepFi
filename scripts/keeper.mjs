@@ -61,9 +61,15 @@ const TREASURY = process.env.TREASURY_ADDRESS || null;
 const FORWARD_HYPE = process.env.KEEPER_FORWARD_HYPE === '1';
 const FORWARD_WALLET = process.env.KEEPER_FORWARD_WALLET === '1';
 let owedForward = 0n; // reward token claimed this run, not yet deposited
+let lastHold = -1n;
 
 const provider = new ethers.JsonRpcProvider(chain.rpcUrl, chain.chainId, { staticNetwork: true });
-const wallet = process.env.PRIVATE_KEY ? new ethers.Wallet(process.env.PRIVATE_KEY, provider) : null;
+// --dry: no transactions. Every write is eth_call-simulated from the keeper
+// address instead, so a mainnet run proves each step would succeed.
+const DRY = process.argv.includes('--dry');
+const wallet = process.env.PRIVATE_KEY
+  ? new ethers.Wallet(process.env.PRIVATE_KEY, provider)
+  : DRY && TREASURY ? new ethers.VoidSigner(TREASURY, provider) : null;
 if (!wallet) { console.error('PRIVATE_KEY missing — keeper cannot sign claims'); process.exit(1); }
 if (TREASURY && TREASURY.toLowerCase() !== wallet.address.toLowerCase()) {
   console.warn(`warn: TREASURY_ADDRESS ${TREASURY} != signer ${wallet.address} — claim/collect target the signer`);
@@ -82,6 +88,17 @@ const POOL_ID = process.env.MONTRA_POOL_ID;
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
+async function send(label, method, args = [], overrides = {}) {
+  if (DRY) {
+    await method.staticCall(...args, overrides);
+    log(`[dry] ${label} — simulated OK, not sent`);
+    return;
+  }
+  const tx = await method(...args, overrides);
+  log(`${label} → ${tx.hash}`);
+  await tx.wait();
+}
+
 // The Foreman's real job: settle the hourly epoch when it's due and take the
 // 0.1% keeper fee. advanceEpoch is permissionless — anyone can settle, but the
 // keeper guarantees it happens on time.
@@ -90,10 +107,7 @@ async function settleEpoch() {
   const [epoch, start] = await Promise.all([mining.currentEpoch(), mining.currentEpochStartTime()]);
   const due = Number(start) + 3600;
   if (Date.now() / 1000 < due) return;
-  const tx = await mining.advanceEpoch();
-  log(`advanceEpoch #${epoch} → ${tx.hash}`);
-  await tx.wait();
-  log(`epoch #${epoch} settled — keeper fee earned`);
+  await send(`advanceEpoch #${epoch}`, mining.advanceEpoch);
 }
 
 async function rewardTokenContract() {
@@ -117,45 +131,46 @@ async function claimCreatorFees() {
   const [tab, pending] = await Promise.all([hook.tab(POOL_ID), hook.pendingCreator(POOL_ID)]);
   if (tab + pending < MIN_FORWARD) return;
   await trackDelta(async () => {
-    const tx = await hook.claim(POOL_ID, wallet.address);
-    log(`claim ${ethers.formatEther(tab + pending)} quote → ${tx.hash}`);
-    await tx.wait();
+    await send(`claim ${ethers.formatEther(tab + pending)} creator fees`, hook.claim, [POOL_ID, wallet.address]);
   });
-  log('claim confirmed');
 }
 
 async function collectSplitterShare() {
   if (!splitter) return;
   const pending = await splitter.owed(wallet.address);
-  const tx1 = await splitter.distribute().catch(() => null); // pulls the pool's claim; reverts harmlessly if nothing new
-  if (tx1) { log(`distribute → ${tx1.hash}`); await tx1.wait(); }
+  await send('distribute', splitter.distribute).catch(() => null); // reverts harmlessly if nothing new
   const owedNow = await splitter.owed(wallet.address);
   if (owedNow <= 0n && pending <= 0n) return;
   await trackDelta(async () => {
-    const tx2 = await splitter.collect(wallet.address, 0n); // 0 = all
-    log(`collect ${ethers.formatEther(owedNow)} → ${tx2.hash}`);
-    await tx2.wait();
+    await send(`collect ${ethers.formatEther(owedNow)}`, splitter.collect, [wallet.address, 0n]); // 0 = all
   });
 }
 
 async function ensureApprove(token, spender, needed) {
   const allowance = await token.allowance(wallet.address, spender);
   if (allowance >= needed) return;
-  const tx = await token.approve(spender, ethers.MaxUint256);
-  log(`approve ${await token.symbol().catch(() => 'token')} → ${tx.hash}`);
-  await tx.wait();
+  await send(`approve ${await token.symbol().catch(() => 'token')}`, token.approve, [spender, ethers.MaxUint256]);
 }
 
 async function forwardRewardToken() {
   const reward = await rewardTokenContract();
   if (!reward) return; // setRewardToken not called yet
+  // With zero miners the pool carries forward, and the first wallet to lock
+  // right before endTime would take all of it. Hold funds until miners exist.
   const bal = await reward.balanceOf(wallet.address);
+  if ((await mining.minersCount()) === 0n) {
+    if (bal >= MIN_FORWARD && bal !== lastHold) log(`hold ${ethers.formatEther(bal)} wNVDAx — 0 active miners, deposit waits for the first lock`);
+    lastHold = bal;
+    return;
+  }
   const amount = FORWARD_WALLET ? bal : (owedForward < bal ? owedForward : bal);
   if (amount < MIN_FORWARD) return;
   await ensureApprove(reward, dep.miningAddress, amount);
-  const tx = await mining.depositReward(amount);
-  log(`depositReward ${ethers.formatEther(amount)} → ${tx.hash}`);
-  await tx.wait();
+  if (DRY && (await reward.allowance(wallet.address, dep.miningAddress)) < amount) {
+    log(`[dry] depositReward ${ethers.formatEther(amount)} — skipped simulation (needs approve first)`);
+    return;
+  }
+  await send(`depositReward ${ethers.formatEther(amount)}`, mining.depositReward, [amount]);
   owedForward = owedForward > amount ? owedForward - amount : 0n;
 }
 
@@ -163,12 +178,10 @@ async function forwardHype() {
   if (!mining) return;
   const bal = await provider.getBalance(wallet.address);
   if (bal < HYPE_RESERVE) log(`warn: gas wallet ${ethers.formatEther(bal)} HYPE < reserve ${ethers.formatEther(HYPE_RESERVE)} — top up`);
-  if (!FORWARD_HYPE) return;
+  if (!FORWARD_HYPE || (await mining.minersCount()) === 0n) return;
   const excess = bal - HYPE_RESERVE;
   if (excess < MIN_FORWARD) return;
-  const tx = await mining.depositRevenue(0n, { value: excess });
-  log(`depositRevenue ${ethers.formatEther(excess)} HYPE → ${tx.hash}`);
-  await tx.wait();
+  await send(`depositRevenue ${ethers.formatEther(excess)} HYPE`, mining.depositRevenue, [0n], { value: excess });
 }
 
 // Each step isolated: a revert in one (e.g. settle racing another caller)
@@ -187,5 +200,10 @@ log(`DeepFi keeper on ${chain.name} (${chain.chainId}) — wallet ${wallet.addre
 log(hook ? `claiming Montra pool ${POOL_ID}` : 'MONTRA_HOOK/POOL_ID unset — forwarding only');
 log(mining ? `forwarding to mining ${dep.miningAddress}` : 'mining contract not deployed — claim/collect only');
 log(`forward: ${FORWARD_WALLET ? 'whole wallet balance' : 'claimed fees only'} · HYPE ${FORWARD_HYPE ? 'on' : 'off (gas reserve kept)'}`);
-cycle();
-setInterval(cycle, INTERVAL);
+if (DRY) {
+  log('[dry] one cycle, no transactions');
+  await cycle();
+} else {
+  cycle();
+  setInterval(cycle, INTERVAL);
+}
