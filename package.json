@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "node scripts/check-chain.mjs"
+    "check": "node scripts/check-chain.mjs",
+    "keeper": "node scripts/keeper.mjs"
   },
   "dependencies": {
     "@privy-io/react-auth": "^3.52.1",

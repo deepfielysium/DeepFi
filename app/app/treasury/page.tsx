@@ -3,6 +3,7 @@ import IsoArt from '@/components/IsoArt';
 import { TAX, fetchReceipts, fetchLatestEpoch } from '@/lib/site';
 import { fetchNetwork, fmt, short, ELYSIUM } from '@/lib/chain';
 import AutoRefresh from '@/components/AutoRefresh';
+import { fetchCreatorFees, fetchInflows, treasuryAddress } from '@/lib/montra';
 
 export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,10 @@ const PHASES = [
 ];
 
 export default async function TreasuryPage() {
-  const [net, latest, receipts] = await Promise.all([fetchNetwork(), fetchLatestEpoch(), fetchReceipts(8)]);
+  const [net, latest, receipts, fees, inflows] = await Promise.all([
+    fetchNetwork(), fetchLatestEpoch(), fetchReceipts(8),
+    fetchCreatorFees(), fetchInflows(treasuryAddress(), 10),
+  ]);
   const POOLS = [
     { label: 'wNVDAx reward pool', value: net ? `${fmt(net.pendingReward, 4)} wNVDAx` : '—', note: 'Accumulating this epoch' },
     { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
@@ -75,6 +79,49 @@ export default async function TreasuryPage() {
         </div>
 
         <div className="app-col">
+          <section className="panel" aria-labelledby="earn-title">
+            <div className="panel-head">
+              <div>
+                <h2 id="earn-title">Creator earn</h2>
+                <p>Montra trade fees owed to the treasury, claimed automatically by the keeper.</p>
+              </div>
+              <IsoArt model="coins" box={72} />
+            </div>
+            <dl className="stat-grid two">
+              <div>
+                <dt>Owed now</dt>
+                <dd>{fees?.owed != null ? `${fmt(Number(fees.owed) / 10 ** fees.quoteDecimals, 4)} ${fees.quoteSymbol}` : '—'}</dd>
+              </div>
+              <div>
+                <dt>Claimed to date</dt>
+                <dd>{fees?.claimed != null ? `${fmt(Number(fees.claimed) / 10 ** fees.quoteDecimals, 4)} ${fees.quoteSymbol}` : '—'}</dd>
+              </div>
+            </dl>
+            <div className="table-scroll">
+              <table className="receipts">
+                <thead>
+                  <tr><th scope="col">Inflow</th><th scope="col">Time</th><th scope="col">Amount</th><th scope="col">From</th><th scope="col">Tx</th></tr>
+                </thead>
+                <tbody>
+                  {(inflows ?? []).map((t) => (
+                    <tr key={t.hash}>
+                      <td>{t.asset}</td>
+                      <td>{t.at ? new Date(t.at).toUTCString().slice(5, 25) : `block ${fmt(t.blockNum)}`}</td>
+                      <td>{fmt(t.value, 4)}</td>
+                      <td className="mono">{short(t.from)}</td>
+                      <td className="mono"><a href={`${ELYSIUM.blockExplorers.default.url}/tx/${t.hash}`}>{short(t.hash)}</a></td>
+                    </tr>
+                  ))}
+                  {(!inflows || inflows.length === 0) && (
+                    <tr><td colSpan={5} className="muted">
+                      {fees ? 'No inbound transfers yet — fees accrue in the pool until claimed.' : 'Token not launched yet.'}
+                    </td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <section className="panel" aria-labelledby="receipts-title">
             <div className="panel-head">
               <div>
