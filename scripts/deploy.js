@@ -124,7 +124,7 @@ async function main() {
     network: chain.name,
     chainKey: chain.key,
     chainId: chain.chainId,
-    rpcUrl,
+    rpcUrl: chain.rpc[0], // public endpoint — never persist the keyed Alchemy URL
     tokenAddress,
     miningAddress,
     tokenAbi: token.abi,

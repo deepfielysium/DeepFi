@@ -14,7 +14,10 @@
       ],
       "explorer": "https://elysium.kinetiq.xyz",
       "envRpcVar": "ELYSIUM_RPC",
-      "contracts": {},
+      "contracts": {
+        "DEEPFI_TOKEN": "0x55d6Ec65754180a42D866cBa1CD5e7E048cAd35B",
+        "MINING_CONTRACT": "0x6fBe21Bd502B5119a77f5bB7b8582A4748ec27Fd"
+      },
       "expectedSurface": {
         "MINING_CONTRACT": [
           "lock(uint256)",
@@ -29,7 +32,7 @@
           "depositRevenue(uint256)"
         ]
       },
-      "notes": "rebrand target chain for DeepFi \u2014 contracts{} empty until redeployed"
+      "notes": "rebrand target chain for DeepFi — contracts{} empty until redeployed"
     },
     "elysium-testnet": {
       "chainId": 99801,
@@ -59,7 +62,7 @@
           "depositRevenue(uint256)"
         ]
       },
-      "notes": "kinetiq testnet \u2014 deploy experiments here first"
+      "notes": "kinetiq testnet — deploy experiments here first"
     }
   },
   "external": {}
