@@ -75,7 +75,12 @@ const FOOTER = {
   Ecosystem: [
     { label: 'Montra', href: 'https://montramarkets.xyz' },
     { label: 'Elysium', href: 'https://elysium.kinetiq.xyz' },
+  ],
+  Community: [
+    { label: 'X' },
+    { label: 'Telegram' },
     { label: 'GitHub', href: REPO },
+    { label: 'Blog' },
   ],
 };
 
@@ -377,7 +382,7 @@ export default async function Home() {
               <ul>
                 {links.map((l) => (
                   <li key={l.label}>
-                    <a href={l.href}>{l.label}</a>
+                    {'href' in l && l.href ? <a href={l.href}>{l.label}</a> : <span>{l.label}</span>}
                   </li>
                 ))}
               </ul>
