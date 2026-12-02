@@ -6,6 +6,7 @@ import CopyCA from '@/components/CopyCA';
 import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
 import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats } from '@/lib/site';
+import { simStats, simLatestEpoch, simShiftLog } from '@/lib/sim';
 import { fmt, short, ELYSIUM } from '@/lib/chain';
 
 const PROBLEMS = [
@@ -64,7 +65,11 @@ function ButtonPrimary({ children, href = '/app' }: { children: React.ReactNode;
 export const dynamic = 'force-dynamic'; // chain data must not be prerendered stale
 
 export default async function Home() {
-  const [stats, latest, shift] = await Promise.all([fetchStats(), fetchLatestEpoch(), fetchShiftLog()]);
+  const [realStats, realLatest, realShift] = await Promise.all([fetchStats(), fetchLatestEpoch(), fetchShiftLog()]);
+  const sim = realStats.length === 0;
+  const stats = realStats.length ? realStats : simStats();
+  const latest = realLatest ?? simLatestEpoch();
+  const shift = realShift.length ? realShift : simShiftLog();
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
@@ -88,7 +93,7 @@ export default async function Home() {
         <HeroScene />
 
         <p className="hero-receipt" aria-live="polite">
-          <span className="dot" /> {latest ? `Epoch ${fmt(latest.id)} settled · ${fmt(latest.reward, 4)} wNVDAx` : 'First epoch settling on Elysium'}
+          <span className="dot" /> {latest ? `Epoch ${fmt(latest.id)} settled · ${fmt(latest.reward, 4)} wNVDAx${sim ? ' · sim' : ''}` : 'First epoch settling on Elysium'}
         </p>
       </header>
 
@@ -118,6 +123,7 @@ export default async function Home() {
           </dl>
           <p className="built-on">
             <span>Built on</span> Elysium <i /> Uniswap v4 <i /> Montra <i /> Alchemy RPC
+            {sim && <><i /> preview data</>}
           </p>
         </section>
 
@@ -160,7 +166,7 @@ export default async function Home() {
                 ))}
               </ol>
               <p className="console-foot">
-                <span className="dot" /> Foreman online · signs nothing on your behalf
+                <span className="dot" /> {sim ? 'Simulation · the Foreman goes live at deploy' : 'Foreman online · signs nothing on your behalf'}
               </p>
             </div>
           </div>

@@ -8,13 +8,16 @@ import {
   powerShare, short, unlockedShare, withdraw,
 } from '@/lib/chain';
 import type { Network, Position } from '@/lib/chain';
+import { simNetwork } from '@/lib/sim';
 
 const date = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const nvda = (x: number) => fmt(x, 4);
 
 export default function MinePage() {
-  const { address, pos, net, now, busy, receipt, connect } = useMiner();
+  const { address, pos, net: realNet, now, busy, receipt, connect } = useMiner();
+  const net = realNet ?? simNetwork(now || Date.now());
+  const sim = !realNet;
 
   if (!address || !pos || !now) {
     return (
@@ -29,10 +32,10 @@ export default function MinePage() {
         </section>
         <dl className="kpis">
           {[
-            { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 1)}M` : '—' },
-            { label: 'Active miners', value: net ? fmt(net.miners) : '—' },
-            { label: 'Epochs settled', value: net ? fmt(net.epoch - 1) : '—' },
-            { label: 'wNVDAx pool live', value: net ? fmt(net.pendingReward, 3) : '—' },
+            { label: 'DeepFi locked', value: `${fmt(net.totalStaked / 1e6, 1)}M` },
+            { label: 'Active miners', value: fmt(net.miners) },
+            { label: 'Epochs settled', value: fmt(net.epoch - 1) },
+            { label: 'wNVDAx pool live', value: fmt(net.pendingReward, 3) },
           ].map((s) => (
             <div key={s.label}>
               <dt>{s.label}</dt>
@@ -40,6 +43,7 @@ export default function MinePage() {
             </div>
           ))}
         </dl>
+        {sim && <p className="sim-tag">simulation · live data starts at deploy</p>}
       </main>
     );
   }

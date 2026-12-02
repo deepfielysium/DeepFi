@@ -4,6 +4,7 @@ import { TAX, fetchReceipts, fetchLatestEpoch } from '@/lib/site';
 import { fetchNetwork, fmt, short, ELYSIUM, type Network } from '@/lib/chain';
 import AutoRefresh from '@/components/AutoRefresh';
 import { fetchCreatorFees, fetchInflows, treasuryAddress, type CreatorFees } from '@/lib/montra';
+import { simNetwork, simLatestEpoch, simReceipts, simFees, simInflows } from '@/lib/sim';
 
 export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 export const dynamic = 'force-dynamic';
@@ -22,15 +23,21 @@ const PHASES = [
 ];
 
 export default async function TreasuryPage() {
-  const [net, latest, receipts, fees, inflows] = await Promise.all([
+  const [realNet, realLatest, realReceipts, realFees, realInflows] = await Promise.all([
     fetchNetwork(), fetchLatestEpoch(), fetchReceipts(8),
     fetchCreatorFees(), fetchInflows(treasuryAddress(), 10),
   ]);
+  const sim = !realNet;
+  const net = realNet ?? simNetwork();
+  const latest = realLatest ?? simLatestEpoch();
+  const receipts = realReceipts.length ? realReceipts : simReceipts();
+  const fees = realFees ?? (sim ? simFees() : null);
+  const inflows = realInflows?.length ? realInflows : simInflows();
   const POOLS = [
-    { label: 'wNVDAx reward pool', value: net ? `${fmt(net.pendingReward, 4)} wNVDAx` : '—', note: 'Accumulating this epoch' },
-    { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
-    { label: 'DeepFi reward pool', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'Penalties recycle here' },
-    { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 2)}M DeepFi` : '—', note: net ? `${fmt(net.miners)} active miners` : 'contract pending' },
+    { label: 'wNVDAx reward pool', value: `${fmt(net.pendingReward, 4)} wNVDAx`, note: 'Accumulating this epoch' },
+    { label: 'HYPE reward pool', value: `${fmt(net.pendingNative, 4)} HYPE`, note: 'Accumulating this epoch' },
+    { label: 'DeepFi reward pool', value: `${fmt(net.pendingDeepfi, 4)} DeepFi`, note: 'Penalties recycle here' },
+    { label: 'DeepFi locked', value: `${fmt(net.totalStaked / 1e6, 2)}M DeepFi`, note: `${fmt(net.miners)} active miners` },
   ];
 
   return (
@@ -42,7 +49,7 @@ export default async function TreasuryPage() {
           <p>Every tax split, burn and payout, each with its receipt.</p>
         </div>
         <p className="epoch-pill">
-          <span className="dot" /> {latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : 'No epoch settled yet'}
+          <span className="dot" /> {sim ? 'simulation · live data starts at deploy' : latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : 'No epoch settled yet'}
         </p>
       </div>
 
@@ -114,13 +121,16 @@ export default async function TreasuryPage() {
                       <td>{t.at ? new Date(t.at).toUTCString().slice(5, 25) : `block ${fmt(t.blockNum)}`}</td>
                       <td>{fmt(t.value, 4)}</td>
                       <td className="mono">{short(t.from)}</td>
-                      <td className="mono"><a href={`${ELYSIUM.blockExplorers.default.url}/tx/${t.hash}`}>{short(t.hash)}</a></td>
+                      <td className="mono">{t.hash ? <a href={`${ELYSIUM.blockExplorers.default.url}/tx/${t.hash}`}>{short(t.hash)}</a> : '—'}</td>
                     </tr>
                   ))}
                   {(!inflows || inflows.length === 0) && (
                     <tr><td colSpan={5} className="muted">
                       {fees ? 'No inbound transfers yet. Fees accrue in the pool until claimed.' : 'Token not launched yet.'}
                     </td></tr>
+                  )}
+                  {sim && (
+                    <tr><td colSpan={5} className="muted">Preview rows. Real inflows appear once the token launches.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -162,7 +172,7 @@ export default async function TreasuryPage() {
             <h2 id="phase-title">Roadmap, as receipts</h2>
             <ol className="phases">
               {PHASES.map((p) => {
-                const live = 'live' in p && net && p.live?.(net, fees) ? 'Done' : p.state;
+                const live = 'live' in p && realNet && p.live?.(realNet, realFees) ? 'Done' : p.state;
                 return (
                 <li key={p.title} data-state={live}>
                   <span className="pixel-tag">{p.q}</span>

@@ -158,8 +158,8 @@ export default function DocsPage() {
               </p>
               <p>
                 Everything that matters is on-chain and readable: locks, epochs, pools,
-                claims, treasury inflows. Where the site cannot prove a number it shows
-                “—” instead of inventing one.
+                claims, treasury inflows. Before launch the site shows a clearly labeled
+                simulation; after launch every number is a chain read.
               </p>
             </section>
 
