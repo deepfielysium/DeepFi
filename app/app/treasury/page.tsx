@@ -15,7 +15,8 @@ const PHASES = [
   { q: "Q1 '27", title: 'First GPUs', body: 'Treasury buys GPU rigs once tax revenue lands, and publishes the invoices.', state: 'Later' },
   { q: "Q2 '27", title: 'Open operators', body: 'External rig operators earn a share of compute revenue. Admin keys renounced.', state: 'Later' },
   { q: "Q2 '27", title: 'Buyback & burn', body: 'The 10% lane buys DeepFi on-market and burns it — every burn a receipt.', state: 'Later' },
-  { q: "Q3 '27", title: 'Inference API', body: 'Rigs serve paid inference. Revenue flows back to miners.', state: 'Later' },
+  { q: "Q3 '27", title: 'Inference API', body: 'Rigs serve paid inference over an OpenAI-compatible endpoint. Revenue flows back to miners.', state: 'Later' },
+  { q: "Q4 '27", title: 'Agent marketplace', body: 'On-chain model registry: AI agents pick the model per task and pay per call in wNVDAx — Akash/Morpheus-style compute market on Elysium.', state: 'Later' },
 ];
 
 export default async function TreasuryPage() {
