@@ -7,7 +7,7 @@ export default function SiteFooter() {
       <div className="wrap footer-grid">
         <div>
           <Logo tone="mint" />
-          <p className="footer-note">The internet has money. It still needs compute.</p>
+          <p className="footer-note">© 2026 DeepFi.</p>
         </div>
         {Object.entries(FOOTER).map(([head, links]) => (
           <nav key={head} aria-label={head}>
@@ -23,8 +23,8 @@ export default function SiteFooter() {
         ))}
       </div>
       <div className="wrap footer-base">
-        <p>© 2026 DeepFi. Rewards depend on trading volume. Not investment advice.</p>
-        <p>Not affiliated with NVIDIA or Kinetiq.</p>
+        <p>The internet has money. It still needs compute.</p>
+        <p>Integrated and aligned with the NVIDIA &amp; Kinetiq ecosystem.</p>
       </div>
     </footer>
   );

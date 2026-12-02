@@ -607,6 +607,8 @@ button { font: inherit; }
 
 /* serif for every title and headline number; mono replaces the pixel face */
 .panel h2, .docs-section h2, .problem h3, .outcomes h3, .journey-grid h3,
+.updates-head h2, .update-title, .resource-title, .foreman-head h2, .duty strong,
+.footer h3, .mini dd,
 .receipt-id, .stats-row dd, .kpis dd, .claim-total, .stat-grid dd {
   font-family: var(--font-serif), Georgia, serif; font-weight: 400; letter-spacing: -0.005em;
 }
@@ -615,12 +617,25 @@ button { font: inherit; }
 .docs-manifesto h2 { font-family: var(--mono); font-size: 0.78rem; }
 .problem h3, .outcomes h3 { font-size: 1.5rem; line-height: 1.15; }
 .journey-grid h3 { font-size: 1.9rem; }
+.updates-head h2 { font-size: 1.7rem; }
+.update-title { font-size: 1.2rem; line-height: 1.25; }
+.resource-title { font-size: 1.25rem; }
+.foreman-head h2 { font-size: 1.7rem; }
+.duty strong { font-size: 1.05rem; }
+.footer h3 { font-size: 1.05rem; }
+.mini dd { font-size: 1.1rem; }
 .receipt-id { font-size: clamp(3rem, 6.6vw, 4.6rem); line-height: 1; }
 .stats-row dd { font-size: clamp(2rem, 3.6vw, 2.8rem); }
 .kpis dd { font-size: clamp(1.7rem, 2.8vw, 2.2rem); }
 .claim-total { font-size: 2.5rem; }
 .stat-grid dd { font-size: 1.6rem; }
 .pixel-tag, .ca-tag { font-weight: 600; letter-spacing: 0.04em; }
+
+/* mono for data readouts, tags and addresses */
+.hero-receipt, .epoch-pill, .wallet-bal, .amount input, .receipt dd,
+.tax-list b, .receipts td, .epoch-list li {
+  font-family: var(--mono); font-weight: 500;
+}
 .docs-steps b, .phases b, .docs-eco b, .docs-thesis b, .accordion summary, .docs-faq summary {
   font-family: var(--font-serif), Georgia, serif; font-weight: 400; letter-spacing: -0.005em;
 }
