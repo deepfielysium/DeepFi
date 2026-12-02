@@ -28,7 +28,7 @@ const ADVANTAGES = [
   { title: 'Non-custodial by design', body: 'The Foreman reads the chain and prepares transactions. Your wallet signs every one. The agent never holds keys or funds.' },
   { title: 'Paid in wNVDAx, every hour', body: 'Mining rewards settle in the wNVDAx token on Elysium at the end of each one-hour epoch.' },
   { title: 'Power has to be earned', body: 'Mining power ramps from 5% to 100% over 21 days, so a last-minute deposit cannot farm a payout.' },
-  { title: 'Receipts, not roadmaps', body: 'Every epoch, burn and treasury transfer is published with its transaction hash on Blockscout.' },
+  { title: 'Receipts, not roadmaps', body: 'Every epoch, burn and treasury transfer is published with its transaction hash on the Elysium explorer.' },
 ];
 
 const JOURNEY = [
@@ -171,7 +171,7 @@ export default async function Home() {
             ))}
           </dl>
           <p className="built-on">
-            <span>Built on</span> Elysium <i /> Uniswap v4 <i /> Chainlink feeds <i /> Blockscout
+            <span>Built on</span> Elysium <i /> Uniswap v4 <i /> Montra <i /> Alchemy RPC
           </p>
         </section>
 

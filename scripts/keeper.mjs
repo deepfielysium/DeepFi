@@ -77,6 +77,20 @@ const POOL_ID = process.env.MONTRA_POOL_ID;
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
+// The Foreman's real job: settle the hourly epoch when it's due and take the
+// 0.1% keeper fee. advanceEpoch is permissionless — anyone can settle, but the
+// keeper guarantees it happens on time.
+async function settleEpoch() {
+  if (!mining) return;
+  const [epoch, start] = await Promise.all([mining.currentEpoch(), mining.currentEpochStartTime()]);
+  const due = Number(start) + 3600;
+  if (Date.now() / 1000 < due) return;
+  const tx = await mining.advanceEpoch();
+  log(`advanceEpoch #${epoch} → ${tx.hash}`);
+  await tx.wait();
+  log(`epoch #${epoch} settled — keeper fee earned`);
+}
+
 async function claimCreatorFees() {
   if (!hook) return;
   const [tab, pending] = await Promise.all([hook.tab(POOL_ID), hook.pendingCreator(POOL_ID)]);
@@ -132,6 +146,7 @@ async function forwardHype() {
 
 async function cycle() {
   try {
+    await settleEpoch();
     await claimCreatorFees();
     await collectSplitterShare();
     await forwardRewardToken();
