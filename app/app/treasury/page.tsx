@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import IsoArt from '@/components/IsoArt';
 import { TAX, fetchReceipts, fetchLatestEpoch } from '@/lib/site';
 import { fetchNetwork, fmt, short, ELYSIUM } from '@/lib/chain';
+import AutoRefresh from '@/components/AutoRefresh';
 
 export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export default async function TreasuryPage() {
 
   return (
     <main className="wrap app-main">
+      <AutoRefresh />
       <div className="app-title">
         <div>
           <h1>Treasury</h1>
