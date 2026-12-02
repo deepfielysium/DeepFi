@@ -12,7 +12,11 @@ function resolveChain() {
     || CHAINS.active;
   const chain = CHAINS.chains[arg];
   if (!chain) throw new Error(`unknown chain "${arg}" — known: ${Object.keys(CHAINS.chains).join(', ')}`);
-  const rpcUrl = process.env[chain.envRpcVar] || chain.rpc[0];
+  const ALCHEMY_HOST = { 99901: 'elysium-mainnet.g.alchemy.com', 99801: 'elysium-testnet.g.alchemy.com' };
+  const alchemyUrl = process.env.ALCHEMY_API_KEY && ALCHEMY_HOST[chain.chainId]
+    ? `https://${ALCHEMY_HOST[chain.chainId]}/v2/${process.env.ALCHEMY_API_KEY}`
+    : null;
+  const rpcUrl = alchemyUrl || process.env[chain.envRpcVar] || chain.rpc[0];
   return { key: arg, ...chain, rpcUrl };
 }
 

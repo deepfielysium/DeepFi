@@ -18,13 +18,18 @@ export const MINING_ADDRESS = DEPLOYED?.miningAddress ?? contracts.MINING_CONTRA
 export const TOKEN_ADDRESS = DEPLOYED?.tokenAddress ?? contracts.DEEPFI_TOKEN ?? null;
 export const REWARD_TOKEN_ADDRESS = contracts.REWARD_TOKEN ?? null;
 
-// Prefer dedicated endpoints (Alchemy) over the shared public RPC — env vars
-// are optional; the registry RPCs are always the last resort.
-const rpcUrls = [
-  process.env.ELYSIUM_RPC_ALCHEMY,
-  process.env.NEXT_PUBLIC_ELYSIUM_RPC,
-  ...active.rpc,
-].filter((u): u is string => Boolean(u));
+// Alchemy is Elysium's primary RPC provider — an API key in env upgrades reads
+// to the dedicated endpoint; the registry's public RPC stays as fallback.
+const ALCHEMY_HOST: Record<number, string> = {
+  99901: 'elysium-mainnet.g.alchemy.com',
+  99801: 'elysium-testnet.g.alchemy.com',
+};
+const alchemyKey = process.env.NEXT_PUBLIC_ALCHEMY_API_KEY ?? process.env.ALCHEMY_API_KEY;
+const alchemyUrl = alchemyKey && ALCHEMY_HOST[active.chainId]
+  ? `https://${ALCHEMY_HOST[active.chainId]}/v2/${alchemyKey}`
+  : null;
+
+const rpcUrls = [alchemyUrl, ...active.rpc].filter((u): u is string => Boolean(u));
 
 export const provider = rpcUrls.length === 1
   ? new ethers.JsonRpcProvider(rpcUrls[0], active.chainId, { staticNetwork: true })
