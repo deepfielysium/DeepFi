@@ -86,11 +86,9 @@ export async function fetchInflows(treasury: string | null, limit = 10): Promise
   }
 }
 
-// The wallet that receives creator fees: env override, else the deployer key.
+// The wallet that receives creator fees. Public address only — the web app
+// must never read PRIVATE_KEY (that lives solely in the keeper service).
 export function treasuryAddress(): string | null {
-  if (process.env.TREASURY_ADDRESS) return process.env.TREASURY_ADDRESS;
-  if (process.env.PRIVATE_KEY) {
-    try { return new ethers.Wallet(process.env.PRIVATE_KEY).address; } catch { return null; }
-  }
-  return null;
+  const a = process.env.TREASURY_ADDRESS;
+  return a && ethers.isAddress(a) ? a : null;
 }
