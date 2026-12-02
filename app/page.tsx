@@ -71,9 +71,9 @@ export default async function Home() {
     fetchShiftLog().catch(() => [] as ShiftRow[]),
   ]);
   const sim = realStats.length === 0;
-  const stats = realStats.length ? realStats : simStats();
-  const latest = realLatest ?? simLatestEpoch();
-  const shift = realShift.length ? realShift : simShiftLog();
+  const stats = sim ? simStats() : realStats;
+  const latest = sim ? simLatestEpoch() : realLatest;
+  const shift = sim ? simShiftLog() : realShift;
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>

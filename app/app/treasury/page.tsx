@@ -29,10 +29,10 @@ export default async function TreasuryPage() {
   ]);
   const sim = !realNet;
   const net = realNet ?? simNetwork();
-  const latest = realLatest ?? simLatestEpoch();
-  const receipts = realReceipts.length ? realReceipts : simReceipts();
+  const latest = sim ? simLatestEpoch() : realLatest;
+  const receipts = sim ? simReceipts() : realReceipts;
   const fees = realFees ?? (sim ? simFees() : null);
-  const inflows = realInflows?.length ? realInflows : simInflows();
+  const inflows = sim ? simInflows() : (realInflows ?? []);
   const POOLS = [
     { label: 'wNVDAx reward pool', value: `${fmt(net.pendingReward, 4)} wNVDAx`, note: 'Accumulating this epoch' },
     { label: 'HYPE reward pool', value: `${fmt(net.pendingNative, 4)} HYPE`, note: 'Accumulating this epoch' },
