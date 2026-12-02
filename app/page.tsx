@@ -51,11 +51,32 @@ const RESOURCES = [
   { tag: 'Transparency', title: 'Treasury receipts: every payout traceable on-chain', model: 'report' },
 ] as const;
 
+const REPO = 'https://github.com/tobiazlincoln/DeepFi_Elysium';
+
 const FOOTER = {
-  Protocol: ['Mining', 'Foreman agent', 'Tokenomics', 'Roadmap'],
-  Developers: ['SDK', 'Contracts', 'Docs', 'Status'],
-  Transparency: ['Treasury', 'Burns', 'Epoch receipts', 'Audits'],
-  Community: ['X', 'Telegram', 'Blog', 'Brand kit'],
+  Protocol: [
+    { label: 'Mining', href: '/app' },
+    { label: 'Foreman agent', href: '#foreman' },
+    { label: 'Tokenomics', href: '/app/treasury' },
+    { label: 'Roadmap', href: '/app/treasury' },
+  ],
+  Developers: [
+    { label: 'Source', href: REPO },
+    { label: 'Contracts', href: `${REPO}/tree/main/contracts` },
+    { label: 'Montra docs', href: 'https://montramarkets.xyz/docs' },
+    { label: 'Elysium explorer', href: 'https://elysium.kinetiq.xyz' },
+  ],
+  Transparency: [
+    { label: 'Treasury', href: '/app/treasury' },
+    { label: 'Burns', href: '/app/treasury' },
+    { label: 'Epoch receipts', href: '/app/treasury' },
+    { label: 'Contract tests', href: `${REPO}/tree/main/test` },
+  ],
+  Ecosystem: [
+    { label: 'Montra', href: 'https://montramarkets.xyz' },
+    { label: 'Elysium', href: 'https://elysium.kinetiq.xyz' },
+    { label: 'GitHub', href: REPO },
+  ],
 };
 
 function ButtonPrimary({ children, href = '/app' }: { children: React.ReactNode; href?: string }) {
@@ -125,10 +146,10 @@ export default async function Home() {
           <div className="wrap">
             <UpdatesRail
               items={[
-                { title: 'Mining contract audited — deploys with the DeepFi token launch', model: 'agent', href: '#' },
-                { title: 'Epoch receipts: wNVDAx pool settles every hour', model: 'coins', href: '#' },
-                { title: 'DeepFi paired with wNVDAx', model: 'gpu', href: '#' },
-                { title: 'Treasury: every split published on-chain', model: 'burn', href: '#' },
+                { title: 'Mining contract audited — deploys with the DeepFi token launch', model: 'agent', href: 'https://github.com/tobiazlincoln/DeepFi_Elysium/tree/main/contracts' },
+                { title: 'Epoch receipts: wNVDAx pool settles every hour', model: 'coins', href: '/app/treasury' },
+                { title: 'DeepFi paired with wNVDAx', model: 'gpu', href: 'https://montramarkets.xyz' },
+                { title: 'Treasury: every split published on-chain', model: 'burn', href: '/app/treasury' },
               ]}
             />
           </div>
@@ -355,8 +376,8 @@ export default async function Home() {
               <h3>{head}</h3>
               <ul>
                 {links.map((l) => (
-                  <li key={l}>
-                    <a href="#">{l}</a>
+                  <li key={l.label}>
+                    <a href={l.href}>{l.label}</a>
                   </li>
                 ))}
               </ul>
