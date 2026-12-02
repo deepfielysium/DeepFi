@@ -15,7 +15,8 @@ const ALLOWED = new Set([
   'eth_call', 'eth_getBalance', 'eth_getCode', 'eth_blockNumber', 'eth_chainId',
   'eth_getBlockByNumber', 'eth_getBlockByHash', 'eth_getLogs',
   'eth_getTransactionReceipt', 'eth_getTransactionByHash',
-  'eth_estimateGas', 'eth_gasPrice', 'eth_feeHistory', 'net_version',
+  'eth_estimateGas', 'eth_gasPrice', 'eth_feeHistory', 'eth_maxPriorityFeePerGas',
+  'eth_getTransactionCount', 'net_version',
 ]);
 
 export const dynamic = 'force-dynamic';

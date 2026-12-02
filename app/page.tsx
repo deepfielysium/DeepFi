@@ -8,6 +8,8 @@ import SiteFooter from '@/components/SiteFooter';
 import { CONTRACT_ADDRESS, TAX, TOKEN_LIVE, fetchLatestEpoch, fetchShiftLog, fetchStats, type ShiftRow, type Stat } from '@/lib/site';
 import { simStats, simLatestEpoch, simShiftLog } from '@/lib/sim';
 import { fmt, short, ELYSIUM } from '@/lib/chain';
+import { MINING_ADDRESS } from '@/lib/contracts';
+import AutoRefresh from '@/components/AutoRefresh';
 
 const PROBLEMS = [
   { title: 'Missed epochs', body: 'An epoch only settles when someone calls it. Without a keeper, rewards sit idle.', model: 'hourglass', orbit: 'ring' },
@@ -70,12 +72,14 @@ export default async function Home() {
     fetchLatestEpoch().catch(() => null),
     fetchShiftLog().catch(() => [] as ShiftRow[]),
   ]);
-  const sim = realStats.length === 0;
+  // Sim only before deploy. Live + failed RPC → honest empties, never fake epochs.
+  const sim = !MINING_ADDRESS;
   const stats = sim ? simStats() : realStats;
   const latest = sim ? simLatestEpoch() : realLatest;
   const shift = sim ? simShiftLog() : realShift;
   return (
     <>
+      <AutoRefresh interval={30_000} />
       <a href="#main" className="skip">Skip to content</a>
 
 
@@ -118,7 +122,7 @@ export default async function Home() {
         <section className="stats wrap" aria-labelledby="stats-title">
           <p id="stats-title" className="eyebrow center">Built for Elysium mainnet</p>
           <dl className="stats-row">
-            {stats.map((s) => (
+            {(stats.length ? stats : ['DeepFi locked', 'Active miners', 'Epochs settled'].map((label) => ({ label, value: '—' }))).map((s) => (
               <div key={s.label}>
                 <dt>{s.label}</dt>
                 <dd>{s.value}</dd>

@@ -4,7 +4,7 @@
 
 import { ethers } from 'ethers';
 import registry from '../config/chains.json' with { type: 'json' };
-import { mining, token, provider, signerContracts, MINING_ADDRESS, TOKEN_ADDRESS } from './contracts';
+import { mining, token, provider, signerContracts, MINING_ADDRESS, TOKEN_ADDRESS, DEPLOY_BLOCK } from './contracts';
 
 const active = registry.chains[registry.active as keyof typeof registry.chains];
 export const CHAIN = { id: active.chainId, name: active.name };
@@ -93,7 +93,7 @@ export async function fetchPosition(address: string, net?: Network | null): Prom
   const claimedSet = new Set<number>();
   let claimedReward = 0, claimedNative = 0, claimedDeepfi = 0, claimedKnown = false;
   try {
-    const events = await mc.queryFilter(mc.filters.Claimed(address));
+    const events = await mc.queryFilter(mc.filters.Claimed(address), DEPLOY_BLOCK);
     for (const ev of events) {
       const a = (ev as ethers.EventLog).args;
       claimedSet.add(Number(a[1]));

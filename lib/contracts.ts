@@ -12,7 +12,10 @@ type ChainKey = keyof typeof registry.chains;
 const active = registry.chains[registry.active as ChainKey];
 
 export const ACTIVE_CHAIN = { key: registry.active, ...active };
-export const DEPLOYED = (deployed as Record<string, { miningAddress?: string; tokenAddress?: string; miningAbi?: ethers.InterfaceAbi; tokenAbi?: ethers.InterfaceAbi }>)[String(active.chainId)] ?? null;
+export const DEPLOYED = (deployed as Record<string, { miningAddress?: string; tokenAddress?: string; deployBlock?: number; miningAbi?: ethers.InterfaceAbi; tokenAbi?: ethers.InterfaceAbi }>)[String(active.chainId)] ?? null;
+// First block worth scanning for mining logs (Elysium ~0.1s blocks: a fixed
+// tail window like -5000 is only ~8 minutes of history).
+export const DEPLOY_BLOCK = DEPLOYED?.deployBlock ?? 0;
 
 const contracts = (active.contracts ?? {}) as Record<string, string | undefined>;
 export const MINING_ADDRESS = DEPLOYED?.miningAddress ?? contracts.MINING_CONTRACT ?? null;

@@ -12,6 +12,7 @@
     "rpcUrl": "https://rpc.elysium.kinetiq.xyz",
     "tokenAddress": "0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f",
     "miningAddress": "0x855734842c0a922fE636CBa942FED451A1410838",
+    "deployBlock": 15563619,
     "tokenAbi": [
       {
         "inputs": [],

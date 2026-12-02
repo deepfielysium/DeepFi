@@ -101,6 +101,30 @@ contract MiningContractTest {
         mining.lock(amount);
     }
 
+    // Measures advanceEpoch gas at 1 vs 201 active miners. The marginal cost
+    // per miner is what bounds keeper spend; Elysium's block gas limit (2^50,
+    // read from chain) means settlement can't brick — this pins the slope.
+    function test_gas_advanceEpoch_scales_linearly() public {
+        _lock(alice, LOCK);
+        vm.warp(block.timestamp + 1 hours);
+        uint256 g0 = gasleft();
+        mining.advanceEpoch();
+        uint256 one = g0 - gasleft();
+        for (uint160 i = 1; i <= 200; i++) {
+            address m = address(0x10000 + i);
+            token.transfer(m, 1_000 * 1e18);
+            _lock(m, 1_000 * 1e18);
+        }
+        vm.warp(block.timestamp + 1 hours);
+        g0 = gasleft();
+        mining.advanceEpoch();
+        uint256 many = g0 - gasleft();
+        uint256 perMiner = (many - one) / 200;
+        emit log_gas(one, many, perMiner);
+        assert(perMiner < 20_000);
+    }
+    event log_gas(uint256 oneMiner, uint256 miners201, uint256 perMiner);
+
     function test_rule_ramp_starts_at_5pct() public {
         _lock(alice, LOCK);
         vm.warp(block.timestamp + 1);

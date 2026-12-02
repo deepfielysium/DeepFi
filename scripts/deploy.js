@@ -115,6 +115,7 @@ async function main() {
   const miningInstance = await miningFactory.deploy(tokenAddress);
   await miningInstance.waitForDeployment();
   const miningAddress = await miningInstance.getAddress();
+  const deployBlock = (await miningInstance.deploymentTransaction()?.wait())?.blockNumber ?? null;
   console.log(`>>> MiningContract Deployed at: ${miningAddress}`);
 
   // 3. Save artifacts for frontend — keyed by chainId, other chains preserved
@@ -127,6 +128,7 @@ async function main() {
     rpcUrl: chain.rpc[0], // public endpoint — never persist the keyed Alchemy URL
     tokenAddress,
     miningAddress,
+    deployBlock, // log scans start here — Elysium blocks are ~0.1s, scanning from 0 or a fixed tail window misses history
     tokenAbi: token.abi,
     miningAbi: mining.abi,
     deployer: wallet.address,
