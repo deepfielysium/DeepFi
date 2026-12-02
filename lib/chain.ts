@@ -56,6 +56,7 @@ export type Network = {
   pendingReward: number;   // wNVDAx accumulating this epoch
   pendingNative: number;   // HYPE accumulating this epoch
   pendingDeepfi: number;
+  settled: number | null;  // FINALIZED epoch count — skipped epochs don't emit EpochAdvanced
 };
 
 const num = (x: bigint | number) => Number(ethers.formatEther(x));
@@ -66,6 +67,10 @@ export async function fetchNetwork(): Promise<Network | null> {
     mining.currentEpoch(), mining.currentEpochStartTime(), mining.totalStaked(), mining.minersCount(),
     mining.pendingRewardPool(), mining.pendingNativePool(), mining.pendingDeepfiPool(), mining.computeTotalMiningPower(),
   ]);
+  let settled: number | null = null;
+  try {
+    settled = (await mining.queryFilter(mining.filters.EpochAdvanced(), DEPLOY_BLOCK)).length;
+  } catch { /* log range may outgrow the RPC cap — null is honest, epoch-1 would lie */ }
   const start = Number(epochStart) * 1000;
   return {
     epoch: Number(epoch),
@@ -77,6 +82,7 @@ export async function fetchNetwork(): Promise<Network | null> {
     pendingReward: num(pR),
     pendingNative: num(pN),
     pendingDeepfi: num(pD),
+    settled,
   };
 }
 

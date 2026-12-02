@@ -36,9 +36,9 @@ export default function MinePage() {
         </section>
         <dl className="kpis">
           {[
-            { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 1)}M` : '—' },
+            { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 1)}M` : fmt(net.totalStaked)) : '—' },
             { label: 'Active miners', value: net ? fmt(net.miners) : '—' },
-            { label: 'Epochs settled', value: net ? fmt(net.epoch - 1) : '—' },
+            { label: 'Epochs settled', value: net?.settled == null ? '—' : fmt(net.settled) },
             { label: 'wNVDAx pool live', value: net ? fmt(net.pendingReward, 3) : '—' },
           ].map((s) => (
             <div key={s.label}>

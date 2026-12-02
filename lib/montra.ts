@@ -36,7 +36,7 @@ export async function fetchCreatorFees(token = TOKEN_ADDRESS): Promise<CreatorFe
     const owedNum = BigInt(live?.creatorClaimable ?? '0') + BigInt(live?.pendingCreator ?? '0');
     return {
       owed: live ? String(owedNum) : (f.owed ?? null),
-      claimed: f?.claimed ?? null,
+      claimed: f?.claimed ?? (await fetchClaimedTotal()),
       wallet: j.recipient ?? f?.wallet ?? null,
       claims: Array.isArray(f?.claims) ? f.claims : [],
       quoteSymbol: j.quote?.symbol ?? 'quote',
@@ -81,6 +81,36 @@ export async function fetchInflows(treasury: string | null, limit = 10): Promise
         ? Date.parse((t.metadata as { blockTimestamp: string }).blockTimestamp)
         : null,
     }));
+  } catch {
+    return null;
+  }
+}
+
+// The API exposes no "claimed to date" field — derive it on-chain: every wNVDAx
+// transfer the hook sends to the treasury IS a creator-fee claim receipt.
+async function fetchClaimedTotal(): Promise<string | null> {
+  const key = process.env.ALCHEMY_API_KEY;
+  const host = ALCHEMY_HOST[active.chainId];
+  const treasury = treasuryAddress();
+  const hook = (active.contracts as Record<string, string> | undefined)?.MONTRA_HOOK;
+  const quote = (active.contracts as Record<string, string> | undefined)?.REWARD_TOKEN;
+  if (!key || !host || !treasury || !hook || !quote) return null;
+  try {
+    const p = new ethers.JsonRpcProvider(`https://${host}/v2/${key}`, active.chainId, { staticNetwork: true });
+    let sum = 0n, pageKey: string | undefined;
+    do {
+      const res = await p.send('alchemy_getAssetTransfers', [{
+        fromAddress: hook, toAddress: treasury, contractAddresses: [quote],
+        category: ['erc20'], order: 'asc', maxCount: '0x3e8',
+        ...(pageKey ? { pageKey } : {}),
+      }]);
+      for (const t of res.transfers ?? []) {
+        const raw = (t.rawContract as { value?: string } | undefined)?.value;
+        if (raw) sum += BigInt(raw);
+      }
+      pageKey = res.pageKey;
+    } while (pageKey);
+    return sum.toString();
   } catch {
     return null;
   }

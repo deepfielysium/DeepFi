@@ -40,7 +40,7 @@ export default async function TreasuryPage() {
     { label: 'wNVDAx reward pool', value: net ? `${fmt(net.pendingReward, 4)} wNVDAx` : '—', note: 'Accumulating this epoch' },
     { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
     { label: 'DeepFi reward pool', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'Penalties recycle here' },
-    { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 2)}M DeepFi` : '—', note: net ? `${fmt(net.miners)} active miners` : 'RPC unreachable — retrying' },
+    { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked)) + ' DeepFi' : '—', note: net ? `${fmt(net.miners)} active miners` : 'RPC unreachable — retrying' },
   ];
 
   return (

@@ -78,13 +78,15 @@ if (TREASURY && TREASURY.toLowerCase() !== wallet.address.toLowerCase()) {
 const mining = dep?.miningAddress && dep?.miningAbi
   ? new ethers.Contract(dep.miningAddress, dep.miningAbi, wallet)
   : null;
-const hook = process.env.MONTRA_HOOK && process.env.MONTRA_POOL_ID
-  ? new ethers.Contract(process.env.MONTRA_HOOK, HOOK_ABI, wallet)
+// Registry is canonical; envs can override (e.g. a new pool before a redeploy).
+const HOOK_ADDR = process.env.MONTRA_HOOK ?? chain.contracts?.MONTRA_HOOK;
+const POOL_ID = process.env.MONTRA_POOL_ID ?? chain.contracts?.MONTRA_POOL_ID;
+const hook = HOOK_ADDR && POOL_ID
+  ? new ethers.Contract(HOOK_ADDR, HOOK_ABI, wallet)
   : null;
 const splitter = process.env.MONTRA_SPLITTER
   ? new ethers.Contract(process.env.MONTRA_SPLITTER, SPLITTER_ABI, wallet)
   : null;
-const POOL_ID = process.env.MONTRA_POOL_ID;
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 

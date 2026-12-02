@@ -35,6 +35,7 @@ export function simNetwork(now = Date.now()): Network {
     pendingReward: +(frac * wave(epoch, 0.42, 0.16)).toFixed(4),
     pendingNative: +(frac * wave(epoch + 3, 0.018, 0.01)).toFixed(4),
     pendingDeepfi: Math.round(frac * wave(epoch + 7, 2400, 900)),
+    settled: epoch - 1,
   };
 }
 
