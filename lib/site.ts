@@ -24,15 +24,16 @@ export async function fetchStats(): Promise<Stat[]> {
   if (!n || !mining) return [];
   // One log query instead of one epochs() call per settled epoch (hourly →
   // 720 serial reads a month on every page render).
-  let paid = 0;
+  let paid = 0, settled = 0;
   try {
     const evs = await mining.queryFilter(mining.filters.EpochAdvanced(), DEPLOY_BLOCK);
+    settled = evs.length; // EpochAdvanced only fires for FINALIZED epochs — empty epochs advance without it
     for (const ev of evs) paid += num((ev as ethers.EventLog).args.rewardPool);
   } catch { /* log range capped — paid stays 0 rather than a slow scan */ }
   return [
-    { label: 'DeepFi locked', value: `${fmt(n.totalStaked / 1e6, 1)}M` },
+    { label: 'DeepFi locked', value: n.totalStaked >= 1e6 ? `${fmt(n.totalStaked / 1e6, 1)}M` : fmt(n.totalStaked) },
     { label: 'Active miners', value: fmt(n.miners) },
-    { label: 'Epochs settled', value: fmt(n.epoch - 1) },
+    { label: 'Epochs settled', value: fmt(settled) },
     { label: 'wNVDAx paid to miners', value: fmt(paid, 3) },
     { label: 'wNVDAx pool live', value: fmt(n.pendingReward, 3) },
   ];
