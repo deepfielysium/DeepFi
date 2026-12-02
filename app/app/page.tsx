@@ -3,19 +3,18 @@
 import { useState } from 'react';
 import IsoArt from '@/components/IsoArt';
 import { useMiner } from '@/components/dapp/MinerProvider';
-import { STATS } from '@/lib/site';
 import {
-  DAY, RULES, activeLock, claim, emergencyExit, epochReward, fmt, lock, lockDay, miningPower,
-  nextEpochAt, powerShare, settledEpoch, short, unlockedShare, withdraw, withdrawable,
+  DAY, RULES, activeLock, claimEpochs, emergencyExit, epochEstimate, fmt, lock, lockDay,
+  powerShare, short, unlockedShare, withdraw,
 } from '@/lib/chain';
-import type { Position } from '@/lib/chain';
+import type { Network, Position } from '@/lib/chain';
 
 const date = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const nvda = (x: number) => fmt(x, 4);
 
 export default function MinePage() {
-  const { address, pos, now, busy, receipt, connect } = useMiner();
+  const { address, pos, net, now, busy, receipt, connect } = useMiner();
 
   if (!address || !pos || !now) {
     return (
@@ -23,13 +22,18 @@ export default function MinePage() {
         <section className="gate">
           <IsoArt model="agent" box={150} />
           <h1>Start your shift</h1>
-          <p>Connect a wallet on Elysium to lock $DeepFi, watch your mining power ramp and claim NVDA every hour.</p>
+          <p>Connect a wallet on Elysium to lock $DeepFi, watch your mining power ramp and claim wNVDAx every hour.</p>
           <button type="button" className="btn-solid" onClick={connect} disabled={!!busy}>
             {busy ? 'Connecting…' : 'Connect wallet'}
           </button>
         </section>
         <dl className="kpis">
-          {STATS.slice(0, 4).map((s) => (
+          {[
+            { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 1)}M` : '—' },
+            { label: 'Active miners', value: net ? fmt(net.miners) : '—' },
+            { label: 'Epochs settled', value: net ? fmt(net.epoch - 1) : '—' },
+            { label: 'wNVDAx pool live', value: net ? fmt(net.pendingReward, 3) : '—' },
+          ].map((s) => (
             <div key={s.label}>
               <dt>{s.label}</dt>
               <dd>{s.value}</dd>
@@ -41,9 +45,9 @@ export default function MinePage() {
   }
 
   const day = lockDay(pos, now);
-  const share = powerShare(pos, now);
-  const pending = pos.pending.reduce((s, x) => s + x.nvda, 0);
-  const left = Math.max(0, nextEpochAt(now) - now);
+  const share = powerShare(pos);
+  const pending = pos.pending.reduce((s, x) => s + x.reward, 0);
+  const left = net ? Math.max(0, net.nextSettle - now) : 0;
 
   return (
     <main className="wrap app-main">
@@ -53,27 +57,27 @@ export default function MinePage() {
           <p>{activeLock(pos) ? `Day ${day} of your lock · power at ${pct(share)}` : 'Nothing locked yet'}</p>
         </div>
         <p className="epoch-pill" aria-live="off">
-          <span className="dot" /> Epoch {fmt(settledEpoch(now) + 1)} settles in{' '}
+          <span className="dot" /> Epoch {net ? fmt(net.epoch) : '—'} settles in{' '}
           <b className="mono">{String(Math.floor(left / 60000)).padStart(2, '0')}:{String(Math.floor(left / 1000) % 60).padStart(2, '0')}</b>
         </p>
       </div>
 
       <dl className="kpis">
         <div><dt>Locked</dt><dd>{fmt(activeLock(pos))} <small>DeepFi</small></dd></div>
-        <div><dt>Mining power</dt><dd>{fmt(miningPower(pos, now))} <small>{pct(share)}</small></dd></div>
-        <div><dt>Pending rewards</dt><dd>{nvda(pending)} <small>NVDA</small></dd></div>
-        <div><dt>Earning now</dt><dd>{nvda(epochReward(pos, now) * 24)} <small>NVDA / day</small></dd></div>
+        <div><dt>Mining power</dt><dd>{fmt(pos.power)} <small>{pct(share)}</small></dd></div>
+        <div><dt>Pending rewards</dt><dd>{nvda(pending)} <small>wNVDAx</small></dd></div>
+        <div><dt>Earning now</dt><dd>{nvda(net ? epochEstimate(pos, net) * 24 : 0)} <small>wNVDAx / day</small></dd></div>
       </dl>
 
       <div className="app-grid">
         <div className="app-col">
-          <LockCard pos={pos} now={now} />
+          <LockCard pos={pos} net={net} now={now} />
           <RampCard pos={pos} now={now} />
           <ExitCard pos={pos} now={now} />
         </div>
         <div className="app-col">
           <ClaimCard pos={pos} pending={pending} />
-          <ForemanCard pos={pos} now={now} pending={pending} left={left} />
+          <ForemanCard pos={pos} net={net} now={now} pending={pending} left={left} />
         </div>
       </div>
 
@@ -90,15 +94,14 @@ export default function MinePage() {
   );
 }
 
-function LockCard({ pos, now }: { pos: Position; now: number }) {
+function LockCard({ pos, net, now }: { pos: Position; net: Network | null; now: number }) {
   const { busy, send } = useMiner();
   const [amt, setAmt] = useState('');
   const n = Number(amt.replace(/,/g, '')) || 0;
   const room = RULES.cap - activeLock(pos);
-  const error = n < 0 ? 'Enter a positive amount' : n > pos.wallet ? 'More than your wallet balance' : n > room ? 'Over the 20M per-wallet cap' : '';
+  const error = n < 0 ? 'Enter a positive amount' : n > pos.wallet ? 'More than your wallet balance' : n > room ? 'Over the 20M per-wallet cap' : n > 0 && n < RULES.minLock ? `Below the ${fmt(RULES.minLock)} DeepFi minimum` : '';
   const topUp = activeLock(pos) > 0 && n > 0;
-  const after = { ...pos, locked: pos.locked + n, lockStart: now - DAY * (RULES.rampDays + 1) };
-  const fullDay = epochReward(after, now) * 24;
+  const fullDay = net ? epochEstimate({ ...pos, locked: pos.locked + n, power: pos.locked + n }, net) * 24 : 0;
 
   return (
     <section className="panel" aria-labelledby="lock-title">
@@ -113,7 +116,7 @@ function LockCard({ pos, now }: { pos: Position; now: number }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!n || error) return;
-          send('Approve and lock', `Locked ${fmt(n)} DeepFi`, (p, t) => lock(p, n, t)).then(() => setAmt(''));
+          send('Approve and lock', `Locked ${fmt(n)} DeepFi`, () => lock(n)).then(() => setAmt(''));
         }}
       >
         <label htmlFor="lock-amt" className="field-label">Amount</label>
@@ -126,11 +129,11 @@ function LockCard({ pos, now }: { pos: Position; now: number }) {
         <p id="lock-error" className="field-error" role="alert">{error}</p>
         {topUp && (
           <p className="foreman-note warn">
-            <b>Foreman:</b> a top-up restarts the ramp for your whole lock. Power drops from {pct(powerShare(pos, now))} to {pct(1 / RULES.rampDays)} and climbs back by {date(now + (RULES.rampDays - 1) * DAY)}.
+            <b>Foreman:</b> a top-up restarts the ramp for your whole lock. Power drops from {pct(powerShare(pos))} to {pct(0.05)} and climbs back by {date(now + (RULES.rampDays - 1) * DAY)}.
           </p>
         )}
         <dl className="mini">
-          <div><dt>At full power</dt><dd>≈ {nvda(fullDay)} NVDA / day</dd></div>
+          <div><dt>At full power</dt><dd>≈ {nvda(fullDay)} wNVDAx / day</dd></div>
           <div><dt>Full power on</dt><dd>{n ? date(now + (RULES.rampDays - 1) * DAY) : '—'}</dd></div>
         </dl>
         <button type="submit" className="btn-solid wide" disabled={!n || !!error || !!busy}>
@@ -179,7 +182,7 @@ function RampCard({ pos, now }: { pos: Position; now: number }) {
 
 function ExitCard({ pos, now }: { pos: Position; now: number }) {
   const { busy, send } = useMiner();
-  const free = withdrawable(pos, now);
+  const free = pos.unlocked;
   const opens = pos.lockStart + RULES.rampDays * DAY;
   const keep = activeLock(pos) * (1 - RULES.exitPenalty);
   if (!activeLock(pos)) return null;
@@ -190,7 +193,7 @@ function ExitCard({ pos, now }: { pos: Position; now: number }) {
       {unlockedShare(pos, now) > 0 ? (
         <div className="row-between">
           <p>{fmt(free)} DeepFi unlocked and ready to withdraw.</p>
-          <button type="button" className="btn-line" disabled={!free || !!busy} onClick={() => send('Withdraw', `Withdrew ${fmt(free)} DeepFi`, withdraw)}>
+          <button type="button" className="btn-line" disabled={!free || !!busy} onClick={() => send('Withdraw', `Withdrew ${fmt(free)} DeepFi`, () => withdraw())}>
             Withdraw
           </button>
         </div>
@@ -200,7 +203,7 @@ function ExitCard({ pos, now }: { pos: Position; now: number }) {
       <details className="danger-zone">
         <summary>Emergency exit</summary>
         <p>Take back {fmt(keep)} DeepFi now and forfeit {fmt(activeLock(pos) - keep)} DeepFi (10%). Your power and pending ramp are lost.</p>
-        <button type="button" className="btn-danger" disabled={!!busy} onClick={() => send('Emergency exit', `Exited with ${fmt(keep)} DeepFi`, emergencyExit)}>
+        <button type="button" className="btn-danger" disabled={!!busy} onClick={() => send('Emergency exit', `Exited with ${fmt(keep)} DeepFi`, () => emergencyExit())}>
           Exit with 10% penalty
         </button>
       </details>
@@ -216,20 +219,20 @@ function ClaimCard({ pos, pending }: { pos: Position; pending: number }) {
     <section className="panel" aria-labelledby="claim-title">
       <div className="panel-head">
         <div>
-          <h2 id="claim-title">Claim NVDA</h2>
-          <p>{fmt(pos.claimed, 4)} NVDA claimed to date</p>
+          <h2 id="claim-title">Claim wNVDAx</h2>
+          <p>{fmt(pos.claimedReward, 4)} wNVDAx claimed to date</p>
         </div>
         <IsoArt model="coins" box={72} />
       </div>
       <p className="claim-total">
-        {nvda(pending)} <small>NVDA from {list.length} epoch{list.length === 1 ? '' : 's'}</small>
+        {nvda(pending)} <small>wNVDAx from {list.length} epoch{list.length === 1 ? '' : 's'}</small>
       </p>
       {list.length > 0 ? (
         <ol className="epoch-list" aria-label="Unclaimed epochs">
           {list.map((e) => (
             <li key={e.epoch}>
               <span>Epoch #{fmt(e.epoch)}</span>
-              <span className="mono">{fmt(e.nvda, 5)} NVDA</span>
+              <span className="mono">{fmt(e.reward, 5)} wNVDAx</span>
             </li>
           ))}
         </ol>
@@ -237,20 +240,20 @@ function ClaimCard({ pos, pending }: { pos: Position; pending: number }) {
         <p className="muted">All caught up. The next epoch adds to this list when it settles.</p>
       )}
       {list.length > 1 && <p className="foreman-note"><b>Foreman:</b> bundled into 1 transaction instead of {list.length}.</p>}
-      <button type="button" className="btn-solid wide" disabled={!list.length || !!busy} onClick={() => send('Claim', `Claimed ${nvda(pending)} NVDA`, claim)}>
+      <button type="button" className="btn-solid wide" disabled={!list.length || !!busy} onClick={() => send('Claim', `Claimed ${nvda(pending)} wNVDAx`, () => claimEpochs(list.map((e) => e.epoch)))}>
         {busy === 'Claim' ? 'Confirm in wallet…' : `Claim ${list.length} epoch${list.length === 1 ? '' : 's'}`}
       </button>
     </section>
   );
 }
 
-function ForemanCard({ pos, now, pending, left }: { pos: Position; now: number; pending: number; left: number }) {
+function ForemanCard({ pos, net, now, pending, left }: { pos: Position; net: Network | null; now: number; pending: number; left: number }) {
   const day = lockDay(pos, now);
   const locked = activeLock(pos) > 0;
   const notes = [
-    `Epoch ${fmt(settledEpoch(now) + 1)} settles in ${Math.ceil(left / 60000)} min. I call it and take the 0.1% keeper fee.`,
+    `Epoch ${net ? fmt(net.epoch) : '—'} settles in ${Math.ceil(left / 60000)} min. I call it and take the 0.1% keeper fee.`,
     pos.pending.length > 1
-      ? `${pos.pending.length} epochs (${nvda(pending)} NVDA) are waiting. One bundled claim covers them all.`
+      ? `${pos.pending.length} epochs (${nvda(pending)} wNVDAx) are waiting. One bundled claim covers them all.`
       : 'Claims are up to date.',
     !locked
       ? 'You have nothing locked. Power starts at 4.8% on day 1.'

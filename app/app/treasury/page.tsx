@@ -1,38 +1,27 @@
 import type { Metadata } from 'next';
 import IsoArt from '@/components/IsoArt';
-import { TAX } from '@/lib/site';
+import { TAX, fetchReceipts, fetchLatestEpoch } from '@/lib/site';
+import { fetchNetwork, fmt, short, ELYSIUM } from '@/lib/chain';
 
 export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
-
-// shortcut: sample treasury figures, replace with reads of the pool wallets and EpochAdvanced logs before launch.
-const POOLS = [
-  { label: 'Treasury', value: '6.84 wNVDAx', note: 'GPU fund and operations' },
-  { label: 'Operator reserve', value: '4.51 wNVDAx', note: 'Paid to rig operators from phase 3' },
-  { label: 'Holder sharing', value: '3.37 wNVDAx', note: 'Distributed weekly' },
-  { label: 'Supply burned', value: '41.2M DeepFi', note: '4.1% of supply' },
-];
-
-const RIGS = [
-  { name: 'Rig 01 · RTX 3090', funded: 1, status: 'Bought · 18 Nov' },
-  { name: 'Rig 02 · RTX 3090', funded: 0.62, status: '62% funded' },
-];
+export const dynamic = 'force-dynamic';
 
 const PHASES = [
-  { title: 'Mining live', body: 'Hourly NVDA epochs, Foreman keeper on mainnet.', state: 'Done' },
+  { title: 'Mining live', body: 'Hourly wNVDAx epochs, Foreman keeper on mainnet.', state: 'Done' },
   { title: 'First GPUs', body: 'Treasury buys two RTX 3090 rigs and publishes the invoices.', state: 'Now' },
   { title: 'Open operators', body: 'External rig operators earn 70% of compute revenue. Admin keys renounced.', state: 'Next' },
   { title: 'Inference API', body: 'Rigs serve paid inference. Revenue flows back to miners.', state: 'Later' },
 ];
 
-const RECEIPTS = Array.from({ length: 8 }, (_, i) => ({
-  epoch: 1602 - i,
-  pool: (0.264 - ((i * 37) % 9) * 0.006).toFixed(3),
-  miners: 1212 - ((i * 13) % 40),
-  time: `${String(14 - i).padStart(2, '0')}:00`,
-  tx: `0x${(0x9c41 - i * 0x1f3).toString(16)}…${(0xe7b2 + i * 0x2a1).toString(16).slice(-4)}`,
-}));
+export default async function TreasuryPage() {
+  const [net, latest, receipts] = await Promise.all([fetchNetwork(), fetchLatestEpoch(), fetchReceipts(8)]);
+  const POOLS = [
+    { label: 'wNVDAx reward pool', value: net ? `${fmt(net.pendingReward, 4)} wNVDAx` : '—', note: 'Accumulating this epoch' },
+    { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
+    { label: 'DeepFi reward pool', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'Penalties recycle here' },
+    { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 2)}M DeepFi` : '—', note: net ? `${fmt(net.miners)} active miners` : 'contract pending' },
+  ];
 
-export default function TreasuryPage() {
   return (
     <main className="wrap app-main">
       <div className="app-title">
@@ -41,7 +30,7 @@ export default function TreasuryPage() {
           <p>Every tax split, burn and payout, each with its receipt.</p>
         </div>
         <p className="epoch-pill">
-          <span className="dot" /> Last report · 26 Nov 2026
+          <span className="dot" /> {latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : 'No epoch settled yet'}
         </p>
       </div>
 
@@ -80,28 +69,6 @@ export default function TreasuryPage() {
             </ul>
           </section>
 
-          <section className="panel" aria-labelledby="gpu-title">
-            <div className="panel-head">
-              <div>
-                <h2 id="gpu-title">GPU fund</h2>
-                <p>Phase 2: the treasury buys real hardware.</p>
-              </div>
-              <IsoArt model="gpu" box={130} />
-            </div>
-            <ul className="rigs">
-              {RIGS.map((r) => (
-                <li key={r.name}>
-                  <div className="row-between">
-                    <b>{r.name}</b>
-                    <span className="muted">{r.status}</span>
-                  </div>
-                  <div className="progress" role="progressbar" aria-label={r.name} aria-valuenow={Math.round(r.funded * 100)} aria-valuemin={0} aria-valuemax={100}>
-                    <span style={{ width: `${r.funded * 100}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
 
         <div className="app-col">
@@ -116,18 +83,21 @@ export default function TreasuryPage() {
             <div className="table-scroll">
               <table className="receipts">
                 <thead>
-                  <tr><th scope="col">Epoch</th><th scope="col">Time</th><th scope="col">Pool</th><th scope="col">Miners</th><th scope="col">Tx</th></tr>
+                  <tr><th scope="col">Epoch</th><th scope="col">Time</th><th scope="col">Pool</th><th scope="col">Power</th><th scope="col">Tx</th></tr>
                 </thead>
                 <tbody>
-                  {RECEIPTS.map((r) => (
-                    <tr key={r.epoch}>
-                      <td>#{r.epoch.toLocaleString('en-US')}</td>
-                      <td>{r.time}</td>
-                      <td>{r.pool} NVDA</td>
-                      <td>{r.miners.toLocaleString('en-US')}</td>
-                      <td className="mono">{r.tx}</td>
+                  {receipts.map((r) => (
+                    <tr key={r.id}>
+                      <td>#{fmt(r.id)}</td>
+                      <td>{new Date(r.endTime).toUTCString().slice(17, 25)}</td>
+                      <td>{fmt(r.reward, 4)} wNVDAx</td>
+                      <td>{fmt(r.power)}</td>
+                      <td className="mono">{r.tx ? <a href={`${ELYSIUM.blockExplorers.default.url}/tx/${r.tx}`}>{short(r.tx)}</a> : '—'}</td>
                     </tr>
                   ))}
+                  {receipts.length === 0 && (
+                    <tr><td colSpan={5} className="muted">No settled epochs yet.</td></tr>
+                  )}
                 </tbody>
               </table>
             </div>

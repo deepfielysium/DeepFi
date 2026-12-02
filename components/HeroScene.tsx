@@ -7,7 +7,7 @@ import { tubePieces, tubeSvg } from '@/lib/iso/tube.mjs';
 import { GPU, agentBody, coinStack, fanBlades, gpuCard, vaultBody } from '@/lib/iso/figures.mjs';
 
 // The mining line, left to right on one long island: shaft → ore belt → refinery →
-// NVDA coin belt → coin tray → treasury vault → GPU statue. The Foreman tours the line
+// wNVDAx coin belt → coin tray → treasury vault → GPU statue. The Foreman tours the line
 // station to station in a loop while the belts, cart and GPU fans keep running.
 const W = 1400;
 const H = 620;
@@ -299,7 +299,7 @@ const SCENE = k.figureSvg({
   width: W,
   height: H,
   className: 'hero-svg',
-  label: 'A long floating island laid out as a mining line: a mine shaft and ore cart, a belt carrying ore into a refinery, a belt of NVDA coins to a tray of coin stacks, a treasury vault and a GPU statue on a plinth, with trees, lamps, crystals and a waterfall. The Foreman robot flies along the line and stops over the coin tray.',
+  label: 'A long floating island laid out as a mining line: a mine shaft and ore cart, a belt carrying ore into a refinery, a belt of wNVDAx coins to a tray of coin stacks, a treasury vault and a GPU statue on a plinth, with trees, lamps, crystals and a waterfall. The Foreman robot flies along the line and stops over the coin tray.',
   body: [
     ...ISLETS.map(([x, y, z, r, seed]) => islet(x, y, z, r, seed)),
     island(),

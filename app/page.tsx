@@ -4,7 +4,8 @@ import UpdatesRail, { Arrow } from '@/components/UpdatesRail';
 import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/LineIcons';
 import Logo from '@/components/Logo';
 import CopyCA from '@/components/CopyCA';
-import { CONTRACT_ADDRESS, LATEST_EPOCH, SHIFT_LOG, STATS, TAX } from '@/lib/site';
+import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats } from '@/lib/site';
+import { fmt, short, ELYSIUM } from '@/lib/chain';
 
 const NAV = ['Protocol', 'Mining', 'Foreman', 'Docs', 'Transparency'];
 const NAV_HREF: Record<string, string> = { Mining: '/app', Foreman: '#foreman', Transparency: '/app/treasury' };
@@ -25,7 +26,7 @@ const DUTIES = [
 
 const ADVANTAGES = [
   { title: 'Non-custodial by design', body: 'The Foreman reads the chain and prepares transactions. Your wallet signs every one. The agent never holds keys or funds.' },
-  { title: 'Paid in NVDA, every hour', body: 'Mining rewards settle in the NVDA stock token on Elysium at the end of each one-hour epoch.' },
+  { title: 'Paid in wNVDAx, every hour', body: 'Mining rewards settle in the wNVDAx token on Elysium at the end of each one-hour epoch.' },
   { title: 'Power has to be earned', body: 'Mining power ramps from 5% to 100% over 21 days, so a last-minute deposit cannot farm a payout.' },
   { title: 'Receipts, not roadmaps', body: 'Every epoch, burn and treasury transfer is published with its transaction hash on Blockscout.' },
 ];
@@ -33,7 +34,7 @@ const ADVANTAGES = [
 const JOURNEY = [
   { step: 'Commit', q: 'How much $DeepFi do you lock?', a: 'Up to 20M per wallet, 2% of supply.' },
   { step: 'Ramp', q: 'How fast does your power grow?', a: 'From 5% on day one to 100% on day 21.' },
-  { step: 'Mine', q: 'What does an epoch pay?', a: 'Your share of the hourly NVDA pool.' },
+  { step: 'Mine', q: 'What does an epoch pay?', a: 'Your share of the hourly wNVDAx pool.' },
   { step: 'Claim', q: 'When do you collect?', a: 'Any time, batched by the Foreman.' },
 ];
 
@@ -68,7 +69,10 @@ function ButtonPrimary({ children, href = '/app' }: { children: React.ReactNode;
   );
 }
 
-export default function Home() {
+export const dynamic = 'force-dynamic'; // chain data must not be prerendered stale
+
+export default async function Home() {
+  const [stats, latest, shift] = await Promise.all([fetchStats(), fetchLatestEpoch(), fetchShiftLog()]);
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
@@ -102,17 +106,17 @@ export default function Home() {
             <strong>Mine with an AI foreman.</strong>
             <span>Keep every shift on record.</span>
           </h1>
-          <p>Lock $DeepFi and earn NVDA every hour. You sign, the agent keeps the shift.</p>
+          <p>Lock $DeepFi and earn wNVDAx every hour. You sign, the agent keeps the shift.</p>
           <div className="hero-actions">
             <ButtonPrimary>Start mining</ButtonPrimary>
-            <CopyCA address={CONTRACT_ADDRESS} />
+            {CONTRACT_ADDRESS && <CopyCA address={CONTRACT_ADDRESS} />}
           </div>
         </div>
 
         <HeroScene />
 
         <p className="hero-receipt" aria-live="polite">
-          <span className="dot" /> Epoch {LATEST_EPOCH.id} settled · {LATEST_EPOCH.pool}
+          <span className="dot" /> {latest ? `Epoch ${fmt(latest.id)} settled · ${fmt(latest.reward, 4)} wNVDAx` : 'First epoch settling on Elysium'}
         </p>
       </header>
 
@@ -121,10 +125,10 @@ export default function Home() {
           <div className="wrap">
             <UpdatesRail
               items={[
-                { title: 'Foreman v1 now settles every epoch on mainnet', model: 'agent', href: '#' },
-                { title: 'Epoch receipts: NVDA paid out every hour', model: 'coins', href: '#' },
-                { title: 'Treasury report: GPU fund passes first rig target', model: 'gpu', href: '#' },
-                { title: 'Supply burned passes 4%', model: 'burn', href: '#' },
+                { title: 'DeepFi token + mining contract live on Elysium', model: 'agent', href: '#' },
+                { title: 'Epoch receipts: wNVDAx paid out every hour', model: 'coins', href: '#' },
+                { title: 'DeepFi paired with wNVDAx', model: 'gpu', href: '#' },
+                { title: 'Treasury: every split published on-chain', model: 'burn', href: '#' },
               ]}
             />
           </div>
@@ -133,7 +137,7 @@ export default function Home() {
         <section className="stats wrap" aria-labelledby="stats-title">
           <p id="stats-title" className="eyebrow center">Running on Elysium mainnet</p>
           <dl className="stats-row">
-            {STATS.map((s) => (
+            {stats.map((s) => (
               <div key={s.label}>
                 <dt>{s.label}</dt>
                 <dd>{s.value}</dd>
@@ -168,14 +172,14 @@ export default function Home() {
               <p>Mining on DeepFi runs on the clock. The Foreman watches the chain every second so no epoch, claim or lock slips past you.</p>
               <a href="#foreman" className="btn-ghost">Meet the Foreman</a>
             </div>
-            <div className="console" role="group" aria-label="Foreman shift log, sample">
+            <div className="console" role="group" aria-label="Foreman shift log">
               <div className="console-tabs" aria-hidden="true">
                 <span className="on">Shift log</span>
                 <span>Claims</span>
                 <span>Treasury</span>
               </div>
               <ol>
-                {SHIFT_LOG.map(([time, what, meta]) => (
+                {(shift.length ? shift : [['--:--:--', 'No on-chain events yet', 'first lock opens the log']]).map(([time, what, meta]) => (
                   <li key={time}>
                     <time>{time}</time>
                     <span>{what}</span>
@@ -241,15 +245,20 @@ export default function Home() {
           <div className="receipt-row">
             <div className="receipt">
               <p className="eyebrow">Epoch receipt</p>
-              <p className="receipt-id">#{LATEST_EPOCH.id}</p>
-              <dl>
-                <div><dt>Reward pool</dt><dd>{LATEST_EPOCH.pool}</dd></div>
-                <div><dt>Miners paid</dt><dd>{LATEST_EPOCH.miners}</dd></div>
-                <div><dt>Keeper</dt><dd>{LATEST_EPOCH.keeper}</dd></div>
-                <div><dt>Settled</dt><dd>{LATEST_EPOCH.settled}</dd></div>
-                <div><dt>Transaction</dt><dd><a href="#" className="mono">{LATEST_EPOCH.tx}</a></dd></div>
-              </dl>
-              <a href="#" className="link-arrow">All receipts</a>
+              <p className="receipt-id">{latest ? `#${fmt(latest.id)}` : '—'}</p>
+              {latest ? (
+                <dl>
+                  <div><dt>wNVDAx pool</dt><dd>{fmt(latest.reward, 4)}</dd></div>
+                  <div><dt>HYPE pool</dt><dd>{fmt(latest.native, 4)}</dd></div>
+                  <div><dt>Total power</dt><dd>{fmt(latest.power)}</dd></div>
+                  <div><dt>Keeper</dt><dd><span className="mono">{latest.keeper ? short(latest.keeper) : '—'}</span></dd></div>
+                  <div><dt>Settled</dt><dd>{new Date(latest.endTime).toUTCString().slice(5, 25)}</dd></div>
+                  <div><dt>Transaction</dt><dd>{latest.tx ? <a href={`${ELYSIUM.blockExplorers.default.url}/tx/${latest.tx}`} className="mono">{short(latest.tx)}</a> : '—'}</dd></div>
+                </dl>
+              ) : (
+                <p className="muted">No epoch settled yet — the first one finalizes an hour after the contract goes live.</p>
+              )}
+              <a href="/app/treasury" className="link-arrow">All receipts</a>
             </div>
             <div className="tax-card">
               <p className="eyebrow">Where the 3% trade tax goes</p>

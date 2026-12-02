@@ -4,7 +4,7 @@ import PrivyGate from '@/components/dapp/PrivyGate';
 import AppHeader from '@/components/dapp/AppHeader';
 
 export const metadata: Metadata = {
-  title: 'DeepFi App | Mine $DeepFi, earn NVDA',
+  title: 'DeepFi App | Mine $DeepFi, earn wNVDAx',
 };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

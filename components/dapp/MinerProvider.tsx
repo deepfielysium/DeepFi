@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import * as chain from '@/lib/chain';
-import type { Position } from '@/lib/chain';
+import type { Network, Position } from '@/lib/chain';
 import { privy } from '@/lib/privy';
 
 type Receipt = { text: string; tx: string };
@@ -10,11 +10,12 @@ type Miner = {
   address: string | null;
   now: number; // 0 until mounted, so server and client render the same HTML
   pos: Position | null;
+  net: Network | null;
   busy: string | null;
   receipt: Receipt | null;
   connect: () => Promise<void>;
   disconnect: () => void;
-  send: (label: string, done: string, next: (p: Position, now: number) => Position) => Promise<void>;
+  send: (label: string, done: string, fn: () => Promise<{ hash: string } | null>) => Promise<void>;
 };
 
 const Ctx = createContext<Miner | null>(null);
@@ -29,33 +30,40 @@ export default function MinerProvider({ children }: { children: React.ReactNode 
   const [address, setAddress] = useState<string | null>(null);
   const [now, setNow] = useState(0);
   const [pos, setPos] = useState<Position | null>(null);
+  const [net, setNet] = useState<Network | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   useEffect(() => {
-    const tick = () => {
-      const t = Date.now();
-      setNow(t);
-      setPos((p) => (p ? chain.accrue(p, t) : p));
-    };
-    tick();
-    const id = setInterval(tick, 1000);
+    const t0 = Date.now();
+    setNow(t0);
+    const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Privy pushes address changes here when its gate is mounted (app ID set).
+  useEffect(() => privy.on(setAddress), []);
+
+  // Poll the chain: network state always, position when a wallet is connected.
+  useEffect(() => {
+    let live = true;
+    const pull = async () => {
+      const n = await chain.fetchNetwork().catch(() => null);
+      if (!live) return;
+      setNet(n);
+      if (address) setPos(await chain.fetchPosition(address, n).catch(() => null));
+      else setPos(null);
+    };
+    pull();
+    const id = setInterval(pull, 10_000);
+    return () => { live = false; clearInterval(id); };
+  }, [address]);
 
   useEffect(() => {
     if (!receipt) return;
     const id = setTimeout(() => setReceipt(null), 8000);
     return () => clearTimeout(id);
   }, [receipt]);
-
-  // Privy pushes address changes here when its gate is mounted (app ID set).
-  useEffect(() => privy.on(setAddress), []);
-
-  // A real wallet just connected — load its position. Disconnect clears it.
-  useEffect(() => {
-    setPos(address ? chain.samplePosition(Date.now()) : null);
-  }, [address]);
 
   async function connect() {
     if (privy.login) {
@@ -80,15 +88,22 @@ export default function MinerProvider({ children }: { children: React.ReactNode 
     setReceipt(null);
   }
 
-  // Stand-in for "wallet signs, chain confirms".
-  async function send(label: string, done: string, next: (p: Position, now: number) => Position) {
+  // Runs a real wallet transaction; receipt carries the on-chain hash.
+  async function send(label: string, done: string, fn: () => Promise<{ hash: string } | null>) {
     setBusy(label);
     setReceipt(null);
-    await new Promise((r) => setTimeout(r, 1400));
-    setPos((p) => (p ? next(p, Date.now()) : p));
-    setReceipt({ text: done, tx: chain.fakeTx() });
-    setBusy(null);
+    try {
+      const r = await fn();
+      setReceipt({ text: done, tx: r?.hash ?? '' });
+      const n = await chain.fetchNetwork().catch(() => net);
+      if (n) setNet(n);
+      if (address) setPos(await chain.fetchPosition(address, n).catch(() => pos));
+    } catch (e) {
+      setReceipt({ text: `${label} failed: ${(e as { shortMessage?: string }).shortMessage ?? 'rejected'}`, tx: '' });
+    } finally {
+      setBusy(null);
+    }
   }
 
-  return <Ctx.Provider value={{ address, now, pos, busy, receipt, connect, disconnect, send }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ address, now, pos, net, busy, receipt, connect, disconnect, send }}>{children}</Ctx.Provider>;
 }

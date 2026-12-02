@@ -1,4 +1,10 @@
 {
+  "99801": {
+    "network": "Elysium Testnet",
+    "chainId": 99801,
+    "rpcUrl": "https://testnet-rpc.elysium.kinetiq.xyz",
+    "pendingDeployment": true
+  },
   "99901": {
     "network": "Elysium",
     "chainId": 99901,

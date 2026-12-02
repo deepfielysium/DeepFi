@@ -17,6 +17,23 @@
       "contracts": {},
       "expectedSurface": {},
       "notes": "rebrand target chain for DeepFi — contracts{} empty until redeployed"
+    },
+    "elysium-testnet": {
+      "chainId": 99801,
+      "name": "Elysium Testnet",
+      "nativeCurrency": {
+        "name": "HYPE",
+        "symbol": "HYPE",
+        "decimals": 18
+      },
+      "rpc": [
+        "https://testnet-rpc.elysium.kinetiq.xyz"
+      ],
+      "explorer": "https://testnet.elysium.kinetiq.xyz",
+      "envRpcVar": "TESTNET_RPC",
+      "contracts": {},
+      "expectedSurface": {},
+      "notes": "kinetiq testnet — deploy experiments here first"
     }
   },
   "external": {}
