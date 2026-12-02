@@ -10,8 +10,8 @@
     "chainKey": "elysium-mainnet",
     "chainId": 99901,
     "rpcUrl": "https://rpc.elysium.kinetiq.xyz",
-    "tokenAddress": "0x55d6Ec65754180a42D866cBa1CD5e7E048cAd35B",
-    "miningAddress": "0x6fBe21Bd502B5119a77f5bB7b8582A4748ec27Fd",
+    "tokenAddress": "0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f",
+    "miningAddress": "0x855734842c0a922fE636CBa942FED451A1410838",
     "tokenAbi": [
       {
         "inputs": [],
@@ -1033,6 +1033,6 @@
       }
     ],
     "deployer": "0x326f05709Dc40EC688f0158204B31EEDCFE2D32A",
-    "deployedAt": "2026-12-02T15:07:48.119Z"
+    "deployedAt": "2026-12-02T17:21:13.712Z"
   }
 }

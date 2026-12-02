@@ -108,7 +108,7 @@ export default async function Home() {
               items={[
                 { title: 'Mining contract audited, deploys with the DeepFi token launch', model: 'agent', href: '/docs#contract' },
                 { title: 'Epoch receipts: wNVDAx pool settles every hour', model: 'coins', href: '/app/treasury' },
-                { title: 'DeepFi paired with wNVDAx', model: 'gpu', href: 'https://montramarkets.xyz' },
+                { title: 'DeepFi live on Montra', model: 'gpu', href: 'https://montramarkets.xyz/token/0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f' },
                 { title: 'Treasury: every split published on-chain', model: 'burn', href: '/app/treasury' },
               ]}
             />

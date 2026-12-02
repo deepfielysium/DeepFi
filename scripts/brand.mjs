@@ -80,6 +80,11 @@ const post = (s) => `<body class="grid" style="position:relative;background-size
       <span class="tag" style="font-size:${s * 0.02}px;padding:${s * 0.005}px ${s * 0.012}px">on Elysium</span>
     </div></div></body>`;
 
+// Standalone lockups: transparent PNG for docs/partners, light JPG for anywhere.
+const lockup = (w, h, bg = 'transparent', wm = C.forest) => `<body style="display:grid;place-items:center;background:${bg}">
+  <div style="display:flex;align-items:center;gap:${h * 0.22}px">${mark(h * 0.86)}
+    <span class="wm" style="font-size:${h * 0.44}px;color:${wm}">DeepFi</span></div></body>`;
+
 const ASSETS = [
   ['montra-token-1024.png', 1024, 1024, icon(1024)],
   ['dexscreener-icon-500.png', 500, 500, icon(500)],
@@ -91,6 +96,15 @@ const ASSETS = [
   ['post-1080.png', 1080, 1080, post(1080)],
   ['linkedin-banner-1584x396.png', 1584, 396, banner(1584, 396)],
   ['apple-icon-180.png', 180, 180, icon(180)],
+  ['logo-1024.png', 1024, 1024, icon(1024)],
+  ['logo-lockup-2000x600.png', 2000, 600, lockup(2000, 600)],
+  ['logo-lockup-dark-2000x600.png', 2000, 600, lockup(2000, 600, C.forest, C.paper)],
+];
+
+// JPG twins (no alpha — light paper background reads clean everywhere).
+const JPGS = [
+  ['logo-1024.jpg', 1024, 1024, `<body style="display:grid;place-items:center;background:${C.paper}"><div>${mark(700)}</div></body>`],
+  ['banner-1500x500.jpg', 1500, 500, banner(1500, 500)],
 ];
 
 mkdirSync(OUT, { recursive: true });
@@ -102,13 +116,16 @@ writeFileSync(join(OUT, 'deepfi-mark-dark.svg'), `<svg xmlns="http://www.w3.org/
 writeFileSync(join(OUT, 'deepfi-icon.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="${C.forest}"/><g transform="translate(18 19) scale(.84)">${MARK}</g></svg>`);
 
-for (const [name, w, h, body] of ASSETS) {
+for (const [name, w, h, body] of [...ASSETS, ...JPGS]) {
   const html = join(tmp, `${name}.html`);
   writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${BASE}</style></head>${body}</html>`);
+  const isJpg = name.endsWith('.jpg');
+  const shot = isJpg ? join(tmp, `${name}.png`) : join(OUT, name);
   const out = join(OUT, name);
   rmSync(out, { force: true });
   execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-    `--window-size=${w},${h}`, '--virtual-time-budget=6000', `--screenshot=${out}`, `file://${html}`], { stdio: 'ignore' });
+    `--window-size=${w},${h}`, '--virtual-time-budget=6000', `--screenshot=${shot}`, `file://${html}`], { stdio: 'ignore' });
+  if (isJpg) execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '90', shot, '--out', out], { stdio: 'ignore' });
   const kb = statSync(out).size / 1024;
   if (!kb) throw new Error(`empty render: ${name}`);
   console.log(`${name.padEnd(34)} ${w}x${h}  ${kb.toFixed(0)} KB`);
