@@ -5,7 +5,7 @@ import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/
 import CopyCA from '@/components/CopyCA';
 import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
-import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats } from '@/lib/site';
+import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats, type ShiftRow, type Stat } from '@/lib/site';
 import { simStats, simLatestEpoch, simShiftLog } from '@/lib/sim';
 import { fmt, short, ELYSIUM } from '@/lib/chain';
 
@@ -65,7 +65,11 @@ function ButtonPrimary({ children, href = '/app' }: { children: React.ReactNode;
 export const dynamic = 'force-dynamic'; // chain data must not be prerendered stale
 
 export default async function Home() {
-  const [realStats, realLatest, realShift] = await Promise.all([fetchStats(), fetchLatestEpoch(), fetchShiftLog()]);
+  const [realStats, realLatest, realShift] = await Promise.all([
+    fetchStats().catch(() => [] as Stat[]),
+    fetchLatestEpoch().catch(() => null),
+    fetchShiftLog().catch(() => [] as ShiftRow[]),
+  ]);
   const sim = realStats.length === 0;
   const stats = realStats.length ? realStats : simStats();
   const latest = realLatest ?? simLatestEpoch();

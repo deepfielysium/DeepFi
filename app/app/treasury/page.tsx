@@ -24,8 +24,8 @@ const PHASES = [
 
 export default async function TreasuryPage() {
   const [realNet, realLatest, realReceipts, realFees, realInflows] = await Promise.all([
-    fetchNetwork(), fetchLatestEpoch(), fetchReceipts(8),
-    fetchCreatorFees(), fetchInflows(treasuryAddress(), 10),
+    fetchNetwork().catch(() => null), fetchLatestEpoch().catch(() => null), fetchReceipts(8).catch(() => []),
+    fetchCreatorFees().catch(() => null), fetchInflows(treasuryAddress(), 10).catch(() => []),
   ]);
   const sim = !realNet;
   const net = realNet ?? simNetwork();
