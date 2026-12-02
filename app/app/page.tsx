@@ -256,7 +256,7 @@ function ForemanCard({ pos, net, now, pending, left }: { pos: Position; net: Net
       ? `${pos.pending.length} epochs (${nvda(pending)} wNVDAx) are waiting. One bundled claim covers them all.`
       : 'Claims are up to date.',
     !locked
-      ? 'You have nothing locked. Power starts at 4.8% on day 1.'
+      ? 'You have nothing locked. Power starts at 5% and ramps to 100% over 21 days.'
       : day < RULES.rampDays
         ? `Day ${day} of 21. Hold top-ups until ${date(pos.lockStart + (RULES.rampDays - 1) * DAY)} or the ramp restarts.`
         : 'Full power. A top-up now would restart your ramp.',
