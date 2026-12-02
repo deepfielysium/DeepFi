@@ -9,10 +9,10 @@ import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats } fr
 import { fmt, short, ELYSIUM } from '@/lib/chain';
 
 const PROBLEMS = [
-  { title: 'Missed epochs', body: 'An epoch only settles when someone calls it. With no keeper on shift, rewards sit idle in the pool.', model: 'hourglass', orbit: 'ring' },
-  { title: 'Forgotten claims', body: 'Rewards land every hour. Claiming dozens of epochs one at a time wastes gas and attention.', model: 'coins', orbit: 'line' },
-  { title: 'Lock-time traps', body: 'A badly timed top-up restarts your ramp, and an early exit costs 10% of your lock.', model: 'lock', orbit: 'arc' },
-  { title: 'Opaque treasury', body: 'Tax flows into five pools. Without a public report, nobody can check where it went.', model: 'vault', orbit: 'rings' },
+  { title: 'Missed epochs', body: 'An epoch only settles when someone calls it. Without a keeper, rewards sit idle.', model: 'hourglass', orbit: 'ring' },
+  { title: 'Forgotten claims', body: 'Rewards land every hour. Claiming them one by one wastes gas.', model: 'coins', orbit: 'line' },
+  { title: 'Lock-time traps', body: 'A badly timed top-up restarts your ramp. An early exit costs 10% of your lock.', model: 'lock', orbit: 'arc' },
+  { title: 'Opaque treasury', body: 'Fees flow into the pools. Without public receipts, nobody can check where they went.', model: 'vault', orbit: 'rings' },
 ] as const;
 
 const DUTIES = [
@@ -23,10 +23,10 @@ const DUTIES = [
 ] as const;
 
 const ADVANTAGES = [
-  { title: 'Non-custodial by design', body: 'The Foreman reads the chain and prepares transactions. Your wallet signs every one. The agent never holds keys or funds.' },
-  { title: 'Paid in wNVDAx, every hour', body: 'Mining rewards settle in the wNVDAx token on Elysium at the end of each one-hour epoch.' },
-  { title: 'Power has to be earned', body: 'Mining power ramps from 5% to 100% over 21 days, so a last-minute deposit cannot farm a payout.' },
-  { title: 'Receipts, not roadmaps', body: 'Every epoch, burn and treasury transfer is published with its transaction hash on the Elysium explorer.' },
+  { title: 'Non-custodial by design', body: 'The Foreman reads the chain and prepares transactions. Your wallet signs each one. It never holds keys or funds.' },
+  { title: 'Paid in wNVDAx, every hour', body: 'Rewards settle in wNVDAx at the end of each hourly epoch on Elysium.' },
+  { title: 'Power has to be earned', body: 'Mining power ramps from 5% to 100% over 21 days. A last-minute deposit cannot farm a payout.' },
+  { title: 'Receipts, not roadmaps', body: 'Every epoch, split and transfer is published with its transaction hash on the explorer.' },
 ];
 
 const JOURNEY = [
@@ -37,10 +37,10 @@ const JOURNEY = [
 ];
 
 const OUTCOMES = [
-  { title: 'Never miss an epoch', body: 'The Foreman settles each hour on time and takes the 0.1% keeper fee, not a cut of your rewards.', Icon: EpochIcon },
-  { title: 'Claim in fewer transactions', body: 'Pending epochs are bundled into one claim when gas is low.', Icon: ClaimsIcon },
-  { title: 'Avoid penalty traps', body: 'See what a top-up or an early exit costs before you sign it.', Icon: RampIcon },
-  { title: 'Audit the treasury yourself', body: 'Every tax split is traceable from trade to pool to payout.', Icon: AuditIcon },
+  { title: 'Never miss an epoch', body: 'The Foreman settles each hour and takes the 0.1% keeper fee, not a cut of your rewards.', Icon: EpochIcon },
+  { title: 'Claim in fewer transactions', body: 'Pending epochs bundle into a single claim transaction.', Icon: ClaimsIcon },
+  { title: 'Avoid penalty traps', body: 'See what a top-up or an early exit costs before you sign.', Icon: RampIcon },
+  { title: 'Audit the treasury yourself', body: 'Every split is traceable from trade to pool to payout.', Icon: AuditIcon },
 ];
 
 const RESOURCES = [
@@ -75,10 +75,10 @@ export default async function Home() {
 
         <div className="hero-copy wrap">
           <h1>
-            <strong>Mine with an AI foreman.</strong>
-            <span>Keep every shift on record.</span>
+            <strong>The internet has money.</strong>
+            <span>It still needs compute.</span>
           </h1>
-          <p>Lock $DeepFi and earn wNVDAx every hour. You sign, the agent keeps the shift.</p>
+          <p>Lock $DeepFi, earn wNVDAx every hour, and fund the GPU rigs that agents pay to use.</p>
           <div className="hero-actions">
             <ButtonPrimary>Start mining</ButtonPrimary>
             {CONTRACT_ADDRESS && <CopyCA address={CONTRACT_ADDRESS} />}
@@ -122,7 +122,7 @@ export default async function Home() {
         </section>
 
         <section id="protocol" className="section wrap">
-          <h2 className="h2 center narrow">Mining is the opportunity. Missed shifts are the leak.</h2>
+          <h2 className="h2 center narrow">Mining pays the patient. Everything else leaks.</h2>
           <div className="grid-4">
             {PROBLEMS.map((p) => (
               <article key={p.title} className="card problem">
@@ -140,8 +140,8 @@ export default async function Home() {
         <section className="wrap">
           <div className="dark-panel">
             <div className="dark-copy">
-              <h2>An agent changes how mining <em>works</em></h2>
-              <p>Mining on DeepFi runs on the clock. The Foreman watches the chain every second so no epoch, claim or lock slips past you.</p>
+              <h2>The Foreman keeps the <em>shift</em></h2>
+              <p>Mining runs on the clock. The Foreman watches the chain so no epoch, claim or lock slips past you.</p>
               <a href="#foreman" className="btn-ghost">Meet the Foreman</a>
             </div>
             <div className="console" role="group" aria-label="Foreman shift log">
@@ -168,7 +168,7 @@ export default async function Home() {
 
         <section id="foreman" className="section wrap center">
           <h2 className="h2">DeepFi Foreman</h2>
-          <p className="lead narrow">One agent that keeps the whole shift: epochs, claims, locks and the treasury.</p>
+          <p className="lead narrow">One keeper for the whole shift. Epochs, claims, locks, treasury.</p>
           <div className="orbit-map">
             <svg viewBox="0 0 600 420" className="orbit-lines" aria-hidden="true">
               <circle cx="300" cy="210" r="90" />
@@ -197,7 +197,7 @@ export default async function Home() {
         <section className="section wrap split">
           <div>
             <h2 className="h2">The DeepFi advantage</h2>
-            <p className="lead">An agent that works the night shift, on a protocol designed to turn its trading tax into real GPUs.</p>
+            <p className="lead">Mining power is earned over time. The trading tax is spent on real GPUs.</p>
             <div className="adv-art">
               <IsoArt model="gpu" box={380} />
             </div>
@@ -303,9 +303,9 @@ export default async function Home() {
           <div className="wrap cta-grid">
             <div>
               <h2>
-                The yield you want.
+                Stay on shift.
                 <br />
-                The foreman you need.
+                The receipts are public.
               </h2>
               <ButtonPrimary>Start mining</ButtonPrimary>
             </div>
