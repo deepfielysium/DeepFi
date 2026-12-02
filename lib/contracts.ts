@@ -18,7 +18,23 @@ export const MINING_ADDRESS = DEPLOYED?.miningAddress ?? contracts.MINING_CONTRA
 export const TOKEN_ADDRESS = DEPLOYED?.tokenAddress ?? contracts.DEEPFI_TOKEN ?? null;
 export const REWARD_TOKEN_ADDRESS = contracts.REWARD_TOKEN ?? null;
 
-export const provider = new ethers.JsonRpcProvider(active.rpc[0], active.chainId, { staticNetwork: true });
+// Prefer dedicated endpoints (Alchemy) over the shared public RPC — env vars
+// are optional; the registry RPCs are always the last resort.
+const rpcUrls = [
+  process.env.ELYSIUM_RPC_ALCHEMY,
+  process.env.NEXT_PUBLIC_ELYSIUM_RPC,
+  ...active.rpc,
+].filter((u): u is string => Boolean(u));
+
+export const provider = rpcUrls.length === 1
+  ? new ethers.JsonRpcProvider(rpcUrls[0], active.chainId, { staticNetwork: true })
+  : new ethers.FallbackProvider(
+      rpcUrls.map((url, i) => ({
+        provider: new ethers.JsonRpcProvider(url, active.chainId, { staticNetwork: true }),
+        priority: i,
+      })),
+      active.chainId,
+    );
 
 export const mining = MINING_ADDRESS && DEPLOYED?.miningAbi
   ? new ethers.Contract(MINING_ADDRESS, DEPLOYED.miningAbi, provider)
