@@ -9,6 +9,7 @@ import {
 } from '@/lib/chain';
 import type { Network, Position } from '@/lib/chain';
 import { simNetwork } from '@/lib/sim';
+import { MINING_ADDRESS } from '@/lib/contracts';
 import { MONTRA_TOKEN_URL } from '@/lib/site';
 
 const date = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -17,8 +18,10 @@ const nvda = (x: number) => fmt(x, 4);
 
 export default function MinePage() {
   const { address, pos, net: realNet, now, busy, receipt, connect } = useMiner();
-  const net = realNet ?? simNetwork(now || Date.now());
-  const sim = !realNet;
+  // Sim numbers only exist before the contract is deployed. Once live, a
+  // failed RPC read must render honest blanks — never fake epochs.
+  const sim = !MINING_ADDRESS;
+  const net = realNet ?? (sim ? simNetwork(now || Date.now()) : null);
 
   if (!address || !pos || !now) {
     return (
@@ -33,10 +36,10 @@ export default function MinePage() {
         </section>
         <dl className="kpis">
           {[
-            { label: 'DeepFi locked', value: `${fmt(net.totalStaked / 1e6, 1)}M` },
-            { label: 'Active miners', value: fmt(net.miners) },
-            { label: 'Epochs settled', value: fmt(net.epoch - 1) },
-            { label: 'wNVDAx pool live', value: fmt(net.pendingReward, 3) },
+            { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 1)}M` : '—' },
+            { label: 'Active miners', value: net ? fmt(net.miners) : '—' },
+            { label: 'Epochs settled', value: net ? fmt(net.epoch - 1) : '—' },
+            { label: 'wNVDAx pool live', value: net ? fmt(net.pendingReward, 3) : '—' },
           ].map((s) => (
             <div key={s.label}>
               <dt>{s.label}</dt>
@@ -45,6 +48,7 @@ export default function MinePage() {
           ))}
         </dl>
         {sim && <p className="sim-tag">simulation · live data starts at deploy</p>}
+        {!sim && !net && <p className="sim-tag">Elysium RPC unreachable — retrying…</p>}
       </main>
     );
   }
@@ -71,7 +75,7 @@ export default function MinePage() {
         <div><dt>Locked</dt><dd>{fmt(activeLock(pos))} <small>DeepFi</small></dd></div>
         <div><dt>Mining power</dt><dd>{fmt(pos.power)} <small>{pct(share)}</small></dd></div>
         <div><dt>Pending rewards</dt><dd>{nvda(pending)} <small>wNVDAx</small></dd></div>
-        <div><dt>Earning now</dt><dd>{nvda(net ? epochEstimate(pos, net) * 24 : 0)} <small>wNVDAx / day</small></dd></div>
+        <div><dt>Earning now</dt><dd>{net ? <>{nvda(epochEstimate(pos, net) * 24)} <small>wNVDAx / day</small></> : '—'}</dd></div>
       </dl>
 
       <div className="app-grid">

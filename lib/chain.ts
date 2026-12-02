@@ -82,35 +82,55 @@ export async function fetchNetwork(): Promise<Network | null> {
 
 export async function fetchPosition(address: string, net?: Network | null): Promise<Position | null> {
   if (!mining || !token) return null;
+  const mc = mining, tk = token; // local consts — closures can't narrow imported bindings
   const n = net ?? (await fetchNetwork());
   const [m, unlocked, power, bal] = await Promise.all([
-    mining.miners(address), mining.unlockedAmount(address), mining.getMiningPower(address), token.balanceOf(address),
+    mc.miners(address), mc.unlockedAmount(address), mc.getMiningPower(address), tk.balanceOf(address),
   ]);
 
-  const pending: Pending[] = [];
-  if (n && m.lockedAmount > 0n) {
-    for (let e = 1; e < n.epoch; e++) {
-      const [ep, claimed] = await Promise.all([mining.epochs(e), mining.epochClaimed(e, address)]);
-      if (claimed || !ep.finalized || ep.totalWeight === 0n) continue;
-      const share = await mining.getMiningPowerAt(address, ep.endTime);
-      if (share === 0n) continue;
-      pending.push({
-        epoch: e,
-        reward: num((ep.rewardPool * share) / ep.totalWeight),
-        native: num((ep.nativeRewardPool * share) / ep.totalWeight),
-        deepfi: num((ep.deepfiRewardPool * share) / ep.totalWeight),
-      });
-    }
-  }
-
-  let claimedReward = 0, claimedNative = 0, claimedDeepfi = 0;
+  // Claimed events serve double duty: lifetime totals AND the authoritative
+  // set of settled epochs — saves a per-epoch epochClaimed call below.
+  const claimedSet = new Set<number>();
+  let claimedReward = 0, claimedNative = 0, claimedDeepfi = 0, claimedKnown = false;
   try {
-    const events = await mining.queryFilter(mining.filters.Claimed(address));
+    const events = await mc.queryFilter(mc.filters.Claimed(address));
     for (const ev of events) {
       const a = (ev as ethers.EventLog).args;
+      claimedSet.add(Number(a[1]));
       claimedNative += num(a[2]); claimedDeepfi += num(a[3]); claimedReward += num(a[4]);
     }
-  } catch { /* logs may be range-capped on some RPCs — pending stays correct */ }
+    claimedKnown = true;
+  } catch { /* logs may be range-capped on some RPCs — fall back to epochClaimed */ }
+
+  const pending: Pending[] = [];
+  if (n && m.lockedAmount > 0n && n.epoch > 1) {
+    // Chunked parallel — epochs are hourly, so a serial loop degrades linearly
+    // with chain age and stalls the 10s poll.
+    const ids = Array.from({ length: n.epoch - 1 }, (_, i) => i + 1).filter((e) => !claimedSet.has(e));
+    for (let i = 0; i < ids.length; i += 10) {
+      const chunk = ids.slice(i, i + 10);
+      const eps = await Promise.all(chunk.map(async (e) => {
+        const [ep, claimed] = await Promise.all([
+          mc.epochs(e),
+          claimedKnown ? Promise.resolve(false) : mc.epochClaimed(e, address),
+        ]);
+        return { e, ep, claimed };
+      }));
+      const shares = await Promise.all(
+        eps.filter(({ ep, claimed }) => !claimed && ep.finalized && ep.totalWeight > 0n)
+          .map(async ({ e, ep }) => ({ e, ep, share: await mc.getMiningPowerAt(address, ep.endTime) })),
+      );
+      for (const { e, ep, share } of shares) {
+        if (share === 0n) continue;
+        pending.push({
+          epoch: e,
+          reward: num((ep.rewardPool * share) / ep.totalWeight),
+          native: num((ep.nativeRewardPool * share) / ep.totalWeight),
+          deepfi: num((ep.deepfiRewardPool * share) / ep.totalWeight),
+        });
+      }
+    }
+  }
 
   return {
     wallet: num(bal),

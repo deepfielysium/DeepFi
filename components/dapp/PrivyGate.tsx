@@ -22,9 +22,13 @@ function Wiring() {
 
   useEffect(() => {
     privy.emit(authenticated ? address : null);
-    if (authenticated && address) {
-      const w = wallets[0];
-      if (w && w.chainId !== `eip155:${ELYSIUM.id}`) w.switchChain(ELYSIUM.id);
+    privy.provider = null;
+    const w = wallets[0];
+    if (authenticated && address && w) {
+      if (w.chainId !== `eip155:${ELYSIUM.id}`) w.switchChain(ELYSIUM.id);
+      w.getEthereumProvider().then((p) => {
+        privy.provider = p as { request: (a: { method: string; params?: unknown }) => Promise<unknown> };
+      }).catch(() => {});
     }
   }, [authenticated, address, wallets]);
 

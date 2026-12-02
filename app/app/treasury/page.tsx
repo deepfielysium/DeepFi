@@ -5,6 +5,7 @@ import { fetchNetwork, fmt, short, ELYSIUM, type Network } from '@/lib/chain';
 import AutoRefresh from '@/components/AutoRefresh';
 import { fetchCreatorFees, fetchInflows, treasuryAddress, type CreatorFees } from '@/lib/montra';
 import { simNetwork, simLatestEpoch, simReceipts, simFees, simInflows } from '@/lib/sim';
+import { MINING_ADDRESS } from '@/lib/contracts';
 
 export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 export const dynamic = 'force-dynamic';
@@ -27,17 +28,19 @@ export default async function TreasuryPage() {
     fetchNetwork().catch(() => null), fetchLatestEpoch().catch(() => null), fetchReceipts(8).catch(() => []),
     fetchCreatorFees().catch(() => null), fetchInflows(treasuryAddress(), 10).catch(() => []),
   ]);
-  const sim = !realNet;
-  const net = realNet ?? simNetwork();
+  // Sim numbers only exist before the contract is deployed. Once live, failed
+  // reads render honest blanks — never fake epochs or pools.
+  const sim = !MINING_ADDRESS;
+  const net = realNet ?? (sim ? simNetwork() : null);
   const latest = sim ? simLatestEpoch() : realLatest;
   const receipts = sim ? simReceipts() : realReceipts;
   const fees = realFees ?? (sim ? simFees() : null);
   const inflows = sim ? simInflows() : (realInflows ?? []);
   const POOLS = [
-    { label: 'wNVDAx reward pool', value: `${fmt(net.pendingReward, 4)} wNVDAx`, note: 'Accumulating this epoch' },
-    { label: 'HYPE reward pool', value: `${fmt(net.pendingNative, 4)} HYPE`, note: 'Accumulating this epoch' },
-    { label: 'DeepFi reward pool', value: `${fmt(net.pendingDeepfi, 4)} DeepFi`, note: 'Penalties recycle here' },
-    { label: 'DeepFi locked', value: `${fmt(net.totalStaked / 1e6, 2)}M DeepFi`, note: `${fmt(net.miners)} active miners` },
+    { label: 'wNVDAx reward pool', value: net ? `${fmt(net.pendingReward, 4)} wNVDAx` : '—', note: 'Accumulating this epoch' },
+    { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
+    { label: 'DeepFi reward pool', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'Penalties recycle here' },
+    { label: 'DeepFi locked', value: net ? `${fmt(net.totalStaked / 1e6, 2)}M DeepFi` : '—', note: net ? `${fmt(net.miners)} active miners` : 'RPC unreachable — retrying' },
   ];
 
   return (

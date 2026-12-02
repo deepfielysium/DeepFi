@@ -6,6 +6,7 @@
 import deployed from '../deployed-contracts.json' with { type: 'json' };
 import registry from '../config/chains.json' with { type: 'json' };
 import { ethers } from 'ethers';
+import { privy } from './privy';
 
 type ChainKey = keyof typeof registry.chains;
 const active = registry.chains[registry.active as ChainKey];
@@ -57,7 +58,7 @@ export const token = TOKEN_ADDRESS && DEPLOYED?.tokenAbi
 // on the active chain first — otherwise approve/lock would broadcast on
 // whatever network the user happened to switch to after connecting.
 export async function signerContracts() {
-  const eth = (globalThis as { ethereum?: { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> } }).ethereum;
+  const eth = privy.provider ?? (globalThis as { ethereum?: { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> } }).ethereum;
   if (!eth || !MINING_ADDRESS || !DEPLOYED?.miningAbi || !DEPLOYED?.tokenAbi) return null;
   const chainId = '0x' + active.chainId.toString(16);
   const current = (await eth.request({ method: 'eth_chainId' })) as string;

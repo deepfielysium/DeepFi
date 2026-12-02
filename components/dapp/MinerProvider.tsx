@@ -99,7 +99,8 @@ export default function MinerProvider({ children }: { children: React.ReactNode 
       if (n) setNet(n);
       if (address) setPos(await chain.fetchPosition(address, n).catch(() => pos));
     } catch (e) {
-      setReceipt({ text: `${label} failed: ${(e as { shortMessage?: string }).shortMessage ?? 'rejected'}`, tx: '' });
+      const msg = (e as { shortMessage?: string }).shortMessage ?? (e as Error).message ?? 'rejected';
+      setReceipt({ text: `${label} failed: ${msg}`, tx: '' });
     } finally {
       setBusy(null);
     }
