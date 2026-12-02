@@ -6,9 +6,9 @@ export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 
 // shortcut: sample treasury figures, replace with reads of the pool wallets and EpochAdvanced logs before launch.
 const POOLS = [
-  { label: 'Treasury', value: '6.84 ETH', note: 'GPU fund and operations' },
-  { label: 'Operator reserve', value: '4.51 ETH', note: 'Paid to rig operators from phase 3' },
-  { label: 'Holder sharing', value: '3.37 ETH', note: 'Distributed weekly' },
+  { label: 'Treasury', value: '6.84 wNVDAx', note: 'GPU fund and operations' },
+  { label: 'Operator reserve', value: '4.51 wNVDAx', note: 'Paid to rig operators from phase 3' },
+  { label: 'Holder sharing', value: '3.37 wNVDAx', note: 'Distributed weekly' },
   { label: 'Supply burned', value: '41.2M DeepFi', note: '4.1% of supply' },
 ];
 
@@ -61,7 +61,7 @@ export default function TreasuryPage() {
             <div className="panel-head">
               <div>
                 <h2 id="tax-title">Where the 3% trade tax goes</h2>
-                <p>Split on every buy and sell of $DeepFi.</p>
+                <p>Split on every buy and sell of $DeepFi, paired with wNVDAx.</p>
               </div>
               <IsoArt model="pie" box={96} />
             </div>

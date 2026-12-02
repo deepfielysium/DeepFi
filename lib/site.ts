@@ -21,7 +21,7 @@ export const SHIFT_LOG = [
   ['14:00:04', '38 miners reached 100% power', 'day 21'],
   ['14:00:07', 'Claim bundle ready for 0x7a3…91c', '6 epochs, 1 tx'],
   ['14:00:09', 'Top-up warning sent to 0x41e…0d2', 'resets ramp'],
-  ['14:00:11', 'Treasury +0.42 ETH, operator reserve +0.28 ETH', 'published'],
+  ['14:00:11', 'Treasury +0.42 wNVDAx, operator reserve +0.28 wNVDAx', 'published'],
 ];
 
 // Split of the 3% trade tax, as published in the whitepaper.
