@@ -59,7 +59,7 @@ export type Inflow = {
 // Recent inbound transfers to the treasury wallet via Alchemy's Transfers API.
 // Returns null when no Alchemy key is configured or the endpoint rejects.
 export async function fetchInflows(treasury: string | null, limit = 10): Promise<Inflow[] | null> {
-  const key = process.env.ALCHEMY_API_KEY ?? process.env.NEXT_PUBLIC_ALCHEMY_API_KEY;
+  const key = process.env.ALCHEMY_API_KEY;
   const host = ALCHEMY_HOST[active.chainId];
   if (!treasury || !key || !host) return null;
   try {
