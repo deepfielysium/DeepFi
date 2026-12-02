@@ -39,13 +39,26 @@ contract MockReward {
         emit Approval(msg.sender, spender, amount);
         return true;
     }
-    function transferFrom(address from, address to, uint256 amount) external returns (bool) {
+    function transferFrom(address from, address to, uint256 amount) external virtual returns (bool) {
         require(allowance[from][msg.sender] >= amount, "allowance");
         allowance[from][msg.sender] -= amount;
         require(balanceOf[from] >= amount, "bal");
         balanceOf[from] -= amount;
         balanceOf[to] += amount;
         emit Transfer(from, to, amount);
+        return true;
+    }
+}
+
+// Fee-on-transfer reward token — proves depositReward delta accounting.
+contract MockFeeReward is MockReward {
+    function transferFrom(address from, address to, uint256 amount) external override returns (bool) {
+        require(allowance[from][msg.sender] >= amount, "allowance");
+        allowance[from][msg.sender] -= amount;
+        require(balanceOf[from] >= amount, "bal");
+        balanceOf[from] -= amount;
+        balanceOf[to] += (amount * 9) / 10; // 10% burned
+        emit Transfer(from, to, (amount * 9) / 10);
         return true;
     }
 }
@@ -169,6 +182,15 @@ contract MiningContractTest {
         assertEq(mining.pendingRewardPool(), 10 * 1e18);
         (,,,,, bool fin) = mining.epochs(1);
         assert(!fin);
+    }
+
+    function test_rule_fee_token_pool_counts_received() public {
+        MockFeeReward fee = new MockFeeReward();
+        mining.setRewardToken(address(fee));
+        fee.mint(address(this), 100 * 1e18);
+        fee.approve(address(mining), 100 * 1e18);
+        mining.depositReward(100 * 1e18);
+        assertEq(mining.pendingRewardPool(), 90 * 1e18); // credited what arrived, not what was sent
     }
 
     function test_reward_token_set_once() public {

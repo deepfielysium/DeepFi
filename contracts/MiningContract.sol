@@ -122,12 +122,17 @@ contract MiningContract {
         emit RevenueDeposited(msg.sender, msg.value, deepfiAmount);
     }
 
-    /// @notice Fund the wNVDAx reward pool.
+    /// @notice Fund the wNVDAx reward pool. Balance-delta accounting: the pool
+    /// is credited with what actually arrived, so fee-on-transfer or rebasing
+    /// reward tokens can never make the pool promise more than it holds.
     function depositReward(uint256 amount) external {
         require(address(rewardToken) != address(0), "Reward token not set");
+        uint256 before = rewardToken.balanceOf(address(this));
         require(rewardToken.transferFrom(msg.sender, address(this), amount), "Reward transfer failed");
-        pendingRewardPool += amount;
-        emit RewardDeposited(msg.sender, amount);
+        uint256 received = rewardToken.balanceOf(address(this)) - before;
+        require(received > 0, "Nothing received");
+        pendingRewardPool += received;
+        emit RewardDeposited(msg.sender, received);
     }
 
     /// @notice Mining power at timestamp `t`: 5% ramp to 100% over 21 days.
