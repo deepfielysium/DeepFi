@@ -15,8 +15,21 @@
       "explorer": "https://elysium.kinetiq.xyz",
       "envRpcVar": "ELYSIUM_RPC",
       "contracts": {},
-      "expectedSurface": {},
-      "notes": "rebrand target chain for DeepFi — contracts{} empty until redeployed"
+      "expectedSurface": {
+        "MINING_CONTRACT": [
+          "lock(uint256)",
+          "withdraw()",
+          "unlockedAmount(address)",
+          "claim(uint256)",
+          "claimBatch(uint256[])",
+          "emergencyExit()",
+          "advanceEpoch()",
+          "setRewardToken(address)",
+          "depositReward(uint256)",
+          "depositRevenue(uint256)"
+        ]
+      },
+      "notes": "rebrand target chain for DeepFi \u2014 contracts{} empty until redeployed"
     },
     "elysium-testnet": {
       "chainId": 99801,
@@ -32,8 +45,21 @@
       "explorer": "https://testnet.elysium.kinetiq.xyz",
       "envRpcVar": "TESTNET_RPC",
       "contracts": {},
-      "expectedSurface": {},
-      "notes": "kinetiq testnet — deploy experiments here first"
+      "expectedSurface": {
+        "MINING_CONTRACT": [
+          "lock(uint256)",
+          "withdraw()",
+          "unlockedAmount(address)",
+          "claim(uint256)",
+          "claimBatch(uint256[])",
+          "emergencyExit()",
+          "advanceEpoch()",
+          "setRewardToken(address)",
+          "depositReward(uint256)",
+          "depositRevenue(uint256)"
+        ]
+      },
+      "notes": "kinetiq testnet \u2014 deploy experiments here first"
     }
   },
   "external": {}

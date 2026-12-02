@@ -86,13 +86,24 @@ async function main() {
   const balance = await provider.getBalance(wallet.address);
   console.log(`Deployer Balance: ${ethers.formatEther(balance)} ${chain.nativeCurrency.symbol}`);
 
-  // 1. Deploy DeepFi Token
-  console.log('\nDeploying DeepFi Token...');
-  const tokenFactory = new ethers.ContractFactory(token.abi, token.bytecode, wallet);
-  const tokenContract = await tokenFactory.deploy();
-  await tokenContract.waitForDeployment();
-  const tokenAddress = await tokenContract.getAddress();
-  console.log(`>>> DeepFi Token Deployed at: ${tokenAddress}`);
+  // 1. Token: --token=0x… points at an existing token (e.g. created via the
+  //    Montra launchpad); without it, deploy DeepFiToken.sol ourselves.
+  const tokenArg = process.argv.find((a) => a.startsWith('--token='))?.split('=')[1];
+  let tokenAddress;
+  if (tokenArg) {
+    if (!ethers.isAddress(tokenArg)) throw new Error(`--token=${tokenArg} is not a valid address`);
+    const code = await provider.getCode(tokenArg);
+    if (code === '0x') throw new Error(`no contract at ${tokenArg} on ${chain.name} — refusing (check the address / chain)`);
+    tokenAddress = tokenArg;
+    console.log(`\nUsing existing token (Montra/launchpad): ${tokenAddress}`);
+  } else {
+    console.log('\nDeploying DeepFi Token...');
+    const tokenFactory = new ethers.ContractFactory(token.abi, token.bytecode, wallet);
+    const tokenContract = await tokenFactory.deploy();
+    await tokenContract.waitForDeployment();
+    tokenAddress = await tokenContract.getAddress();
+    console.log(`>>> DeepFi Token Deployed at: ${tokenAddress}`);
+  }
 
   // 2. Deploy Mining Contract
   console.log('\nDeploying DeepFi MiningContract...');
@@ -124,6 +135,7 @@ async function main() {
   // 4. Register contract addresses in the canonical registry (never re-hardcode)
   const reg = CHAINS;
   reg.chains[chain.key].contracts = {
+    ...reg.chains[chain.key].contracts,
     DEEPFI_TOKEN: tokenAddress,
     MINING_CONTRACT: miningAddress
   };
