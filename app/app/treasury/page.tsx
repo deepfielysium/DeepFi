@@ -52,7 +52,7 @@ export default async function TreasuryPage() {
           <p>Every tax split, burn and payout, each with its receipt.</p>
         </div>
         <p className="epoch-pill">
-          <span className="dot" /> {sim ? 'simulation · live data starts at deploy' : latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : 'No epoch settled yet'}
+          <span className="dot" /> {sim ? 'simulation · live data starts at deploy' : latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : 'First epoch settling soon'}
         </p>
       </div>
 
@@ -164,7 +164,7 @@ export default async function TreasuryPage() {
                     </tr>
                   ))}
                   {receipts.length === 0 && (
-                    <tr><td colSpan={5} className="muted">No settled epochs yet.</td></tr>
+                    <tr><td colSpan={5} className="muted">Epochs settle every hour once the first shift starts — the first receipt lands here.</td></tr>
                   )}
                 </tbody>
               </table>
