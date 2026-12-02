@@ -48,7 +48,7 @@ const OUTCOMES = [
 const RESOURCES = [
   { tag: 'Whitepaper', title: 'DeepFi whitepaper v1.0: mining, tax and the Foreman', model: 'book' },
   { tag: 'Developers', title: 'DeepFi SDK: read epochs and build claim flows', model: 'terminal' },
-  { tag: 'Transparency', title: 'November treasury report: GPU fund and burns', model: 'report' },
+  { tag: 'Transparency', title: 'Treasury receipts: every payout traceable on-chain', model: 'report' },
 ] as const;
 
 const FOOTER = {
@@ -125,8 +125,8 @@ export default async function Home() {
           <div className="wrap">
             <UpdatesRail
               items={[
-                { title: 'DeepFi token + mining contract live on Elysium', model: 'agent', href: '#' },
-                { title: 'Epoch receipts: wNVDAx paid out every hour', model: 'coins', href: '#' },
+                { title: 'Mining contract audited — deploys with the DeepFi token launch', model: 'agent', href: '#' },
+                { title: 'Epoch receipts: wNVDAx pool settles every hour', model: 'coins', href: '#' },
                 { title: 'DeepFi paired with wNVDAx', model: 'gpu', href: '#' },
                 { title: 'Treasury: every split published on-chain', model: 'burn', href: '#' },
               ]}
@@ -135,7 +135,7 @@ export default async function Home() {
         </section>
 
         <section className="stats wrap" aria-labelledby="stats-title">
-          <p id="stats-title" className="eyebrow center">Running on Elysium mainnet</p>
+          <p id="stats-title" className="eyebrow center">Built for Elysium mainnet</p>
           <dl className="stats-row">
             {stats.map((s) => (
               <div key={s.label}>
@@ -225,7 +225,7 @@ export default async function Home() {
         <section className="section wrap split">
           <div>
             <h2 className="h2">The DeepFi advantage</h2>
-            <p className="lead">An agent that works the night shift, on a protocol that turns its trading tax into real GPUs.</p>
+            <p className="lead">An agent that works the night shift, on a protocol designed to turn its trading tax into real GPUs.</p>
             <div className="adv-art">
               <IsoArt model="gpu" box={380} />
             </div>

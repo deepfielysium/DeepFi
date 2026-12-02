@@ -7,9 +7,10 @@ export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 export const dynamic = 'force-dynamic';
 
 const PHASES = [
-  { title: 'Mining live', body: 'Hourly wNVDAx epochs, Foreman keeper on mainnet.', state: 'Done' },
-  { title: 'First GPUs', body: 'Treasury buys two RTX 3090 rigs and publishes the invoices.', state: 'Now' },
-  { title: 'Open operators', body: 'External rig operators earn 70% of compute revenue. Admin keys renounced.', state: 'Next' },
+  { title: 'Contract audited', body: 'Mining contract hardened and tested — 14 invariants proven on Elysium tooling.', state: 'Done' },
+  { title: 'Mining live', body: 'Deploys with the DeepFi token launch. Hourly wNVDAx epochs, Foreman keeper on mainnet.', state: 'Next' },
+  { title: 'First GPUs', body: 'Treasury buys GPU rigs once tax revenue lands, and publishes the invoices.', state: 'Later' },
+  { title: 'Open operators', body: 'External rig operators earn a share of compute revenue. Admin keys renounced.', state: 'Later' },
   { title: 'Inference API', body: 'Rigs serve paid inference. Revenue flows back to miners.', state: 'Later' },
 ];
 
