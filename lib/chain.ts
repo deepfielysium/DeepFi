@@ -5,6 +5,15 @@ import registry from '../config/chains.json' with { type: 'json' };
 const active = registry.chains[registry.active as keyof typeof registry.chains];
 export const CHAIN = { id: active.chainId, name: active.name };
 
+// viem/wallet-compatible chain object derived from the registry (Privy config, wallet_addEthereumChain).
+export const ELYSIUM = {
+  id: active.chainId,
+  name: active.name,
+  nativeCurrency: active.nativeCurrency,
+  rpcUrls: { default: { http: active.rpc } },
+  blockExplorers: { default: { name: active.name, url: active.explorer } },
+} as const;
+
 export const RULES = {
   rampDays: 21, // power = locked × min(1, day / 21)
   unlockDays: 10, // after day 21, 10% unlocks per day
@@ -107,10 +116,16 @@ export async function connectWallet(): Promise<string> {
   const eth = (globalThis as { ethereum?: Eip1193 }).ethereum;
   if (!eth) return SAMPLE_ADDRESS;
   const [account] = (await eth.request({ method: 'eth_requestAccounts' })) as string[];
+  const chainId = '0x' + CHAIN.id.toString(16);
   try {
-    await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x' + CHAIN.id.toString(16) }] });
-  } catch {
-    // The wallet may not know the chain yet; the user can add it from the wallet.
+    await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+  } catch (e) {
+    if ((e as { code?: number }).code === 4902) {
+      await eth.request({
+        method: 'wallet_addEthereumChain',
+        params: [{ chainId, chainName: CHAIN.name, nativeCurrency: ELYSIUM.nativeCurrency, rpcUrls: ELYSIUM.rpcUrls.default.http, blockExplorerUrls: [ELYSIUM.blockExplorers.default.url] }],
+      });
+    }
   }
   return account;
 }

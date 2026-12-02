@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import * as chain from '@/lib/chain';
 import type { Position } from '@/lib/chain';
+import { privy } from '@/lib/privy';
 
 type Receipt = { text: string; tx: string };
 type Miner = {
@@ -48,12 +49,23 @@ export default function MinerProvider({ children }: { children: React.ReactNode 
     return () => clearTimeout(id);
   }, [receipt]);
 
+  // Privy pushes address changes here when its gate is mounted (app ID set).
+  useEffect(() => privy.on(setAddress), []);
+
+  // A real wallet just connected — load its position. Disconnect clears it.
+  useEffect(() => {
+    setPos(address ? chain.samplePosition(Date.now()) : null);
+  }, [address]);
+
   async function connect() {
+    if (privy.login) {
+      privy.login(); // Privy modal — the address arrives through the subscription above
+      return;
+    }
     setBusy('Connecting wallet');
     try {
       const a = await chain.connectWallet();
       setAddress(a);
-      setPos(chain.samplePosition(Date.now()));
     } catch {
       setReceipt({ text: 'Wallet connection was rejected', tx: '' });
     } finally {
@@ -62,6 +74,7 @@ export default function MinerProvider({ children }: { children: React.ReactNode 
   }
 
   function disconnect() {
+    if (privy.logout) void privy.logout();
     setAddress(null);
     setPos(null);
     setReceipt(null);
