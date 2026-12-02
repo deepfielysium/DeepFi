@@ -2,13 +2,11 @@ import HeroScene from '@/components/HeroScene';
 import IsoArt from '@/components/IsoArt';
 import UpdatesRail, { Arrow } from '@/components/UpdatesRail';
 import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/LineIcons';
-import Logo from '@/components/Logo';
 import CopyCA from '@/components/CopyCA';
+import SiteNav from '@/components/SiteNav';
+import SiteFooter from '@/components/SiteFooter';
 import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats } from '@/lib/site';
 import { fmt, short, ELYSIUM } from '@/lib/chain';
-
-const NAV = ['Protocol', 'Mining', 'Foreman', 'Docs', 'Transparency'];
-const NAV_HREF: Record<string, string> = { Protocol: '#protocol', Mining: '/app', Foreman: '#foreman', Docs: 'https://github.com/tobiazlincoln/DeepFi_Elysium', Transparency: '/app/treasury' };
 
 const PROBLEMS = [
   { title: 'Missed epochs', body: 'An epoch only settles when someone calls it. With no keeper on shift, rewards sit idle in the pool.', model: 'hourglass', orbit: 'ring' },
@@ -51,38 +49,6 @@ const RESOURCES = [
   { tag: 'Transparency', title: 'Treasury receipts: every payout traceable on-chain', model: 'report', href: '/app/treasury' },
 ] as const;
 
-const REPO = 'https://github.com/tobiazlincoln/DeepFi_Elysium';
-
-const FOOTER = {
-  Protocol: [
-    { label: 'Mining', href: '/app' },
-    { label: 'Foreman agent', href: '#foreman' },
-    { label: 'Tokenomics', href: '/app/treasury' },
-    { label: 'Roadmap', href: '/app/treasury' },
-  ],
-  Developers: [
-    { label: 'Source', href: REPO },
-    { label: 'Contracts', href: `${REPO}/tree/main/contracts` },
-    { label: 'Montra docs', href: 'https://montramarkets.xyz/docs' },
-    { label: 'Elysium explorer', href: 'https://elysium.kinetiq.xyz' },
-  ],
-  Transparency: [
-    { label: 'Treasury', href: '/app/treasury' },
-    { label: 'Burns', href: '/app/treasury' },
-    { label: 'Epoch receipts', href: '/app/treasury' },
-    { label: 'Contract tests', href: `${REPO}/tree/main/test` },
-  ],
-  Ecosystem: [
-    { label: 'Montra', href: 'https://montramarkets.xyz' },
-    { label: 'Elysium', href: 'https://elysium.kinetiq.xyz' },
-  ],
-  Community: [
-    { label: 'X' },
-    { label: 'Telegram' },
-    { label: 'GitHub', href: REPO },
-    { label: 'Blog' },
-  ],
-};
 
 function ButtonPrimary({ children, href = '/app' }: { children: React.ReactNode; href?: string }) {
   return (
@@ -105,27 +71,7 @@ export default async function Home() {
 
 
       <header className="hero">
-        <nav className="nav wrap" aria-label="Main">
-          <Logo />
-          <ul className="nav-links">
-            {NAV.map((n) => (
-              <li key={n}>
-                <a href={NAV_HREF[n] ?? '#'}>{n}</a>
-              </li>
-            ))}
-          </ul>
-          <a href="/app" className="btn-nav">Launch app</a>
-          <details className="nav-menu">
-            <summary aria-label="Open menu">Menu</summary>
-            <ul>
-              {NAV.map((n) => (
-                <li key={n}>
-                  <a href={NAV_HREF[n] ?? '#'}>{n}</a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </nav>
+        <SiteNav />
 
         <div className="hero-copy wrap">
           <h1>
@@ -370,30 +316,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap footer-grid">
-          <div>
-            <Logo />
-            <p className="footer-note">Mining with an AI foreman on Elysium.</p>
-          </div>
-          {Object.entries(FOOTER).map(([head, links]) => (
-            <nav key={head} aria-label={head}>
-              <h3>{head}</h3>
-              <ul>
-                {links.map((l) => (
-                  <li key={l.label}>
-                    {'href' in l && l.href ? <a href={l.href}>{l.label}</a> : <span>{l.label}</span>}
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-        </div>
-        <div className="wrap footer-base">
-          <p>© 2026 DeepFi. Rewards depend on trading volume. Not investment advice.</p>
-          <p>Not affiliated with NVIDIA or Kinetiq.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
