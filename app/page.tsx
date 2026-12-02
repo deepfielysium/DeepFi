@@ -8,7 +8,7 @@ import { CONTRACT_ADDRESS, TAX, fetchLatestEpoch, fetchShiftLog, fetchStats } fr
 import { fmt, short, ELYSIUM } from '@/lib/chain';
 
 const NAV = ['Protocol', 'Mining', 'Foreman', 'Docs', 'Transparency'];
-const NAV_HREF: Record<string, string> = { Mining: '/app', Foreman: '#foreman', Transparency: '/app/treasury' };
+const NAV_HREF: Record<string, string> = { Protocol: '#protocol', Mining: '/app', Foreman: '#foreman', Docs: 'https://github.com/tobiazlincoln/DeepFi_Elysium', Transparency: '/app/treasury' };
 
 const PROBLEMS = [
   { title: 'Missed epochs', body: 'An epoch only settles when someone calls it. With no keeper on shift, rewards sit idle in the pool.', model: 'hourglass', orbit: 'ring' },
@@ -175,7 +175,7 @@ export default async function Home() {
           </p>
         </section>
 
-        <section className="section wrap">
+        <section id="protocol" className="section wrap">
           <h2 className="h2 center narrow">Mining is the opportunity. Missed shifts are the leak.</h2>
           <div className="grid-4">
             {PROBLEMS.map((p) => (
