@@ -425,6 +425,11 @@ button { font: inherit; }
 .mini div { padding: 10px 12px; border-radius: 10px; background: var(--mint-50); }
 .mini dt { font-size: 0.8rem; color: var(--ink-3); }
 .mini dd { margin: 2px 0 0; font-weight: 600; }
+.stat-grid { margin: 16px 0; display: grid; gap: 10px; }
+.stat-grid.two { grid-template-columns: 1fr 1fr; }
+.stat-grid div { padding: 14px 16px; border-radius: 10px; background: var(--mint-50); border: 1px solid var(--line); }
+.stat-grid dt { font-size: 0.8rem; color: var(--ink-3); }
+.stat-grid dd { margin: 4px 0 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 .ramp-chart { width: 100%; height: auto; overflow: visible; }
 .ramp-unlock { fill: var(--mint-100); }

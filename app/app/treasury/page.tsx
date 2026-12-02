@@ -115,8 +115,8 @@ export default async function TreasuryPage() {
                   <tr><th scope="col">Inflow</th><th scope="col">Time</th><th scope="col">Amount</th><th scope="col">From</th><th scope="col">Tx</th></tr>
                 </thead>
                 <tbody>
-                  {(inflows ?? []).map((t) => (
-                    <tr key={t.hash}>
+                  {(inflows ?? []).map((t, i) => (
+                    <tr key={t.hash || i}>
                       <td>{t.asset}</td>
                       <td>{t.at ? new Date(t.at).toUTCString().slice(5, 25) : `block ${fmt(t.blockNum)}`}</td>
                       <td>{fmt(t.value, 4)}</td>
