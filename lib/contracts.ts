@@ -53,10 +53,28 @@ export const token = TOKEN_ADDRESS && DEPLOYED?.tokenAbi
   ? new ethers.Contract(TOKEN_ADDRESS, DEPLOYED.tokenAbi, provider)
   : null;
 
-// Write contracts bound to the browser wallet's signer.
+// Write contracts bound to the browser wallet's signer. Verifies the wallet is
+// on the active chain first — otherwise approve/lock would broadcast on
+// whatever network the user happened to switch to after connecting.
 export async function signerContracts() {
   const eth = (globalThis as { ethereum?: { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> } }).ethereum;
   if (!eth || !MINING_ADDRESS || !DEPLOYED?.miningAbi || !DEPLOYED?.tokenAbi) return null;
+  const chainId = '0x' + active.chainId.toString(16);
+  const current = (await eth.request({ method: 'eth_chainId' })) as string;
+  if (current !== chainId) {
+    try {
+      await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+    } catch (e) {
+      if ((e as { code?: number }).code === 4902) {
+        await eth.request({
+          method: 'wallet_addEthereumChain',
+          params: [{ chainId, chainName: active.name, nativeCurrency: active.nativeCurrency, rpcUrls: active.rpc, blockExplorerUrls: [active.explorer] }],
+        });
+      } else {
+        throw new Error(`Switch your wallet to ${active.name} (chainId ${active.chainId}) first`);
+      }
+    }
+  }
   const bp = new ethers.BrowserProvider(eth);
   const signer = await bp.getSigner();
   return {

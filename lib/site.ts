@@ -11,6 +11,7 @@ export const REWARD_ADDRESS = REWARD_TOKEN_ADDRESS ?? '';
 // The token contract is deployed but not publicly launched — hide the CA
 // button until NEXT_PUBLIC_TOKEN_LIVE=1 is set (flip on Railway at launch).
 export const TOKEN_LIVE = process.env.NEXT_PUBLIC_TOKEN_LIVE === '1';
+export const MONTRA_TOKEN_URL = TOKEN_ADDRESS ? `https://montramarkets.xyz/token/${TOKEN_ADDRESS}` : 'https://montramarkets.xyz';
 
 const num = (x: bigint) => Number(ethers.formatEther(x));
 

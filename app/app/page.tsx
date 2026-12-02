@@ -9,6 +9,7 @@ import {
 } from '@/lib/chain';
 import type { Network, Position } from '@/lib/chain';
 import { simNetwork } from '@/lib/sim';
+import { MONTRA_TOKEN_URL } from '@/lib/site';
 
 const date = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -129,7 +130,10 @@ function LockCard({ pos, net, now }: { pos: Position; net: Network | null; now: 
           <button type="button" onClick={() => setAmt(String(Math.max(0, Math.min(pos.wallet, room))))}>Max</button>
           <span>DeepFi</span>
         </div>
-        <p id="lock-hint" className="hint">Wallet {fmt(pos.wallet)} · room under cap {fmt(room)}</p>
+        <p id="lock-hint" className="hint">
+          Wallet {fmt(pos.wallet)} · room under cap {fmt(room)}
+          {pos.wallet < RULES.minLock && <> · <a className="link-arrow" href={MONTRA_TOKEN_URL} target="_blank" rel="noreferrer">Get $DeepFi on Montra</a></>}
+        </p>
         <p id="lock-error" className="field-error" role="alert">{error}</p>
         {topUp && (
           <p className="foreman-note warn">

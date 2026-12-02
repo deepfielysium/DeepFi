@@ -199,6 +199,10 @@ export async function connectWallet(): Promise<string> {
       });
     }
   }
+  // A rejected or ignored switch must not pass as a successful connect —
+  // reads would hit the wrong chain and show a ghost position.
+  const on = (await eth.request({ method: 'eth_chainId' })) as string;
+  if (on !== chainId) throw new Error(`Switch your wallet to ${CHAIN.name} to mine`);
   return account;
 }
 
