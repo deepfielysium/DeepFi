@@ -485,7 +485,7 @@ button { font: inherit; }
 .phases [data-state='Done'] .phase-state { background: var(--mint-300); color: var(--ink); }
 .phases [data-state='Now'] .phase-state { background: var(--lamp); color: var(--ink); }
 
-.app-proof { padding-bottom: 36px; }
+.app-proof { padding-top: 28px; }
 .app-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding-block: 20px 28px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.85rem; }
 
 @media (max-width: 980px) {

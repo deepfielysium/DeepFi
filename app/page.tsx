@@ -122,6 +122,14 @@ export default async function Home() {
           </div>
         </section>
 
+        <section className="section wrap" aria-labelledby="quantum-title">
+          <h2 id="quantum-title" className="h2 center">Custody, proven once</h2>
+          <p className="lead narrow center">{quantum.whatItIs}</p>
+          <div className="narrow">
+            <QuantumProof />
+          </div>
+        </section>
+
         <section className="stats wrap" aria-labelledby="stats-title">
           <p id="stats-title" className="eyebrow center">Built for Elysium mainnet</p>
           <dl className="stats-row">
@@ -269,14 +277,6 @@ export default async function Home() {
                 <IsoArt model="pie" box={170} />
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="section wrap" aria-labelledby="quantum-title">
-          <h2 id="quantum-title" className="h2 center">Custody, proven once</h2>
-          <p className="lead narrow center">{quantum.whatItIs}</p>
-          <div className="narrow">
-            <QuantumProof />
           </div>
         </section>
 

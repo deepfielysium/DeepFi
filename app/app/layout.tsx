@@ -14,10 +14,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <MinerProvider>
         <div className="app-shell">
           <AppHeader />
-          {children}
           <div className="wrap app-proof">
             <QuantumProof variant="app" />
           </div>
+          {children}
           <footer className="app-foot wrap">
             <p>The Foreman prepares transactions. Your wallet signs every one.</p>
             <p>Rewards depend on trading volume. Not investment advice.</p>
