@@ -11,6 +11,17 @@
 
 DeepFi is a mining protocol on Elysium. Earn wNVDAx every hour with $DeepFi. A quantum vault is already on chain. Power ramps from 5% to 100% over 21 days, epochs settle hourly, and every settlement is a public receipt on-chain.
 
+## Links
+
+- Site: [https://www.deep-fi.xyz](https://www.deep-fi.xyz)
+- App: [https://www.deep-fi.xyz/app](https://www.deep-fi.xyz/app)
+- X: [https://x.com/DeepFi_Elysium](https://x.com/DeepFi_Elysium)
+- Elysium: chain 99901, explorer [https://elysium.kinetiq.xyz](https://elysium.kinetiq.xyz)
+- Token `0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f` on [Elysium](https://elysium.kinetiq.xyz/address/0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f) and [Montra](https://montramarkets.xyz/token/0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f)
+- Quantum horizon: [https://www.deep-fi.xyz/docs#quantum](https://www.deep-fi.xyz/docs#quantum)
+
+The DeepFi name and mark stay with the project. The code license is MIT.
+
 ## Pages
 
 - `/` landing: hero, the Foreman shift log, epoch receipts, tax split
