@@ -9,6 +9,12 @@
 
 <p align="center"><b>The internet has money. It still needs compute.</b></p>
 
+<p align="center">
+  <a href="https://www.deep-fi.xyz/app/treasury">
+    <img src="public/brand/rig-1500x500.png" alt="The first DeepFi rig is an inference workstation. Callers pay in wNVDAx. Revenue returns to miners. The invoice is published the day the machine is purchased.">
+  </a>
+</p>
+
 DeepFi is a mining protocol on Elysium. Earn wNVDAx every hour with $DeepFi. A quantum vault is already on chain. Power ramps from 5% to 100% over 21 days, epochs settle hourly, and every settlement is a public receipt on-chain.
 
 ## Links
@@ -40,7 +46,7 @@ The DeepFi name and mark stay with the project. The code license is MIT.
 - `scripts/pqvault.mjs` Lamport keygen + deploy + fund + release for `PQVault` (the `/docs#quantum` proof)
 - `scripts/check-chain.mjs` verifies live contract surface/state against `deployed-contracts.json`
 - `config/chains.json` is the canonical chain registry (Elysium mainnet 99901)
-- `npm run brand` regenerates every logo/banner size in `public/brand/`; `node scripts/qbanner.mjs` renders the quantum-horizon banner
+- `npm run brand` regenerates every logo/banner size in `public/brand/`; `node scripts/qbanner.mjs` renders the quantum-horizon banner; `node scripts/rigbanner.mjs` renders the first-rig banner
 
 ## Run
 

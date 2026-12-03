@@ -1,6 +1,7 @@
 import HeroScene from '@/components/HeroScene';
 import IsoArt from '@/components/IsoArt';
 import UpdatesRail, { Arrow } from '@/components/UpdatesRail';
+import RigBanner from '@/components/RigBanner';
 import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/LineIcons';
 import CopyCA from '@/components/CopyCA';
 import SiteNav from '@/components/SiteNav';
@@ -117,6 +118,7 @@ export default async function Home() {
       <main id="main">
         <section className="band-updates">
           <div className="wrap">
+            <RigBanner />
             <UpdatesRail
               items={[
                 { title: quantum.rail, model: 'vault', href: '/docs#quantum' },

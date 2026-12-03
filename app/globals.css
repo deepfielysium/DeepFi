@@ -148,6 +148,22 @@ button { font: inherit; }
 
 /* Updates */
 .band-updates { background: #e3f1df; padding-block: 28px; }
+.rig-banner {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
+  margin-bottom: 22px; padding: clamp(22px, 3vw, 36px);
+  background: var(--forest); color: var(--on-dark); border-radius: 20px;
+  background-image: radial-gradient(circle at 100% 0, rgb(111 196 140 / 0.2), transparent 46%);
+}
+.rig-banner h2 { margin-top: 8px; max-width: 16em; font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; }
+.rig-banner em { font-style: italic; font-weight: 400; color: var(--mint-300); }
+.rig-banner-copy > p { margin-top: 12px; max-width: 38em; color: var(--on-dark-2); }
+.rig-banner-spec { font-family: var(--mono); font-size: 0.82rem; color: var(--mint-300) !important; }
+.rig-banner-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.rig-banner-links a {
+  text-decoration: none; font-weight: 600; font-size: 0.92rem; color: var(--on-dark);
+  border: 1px solid var(--forest-line); border-radius: 999px; padding: 8px 14px;
+}
+.rig-banner-links a:hover { background: var(--mint-300); color: var(--ink); border-color: var(--mint-300); }
 .updates { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: stretch; }
 .updates-head { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
 .updates-head h2 { font-size: 1.35rem; font-weight: 500; line-height: 1.2; }
