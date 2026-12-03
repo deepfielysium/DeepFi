@@ -5,6 +5,23 @@ const explorer = chains.chains[chains.active as keyof typeof chains.chains].expl
 const p = quantum.proof;
 const cut = (hex: string) => `${hex.slice(0, 10)}…${hex.slice(-4)}`;
 
+function Upgrade() {
+  return (
+    <div className="receipt-upgrade">
+      <p className="eyebrow">Upgrade</p>
+      <p>The hardened vault binds chain id and rejects an empty or repeated next commitment. Three releases, one key each.</p>
+      <ul>
+        {quantum.hardened.releases.map((r) => (
+          <li key={r.releaseTx}>
+            <b>{r.amount}</b>
+            <a className="mono" href={`${explorer}/tx/${r.releaseTx}`}>{cut(r.releaseTx)}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 const rows = [
   ['Moved', p.amount],
   ['Calldata', `${p.calldataBytes.toLocaleString('en-US')} bytes`],
@@ -38,6 +55,7 @@ export default function QuantumProof({ variant = 'landing' }: { variant?: 'landi
         </dl>
         {links}
         {note}
+        <Upgrade />
         <a href="/docs#quantum" className="link-arrow">The measured scope</a>
       </section>
     );
@@ -56,6 +74,7 @@ export default function QuantumProof({ variant = 'landing' }: { variant?: 'landi
         <div><dt>Release</dt><dd><a className="mono" href={`${explorer}/tx/${p.releaseTx}`}>{cut(p.releaseTx)}</a></dd></div>
       </dl>
       {note}
+      <Upgrade />
       <a href="/docs#quantum" className="link-arrow">The measured scope</a>
     </div>
   );

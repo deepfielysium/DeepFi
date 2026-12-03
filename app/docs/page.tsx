@@ -83,7 +83,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Is DeepFi quantum-resistant?',
-    a: `No. Elysium accounts stay ECDSA, and so do miner locks. The first Lamport release of ${quantum.proof.amount} was authorized by 256 keccak preimages. A second vault now rejects an empty or repeated next commitment and binds chain id. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain.`,
+    a: `No. Elysium accounts stay ECDSA, and so do miner locks. The first Lamport release of ${quantum.proof.amount} was authorized by 256 keccak preimages. The upgrade is a hardened vault: it rejects an empty or repeated next commitment and binds chain id. That vault has released three times, 0.003 HYPE, then 1 HYPE, then 0.1 HYPE, and each key signed once. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain.`,
   },
   {
     q: 'Where do creator fees actually go?',
@@ -279,8 +279,7 @@ export default function DocsPage() {
             <section id="quantum" className="docs-section panel">
               <h2>Quantum horizon</h2>
               <p>
-                One Lamport release, measured on Elysium. It authorizes a withdrawal from this vault.
-                It does not change account ownership, miner locks, or the chain.
+                The first receipt is unchanged. The upgrade is a second vault: the same Lamport check, with chain id inside the signed message, and a rejection of an empty or repeated next commitment. That vault has released three times. Each release spent one key. Account ownership, miner locks, and the chain stay as they are.
               </p>
               <table className="receipts docs-table">
                 <tbody>
@@ -293,20 +292,29 @@ export default function DocsPage() {
                   <tr><td><b>Rotated</b></td><td className="mono">{quantum.proof.oldCommitment.slice(0, 10)}…{quantum.proof.oldCommitment.slice(-4)} → {quantum.proof.newCommitment.slice(0, 10)}…{quantum.proof.newCommitment.slice(-4)}</td></tr>
                 </tbody>
               </table>
-              <table className="receipts docs-table docs-steps-after">
+              <h3 className="docs-steps-after">Upgrade</h3>
+              <table className="receipts docs-table">
                 <tbody>
                   <tr><td><b>Hardened vault</b></td><td className="mono"><a href={`${explorer}/address/${quantum.hardened.vault}`}>{quantum.hardened.vault.slice(0, 10)}…{quantum.hardened.vault.slice(-4)}</a></td></tr>
-                  <tr><td><b>Its release</b></td><td className="mono"><a href={`${explorer}/tx/${quantum.hardened.releaseTx}`}>{quantum.hardened.releaseTx.slice(0, 10)}…{quantum.hardened.releaseTx.slice(-4)}</a></td></tr>
-                  <tr><td><b>Moved</b></td><td>{quantum.hardened.amount}</td></tr>
-                  <tr><td><b>Calldata</b></td><td>{quantum.hardened.calldataBytes.toLocaleString('en-US')} bytes</td></tr>
-                  <tr><td><b>Gas</b></td><td>{quantum.hardened.gasUsed.toLocaleString('en-US')}</td></tr>
-                  <tr><td><b>Preimages</b></td><td>{quantum.hardened.preimages}</td></tr>
-                  <tr><td><b>Message</b></td><td>Binds chain id. Empty or repeated next commitment is rejected.</td></tr>
+                  <tr><td><b>Message</b></td><td>Binds chain id. An empty or repeated next commitment is rejected.</td></tr>
                   <tr><td><b>Code</b></td><td>{quantum.hardened.bytecodeBytes.toLocaleString('en-US')} bytes, {quantum.hardened.bytecodeBytes - quantum.proof.bytecodeBytes} more than the first vault</td></tr>
+                  <tr><td><b>Releases</b></td><td>{quantum.hardened.releases.length} on this vault. The current commitment is the last rotation.</td></tr>
                 </tbody>
               </table>
+              {quantum.hardened.releases.map((r) => (
+                <table className="receipts docs-table docs-steps-after" key={r.releaseTx}>
+                  <tbody>
+                    <tr><td><b>Release {r.n}</b></td><td className="mono"><a href={`${explorer}/tx/${r.releaseTx}`}>{r.releaseTx.slice(0, 10)}…{r.releaseTx.slice(-4)}</a></td></tr>
+                    <tr><td><b>Moved</b></td><td>{r.amount}</td></tr>
+                    <tr><td><b>Calldata</b></td><td>{r.calldataBytes.toLocaleString('en-US')} bytes</td></tr>
+                    <tr><td><b>Gas</b></td><td>{r.gasUsed.toLocaleString('en-US')}</td></tr>
+                    <tr><td><b>Preimages</b></td><td>{r.preimages}</td></tr>
+                    <tr><td><b>Rotated</b></td><td className="mono">{r.oldCommitment.slice(0, 10)}…{r.oldCommitment.slice(-4)} → {r.newCommitment.slice(0, 10)}…{r.newCommitment.slice(-4)}</td></tr>
+                  </tbody>
+                </table>
+              ))}
               <h3 className="docs-steps-after">Seven checks on the current contract</h3>
-              <p>Re-run with <span className="mono">forge test --match-contract PQVaultTest</span>. These are local measurements. They are not seven more receipts. The two Elysium releases above were checked again and still verify 256 of 256 preimages.</p>
+              <p>Re-run with <span className="mono">forge test --match-contract PQVaultTest</span>. These are local measurements. They are not seven more receipts. Each Elysium receipt above verifies 256 of 256 preimages.</p>
               <table className="receipts docs-table">
                 <tbody>
                   {quantum.checks.map((c) => (
@@ -333,7 +341,7 @@ export default function DocsPage() {
                   <span className="docs-step-n">03</span>
                   <div>
                     <b>Two vaults</b>
-                    <p>The first receipt is the original vault. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The hardened vault does both, and its release returned the same 0.003 HYPE.</p>
+                    <p>The first receipt is the original vault. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The upgrade is the hardened vault. It does both. Its releases are 0.003 HYPE, then 1 HYPE, then 0.1 HYPE.</p>
                   </div>
                 </li>
                 <li>

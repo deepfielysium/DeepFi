@@ -65,13 +65,15 @@ Live on Elysium. Mining v2 is [`0x1eA26788Edf90A34377C961665FC2086D60827fC`](htt
 
 ## Quantum horizon
 
-One Lamport release is already measured on Elysium. It authorizes a withdrawal from its own vault. Account ownership stays an ordinary ECDSA key, and so does mining. The check is 256 keccak256 preimages, on chain, with no oracle and no precompile. Shor's algorithm does not apply to that hash check. Grover lowers an ideal preimage search to about 2^128 queries. That count is not NIST category 1, and this one-time scheme is not SLH-DSA.
+The first Lamport receipt is still the measured 0.003 HYPE release. The upgrade is the hardened vault, with three releases on Elysium. Each one authorizes a withdrawal from its own vault. Account ownership stays an ordinary ECDSA key, and so does mining. The check is 256 keccak256 preimages, on chain, with no oracle and no precompile. Shor's algorithm does not apply to that hash check. Grover lowers an ideal preimage search to about 2^128 queries. That count is not NIST category 1, and this one-time scheme is not SLH-DSA.
 
-The first receipt is the original vault. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The hardened vault does both. Each release moved 0.003 HYPE.
+The first receipt is the original vault, and it still stands at 0.003 HYPE. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The upgrade is the hardened vault. It does both. That vault has released three times: 0.003 HYPE, then 1 HYPE, then 0.1 HYPE. Each key signed once.
 
-Ethereum's plan, leanXMSS aggregated with leanVM, aims core L1 at about 2029, and that date can move. This vault does not inherit it. The notes and both receipts are on [the docs](https://www.deep-fi.xyz/docs#quantum).
+Ethereum's plan, leanXMSS aggregated with leanVM, aims core L1 at about 2029, and that date can move. This vault does not inherit it. The notes and the receipts are on [the docs](https://www.deep-fi.xyz/docs#quantum).
 
 | | Vault | Release |
 | --- | --- | --- |
 | First receipt | [`0xC5727C2E6B831F5A68D6176c749B9bea436f354d`](https://elysium.kinetiq.xyz/address/0xC5727C2E6B831F5A68D6176c749B9bea436f354d) | [`0x8ccc0f51352209720f1bb6d57b018f520674af67482a8216049fe9b68cb7932a`](https://elysium.kinetiq.xyz/tx/0x8ccc0f51352209720f1bb6d57b018f520674af67482a8216049fe9b68cb7932a) |
-| Hardened | [`0x8C52473da95d675369F92a04B01ED5Fb011f101F`](https://elysium.kinetiq.xyz/address/0x8C52473da95d675369F92a04B01ED5Fb011f101F) | [`0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba`](https://elysium.kinetiq.xyz/tx/0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba) |
+| Upgrade 1 · 0.003 HYPE | [`0x8C52473da95d675369F92a04B01ED5Fb011f101F`](https://elysium.kinetiq.xyz/address/0x8C52473da95d675369F92a04B01ED5Fb011f101F) | [`0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba`](https://elysium.kinetiq.xyz/tx/0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba) |
+| Upgrade 2 · 1 HYPE | [`0x8C52473da95d675369F92a04B01ED5Fb011f101F`](https://elysium.kinetiq.xyz/address/0x8C52473da95d675369F92a04B01ED5Fb011f101F) | [`0x5500c026efed1fb9c12984702c583027cfe992bc64403e632a0483682928ad70`](https://elysium.kinetiq.xyz/tx/0x5500c026efed1fb9c12984702c583027cfe992bc64403e632a0483682928ad70) |
+| Upgrade 3 · 0.1 HYPE | [`0x8C52473da95d675369F92a04B01ED5Fb011f101F`](https://elysium.kinetiq.xyz/address/0x8C52473da95d675369F92a04B01ED5Fb011f101F) | [`0x8b1fda693ffcabafe80c9e769cb932aca38c3c62474dc6677ff6e5e114cdeefd`](https://elysium.kinetiq.xyz/tx/0x8b1fda693ffcabafe80c9e769cb932aca38c3c62474dc6677ff6e5e114cdeefd) |

@@ -1,7 +1,7 @@
 {
   "schema": "deepfi.quantum-poc/v1",
   "name": "Lamport one-time custody vault",
-  "rail": "Lamport vault: one release proven on Elysium",
+  "rail": "Lamport vault upgraded: three releases on the hardened vault",
   "whatItIs": "A Lamport one-time signature. 256 keccak256 preimages authorize one spend. It is a hash-based signature scheme, not a hash chain and not a quantum-resistant token.",
   "whatItIsNot": [
     "Not a quantum-resistant token. Account ownership on Elysium stays ECDSA.",
@@ -38,7 +38,48 @@
     "scheme": "chainId-bound",
     "oldCommitment": "0x5072072dcf83ae1bca91f1086d2a6cfe677e4c5c2f8993f85e71225250817f17",
     "newCommitment": "0xf12e72c547962bad5aa72d8de6cfe2ecd54c3e41551493c8c118b27beb2ec76c",
-    "status": 1
+    "status": 1,
+    "releases": [
+      {
+        "n": 1,
+        "releaseTx": "0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba",
+        "amount": "0.003 HYPE",
+        "amountWei": "3000000000000000",
+        "calldataBytes": 24708,
+        "gasUsed": 541489,
+        "preimages": "256/256",
+        "oldCommitment": "0x5072072dcf83ae1bca91f1086d2a6cfe677e4c5c2f8993f85e71225250817f17",
+        "newCommitment": "0xf12e72c547962bad5aa72d8de6cfe2ecd54c3e41551493c8c118b27beb2ec76c",
+        "block": 16168631,
+        "status": 1
+      },
+      {
+        "n": 2,
+        "releaseTx": "0x5500c026efed1fb9c12984702c583027cfe992bc64403e632a0483682928ad70",
+        "amount": "1 HYPE",
+        "amountWei": "1000000000000000000",
+        "calldataBytes": 24708,
+        "gasUsed": 524377,
+        "preimages": "256/256",
+        "oldCommitment": "0xf12e72c547962bad5aa72d8de6cfe2ecd54c3e41551493c8c118b27beb2ec76c",
+        "newCommitment": "0x39879a6bf508eea444e556cbdd2cc9700b9ef21d8e4acae88061c5bd4338215f",
+        "block": 16445797,
+        "status": 1
+      },
+      {
+        "n": 3,
+        "releaseTx": "0x8b1fda693ffcabafe80c9e769cb932aca38c3c62474dc6677ff6e5e114cdeefd",
+        "amount": "0.1 HYPE",
+        "amountWei": "100000000000000000",
+        "calldataBytes": 24708,
+        "gasUsed": 524173,
+        "preimages": "256/256",
+        "oldCommitment": "0x39879a6bf508eea444e556cbdd2cc9700b9ef21d8e4acae88061c5bd4338215f",
+        "newCommitment": "0x2d4c9e9422a186ef9f3f32df69f8e9ffbf8d765b87a4daf2126b99cef8e1b159",
+        "block": 16446574,
+        "status": 1
+      }
+    ]
   },
   "checks": [
     { "test": "test_release_with_valid_sig", "result": "A valid signature releases the amount and rotates the commitment." },
@@ -55,7 +96,7 @@
     "groverQueries": "about 2^128 ideal oracle queries",
     "groverNote": "Query count is not the cost of AES-128. NIST category 1 compares resources with key search on a 128-bit block cipher, and Grover iterations are serial.",
     "shor": "Shor's algorithm does not apply to the hash check.",
-    "oneTime": "A second message signed under the same key reveals both secrets wherever the bits differ. The first release named a new commitment, so that key rotated. That vault does not reject an empty or repeated next commitment, and its message has no chain id. The hardened vault rejects both and binds chain id."
+    "oneTime": "A second message signed under the same key reveals both secrets wherever the bits differ. Each release names a new commitment, so that key rotates. The first vault does not reject an empty or repeated next commitment, and its message has no chain id. The hardened vault rejects both and binds chain id. It has released three times: 0.003 HYPE, then 1 HYPE, then 0.1 HYPE."
   },
   "ethereumPlan": {
     "asOf": "2026-11-23",

@@ -132,7 +132,7 @@ export default async function Home() {
         </section>
 
         <section className="section wrap" aria-labelledby="quantum-title">
-          <h2 id="quantum-title" className="h2 center">Custody, proven once</h2>
+          <h2 id="quantum-title" className="h2 center">The vault, upgraded</h2>
           <p className="lead narrow center">{quantum.whatItIs}</p>
           <div className="narrow">
             <QuantumProof />
