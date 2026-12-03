@@ -1,5 +1,5 @@
 import Logo from './Logo';
-import { NAV, NAV_HREF } from '@/lib/nav';
+import { NAV, NAV_HREF, SOCIAL } from '@/lib/nav';
 
 export default function SiteNav() {
   return (
@@ -12,6 +12,13 @@ export default function SiteNav() {
           </li>
         ))}
       </ul>
+      <ul className="nav-social">
+        {SOCIAL.map((s) => (
+          <li key={s.label}>
+            <a href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
+          </li>
+        ))}
+      </ul>
       <a href="/app" className="btn-nav">Launch app</a>
       <details className="nav-menu">
         <summary aria-label="Open menu">Menu</summary>
@@ -19,6 +26,11 @@ export default function SiteNav() {
           {NAV.map((n) => (
             <li key={n}>
               <a href={NAV_HREF[n]}>{n}</a>
+            </li>
+          ))}
+          {SOCIAL.map((s) => (
+            <li key={s.label}>
+              <a href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
             </li>
           ))}
         </ul>

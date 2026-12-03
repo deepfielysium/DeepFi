@@ -1,4 +1,10 @@
-export const REPO = '';
+export const REPO = 'https://github.com/deepfielysium/DeepFi';
+export const X_URL = 'https://x.com/DeepFi_Elysium';
+
+export const SOCIAL = [
+  { label: 'X', href: X_URL },
+  { label: 'GitHub', href: REPO },
+] as const;
 
 export const NAV = ['Protocol', 'Mining', 'Foreman', 'Docs', 'Transparency'] as const;
 
@@ -34,7 +40,7 @@ export const FOOTER: Record<string, { label: string; href?: string }[]> = {
     { label: 'Elysium', href: 'https://elysium.kinetiq.xyz' },
   ],
   Community: [
-    { label: 'X' },
+    { label: 'X', href: X_URL },
     { label: 'Telegram' },
     { label: 'GitHub', href: REPO },
     { label: 'Blog' },
