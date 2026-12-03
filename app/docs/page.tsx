@@ -302,6 +302,16 @@ export default function DocsPage() {
                   <tr><td><b>Gas</b></td><td>{quantum.hardened.gasUsed.toLocaleString('en-US')}</td></tr>
                   <tr><td><b>Preimages</b></td><td>{quantum.hardened.preimages}</td></tr>
                   <tr><td><b>Message</b></td><td>Binds chain id. Empty or repeated next commitment is rejected.</td></tr>
+                  <tr><td><b>Code</b></td><td>{quantum.hardened.bytecodeBytes.toLocaleString('en-US')} bytes, {quantum.hardened.bytecodeBytes - quantum.proof.bytecodeBytes} more than the first vault</td></tr>
+                </tbody>
+              </table>
+              <h3 className="docs-steps-after">Seven checks on the current contract</h3>
+              <p>Re-run with <span className="mono">forge test --match-contract PQVaultTest</span>. These are local measurements. They are not seven more receipts. The two Elysium releases above were checked again and still verify 256 of 256 preimages.</p>
+              <table className="receipts docs-table">
+                <tbody>
+                  {quantum.checks.map((c) => (
+                    <tr key={c.test}><td className="mono"><b>{c.test}</b></td><td>{c.result}</td></tr>
+                  ))}
                 </tbody>
               </table>
               <ul className="docs-steps docs-steps-after">

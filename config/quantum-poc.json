@@ -19,6 +19,7 @@
     "amountWei": "3000000000000000",
     "amount": "0.003 HYPE",
     "calldataBytes": 24708,
+    "bytecodeBytes": 1341,
     "gasUsed": 541045,
     "preimages": "256/256",
     "oldCommitment": "0x5d6bf034865134608f53992114afea2a29e5a0faaba7a3593b29986a0ec8b57e",
@@ -31,6 +32,7 @@
     "releaseTx": "0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba",
     "amount": "0.003 HYPE",
     "calldataBytes": 24708,
+    "bytecodeBytes": 1435,
     "gasUsed": 541489,
     "preimages": "256/256",
     "scheme": "chainId-bound",
@@ -38,6 +40,15 @@
     "newCommitment": "0xf12e72c547962bad5aa72d8de6cfe2ecd54c3e41551493c8c118b27beb2ec76c",
     "status": 1
   },
+  "checks": [
+    { "test": "test_release_with_valid_sig", "result": "A valid signature releases the amount and rotates the commitment." },
+    { "test": "test_wrong_sig_reverts", "result": "One flipped preimage is rejected." },
+    { "test": "test_key_cannot_be_reused", "result": "The revealed key cannot sign a second spend." },
+    { "test": "test_frontrun_cannot_redirect", "result": "Copied calldata still pays the signed recipient." },
+    { "test": "test_zero_commitment_reverts", "result": "An empty next commitment is rejected." },
+    { "test": "test_repeated_commitment_reverts", "result": "A repeated next commitment is rejected." },
+    { "test": "test_wrong_chainid_sig_reverts", "result": "A signature made for another chain id is rejected." }
+  ],
   "security": {
     "assumption": "keccak256 preimage resistance",
     "classicalQueries": "2^256",
