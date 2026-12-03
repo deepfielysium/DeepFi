@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import MinerProvider from '@/components/dapp/MinerProvider';
 import PrivyGate from '@/components/dapp/PrivyGate';
 import AppHeader from '@/components/dapp/AppHeader';
+import QuantumProof from '@/components/QuantumProof';
 
 export const metadata: Metadata = {
   title: 'DeepFi App | Mine $DeepFi, earn wNVDAx',
@@ -14,6 +15,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="app-shell">
           <AppHeader />
           {children}
+          <div className="wrap app-proof">
+            <QuantumProof variant="app" />
+          </div>
           <footer className="app-foot wrap">
             <p>The Foreman prepares transactions. Your wallet signs every one.</p>
             <p>Rewards depend on trading volume. Not investment advice.</p>

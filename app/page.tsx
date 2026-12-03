@@ -7,6 +7,7 @@ import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
 import { CONTRACT_ADDRESS, TAX, TOKEN_LIVE, fetchLatestEpoch, fetchShiftLog, fetchStats, type ShiftRow, type Stat } from '@/lib/site';
 import quantum from '@/config/quantum-poc.json' with { type: 'json' };
+import QuantumProof from '@/components/QuantumProof';
 import { simStats, simLatestEpoch, simShiftLog } from '@/lib/sim';
 import { fmt, short, ELYSIUM } from '@/lib/chain';
 import { MINING_ADDRESS } from '@/lib/contracts';
@@ -268,6 +269,14 @@ export default async function Home() {
                 <IsoArt model="pie" box={170} />
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="section wrap" aria-labelledby="quantum-title">
+          <h2 id="quantum-title" className="h2 center">Custody, proven once</h2>
+          <p className="lead narrow center">{quantum.whatItIs}</p>
+          <div className="narrow">
+            <QuantumProof />
           </div>
         </section>
 
