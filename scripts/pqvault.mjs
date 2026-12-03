@@ -95,9 +95,10 @@ if (cmd === 'keygen') {
   const token = arg('token', ethers.ZeroAddress);
   if (!seed) { console.error('need --seed'); process.exit(1); }
   const nextCommitment = nextSeed ? commitmentOf(nextSeed) : ethers.ZeroHash;
+  const { chainId } = await provider.getNetwork();
   const msgHash = ethers.keccak256(ethers.solidityPacked(
-    ['address', 'address', 'address', 'uint256', 'bytes32'],
-    [vaultAddr, token, to, amount, nextCommitment]
+    ['uint256', 'address', 'address', 'address', 'uint256', 'bytes32'],
+    [chainId, vaultAddr, token, to, amount, nextCommitment]
   ));
   const pub = pubBlob(seed);
   const sig = sigFor(seed, msgHash);
@@ -119,9 +120,10 @@ if (cmd === 'keygen') {
   const fundAmt = ethers.parseEther('0.003');
   await sendTx('fund 0.003 HYPE', sender.sendTransaction({ to: addr, value: fundAmt }));
   const nextCommitment = commitmentOf(nextSeed);
+  const { chainId } = await provider.getNetwork();
   const msgHash = ethers.keccak256(ethers.solidityPacked(
-    ['address', 'address', 'address', 'uint256', 'bytes32'],
-    [addr, ethers.ZeroAddress, wallet.address, fundAmt, nextCommitment]
+    ['uint256', 'address', 'address', 'address', 'uint256', 'bytes32'],
+    [chainId, addr, ethers.ZeroAddress, wallet.address, fundAmt, nextCommitment]
   ));
   const pub = pubBlob(seed);
   const sig = sigFor(seed, msgHash);

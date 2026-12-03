@@ -103,6 +103,8 @@ contract MiningContractV2Test {
 
     // The v1 whale-snipe is dead: locking 1s before settle contributes zero
     // power to that epoch — the honest miner takes ~everything.
+    // (Strict bound: a tranche earns only when OLDER than one epoch at the
+    // epoch end, so epoch 1 always carries — miners are born inside it.)
     function test_v2_whale_snipe_dead() public {
         address whale = address(0xB6FFA1E);
         _lock(alice, LOCK);
@@ -112,24 +114,27 @@ contract MiningContractV2Test {
         mining.depositReward(100 * 1e18);
 
         token.transfer(whale, 20_000_000 * 1e18);
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // epoch 1 carries: alice's tranche is exactly 1h old at its end
         vm.warp(block.timestamp + 1 hours - 1); // whale arrives 1s before end
         _lock(whale, 20_000_000 * 1e18);
         vm.warp(block.timestamp + 1);
         mining.advanceEpoch();
 
-        // Whale earned nothing from epoch 1 — claim must revert.
+        // Whale earned nothing from epoch 2 — claim must revert.
         vm.prank(whale);
         bool ok;
-        try mining.claim(1) { ok = true; } catch { ok = false; }
+        try mining.claim(2) { ok = true; } catch { ok = false; }
         assert(!ok);
 
         vm.prank(alice);
-        mining.claim(1);
+        mining.claim(2);
         assert(wnvda.balanceOf(alice) > 99 * 1e18); // honest miner ~all of it
     }
 
     // v1 forfeited every pending claim on top-up. v2 keeps tranche 1's power —
-    // the pending epoch stays claimable.
+    // the pending epoch stays claimable, and because the weight is FROZEN at
+    // settle the top-up provably cannot change the settled share.
     function test_v2_topup_keeps_pending_claim() public {
         _lock(alice, LOCK);
         wnvda.mint(address(this), 100 * 1e18);
@@ -137,11 +142,47 @@ contract MiningContractV2Test {
         wnvda.approve(address(mining), 100 * 1e18);
         mining.depositReward(100 * 1e18);
         vm.warp(block.timestamp + 1 hours);
-        mining.advanceEpoch();
+        mining.advanceEpoch(); // epoch 1 carries
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // epoch 2: alice's tranche is ~2h old — weight frozen in
 
-        _lock(alice, LOCK); // top-up: new tranche, old tranche untouched
+        _lock(alice, LOCK); // top-up after settle: cannot touch the frozen share
         vm.prank(alice);
-        mining.claim(1); // v1 reverted here ("No share"); v2 must pay
+        mining.claim(2);
+        assert(wnvda.balanceOf(alice) > 99 * 1e18);
+    }
+
+    // Exact boundary: age == EPOCH_DURATION at epoch end earns ZERO;
+    // age == EPOCH_DURATION + 1 earns the 5% floor.
+    function test_v2_sniper_bound_exact() public {
+        _lock(alice, LOCK);
+        uint256 born = block.timestamp;
+        assertEq(mining.getMiningPowerAt(alice, born + 1 hours), 0);
+        assert(mining.getMiningPowerAt(alice, born + 1 hours + 1) > 0);
+        assert(mining.getMiningPowerAt(alice, born + 1 hours + 1) < LOCK / 10);
+    }
+
+    // Settled rewards survive a full withdraw: the weight was frozen at
+    // settle, so no live lock is needed at claim time.
+    function test_v2_claim_after_full_withdraw() public {
+        _lock(alice, LOCK);
+        wnvda.mint(address(this), 100 * 1e18);
+        mining.setRewardToken(address(wnvda));
+        wnvda.approve(address(mining), 100 * 1e18);
+        mining.depositReward(100 * 1e18);
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // carry
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // epoch 2 finalized, alice's weight stored
+
+        vm.warp(block.timestamp + 31 days); // fully unlocked
+        vm.prank(alice);
+        mining.withdraw();
+        (uint256 locked,,,) = mining.miners(alice);
+        assertEq(locked, 0); // nothing left locked — claim must still pay
+
+        vm.prank(alice);
+        mining.claim(2);
         assert(wnvda.balanceOf(alice) > 99 * 1e18);
     }
 
@@ -169,8 +210,8 @@ contract MiningContractV2Test {
         assert(pAfter >= pBefore && pAfter < pBefore + LOCK / 10);
         assertEq(mining.trancheCount(alice), 2);
 
-        vm.warp(block.timestamp + 1 hours);
-        assert(mining.getMiningPower(alice) > pAfter); // tranche 2 floors in
+        vm.warp(block.timestamp + 1 hours + 1);
+        assert(mining.getMiningPower(alice) > pAfter); // tranche 2 floors in past the boundary
     }
 
     // Snipe window is fully closed: a whale lock can never take the epoch it
@@ -225,13 +266,14 @@ contract MiningContractV2Test {
         mining.setRewardToken(address(wnvda));
         wnvda.approve(address(mining), 100 * 1e18);
         mining.depositReward(100 * 1e18);
-        vm.warp(block.timestamp + 1 days);
         vm.warp(block.timestamp + 1 hours);
-        mining.advanceEpoch();
+        mining.advanceEpoch(); // carry — both tranches born inside epoch 1
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // epoch 2 finalized
         vm.prank(alice);
-        mining.claim(1);
+        mining.claim(2);
         vm.prank(bob);
-        mining.claim(1);
+        mining.claim(2);
         uint256 paid = wnvda.balanceOf(alice) + wnvda.balanceOf(bob);
         assert(paid <= 99.9 ether + 1);
         assert(paid > 0);
@@ -301,15 +343,18 @@ contract MiningContractV2Test {
         vm.warp(block.timestamp + 1 hours);
 
         pr.setPaused(true);
-        mining.advanceEpoch();
-        (,, uint256 rewardPool,,, bool fin) = mining.epochs(1);
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // carry — alice's tranche is exactly 1h old at end
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // epoch 2 finalized while reward token paused
+        (,, uint256 rewardPool,,, bool fin) = mining.epochs(2);
         assert(fin);
         assertEq(mining.pendingRewardPool(), 0.1 * 1e18);
         assertEq(rewardPool, 99.9 * 1e18);
 
         pr.setPaused(false);
         vm.prank(alice);
-        mining.claim(1);
+        mining.claim(2);
         assert(pr.balanceOf(alice) > 0);
     }
 
@@ -339,18 +384,47 @@ contract MiningContractV2Test {
         assertEq(locked, LOCK); // tranche2 still locked
     }
 
-    // Tranche cap: the 33rd lock merges into the youngest tranche, total conserved.
-    function test_v2_tranche_cap_merges_youngest() public {
+    // Tranche cap: the 33rd lock REVERTS — merging would give the new tokens
+    // the youngest tranche's clock and make them instantly mature.
+    function test_v2_tranche_cap_reverts() public {
         token.transfer(alice, 100_000 * 1e18);
         vm.prank(alice);
         token.approve(address(mining), 100_000 * 1e18);
-        for (uint256 i = 0; i < 33; i++) {
+        for (uint256 i = 0; i < 32; i++) {
             vm.prank(alice);
             mining.lock(1_000 * 1e18);
         }
         assertEq(mining.trancheCount(alice), 32);
+        vm.warp(block.timestamp + 31 days); // mature tranches — a merge would be free liquidity
+        vm.prank(alice);
+        bool ok;
+        try mining.lock(1_000 * 1e18) { ok = true; } catch { ok = false; }
+        assert(!ok);
         (uint256 locked,,,) = mining.miners(alice);
-        assertEq(locked, 33_000 * 1e18);
+        assertEq(locked, 32_000 * 1e18); // nothing merged
+    }
+
+    // Fee-on-transfer lock token: the contract credits what ARRIVED, never
+    // the requested amount — recorded principal can never exceed the balance.
+    function test_v2_fee_on_transfer_lock_credits_delta() public {
+        MockFeeLock feeToken = new MockFeeLock();
+        MiningContractV2 feeMining = new MiningContractV2(address(feeToken));
+        feeToken.mint(alice, 100_000 * 1e18);
+        vm.prank(alice);
+        feeToken.approve(address(feeMining), 10_000 * 1e18);
+        vm.prank(alice);
+        feeMining.lock(10_000 * 1e18); // 10% tax → 9,000 arrives
+
+        assertEq(feeMining.totalStaked(), 9_000 * 1e18);
+        assertEq(feeToken.balanceOf(address(feeMining)), 9_000 * 1e18);
+        (uint256 locked,,,) = feeMining.miners(alice);
+        assertEq(locked, 9_000 * 1e18);
+
+        // received < MIN_LOCK must revert (1000 locked → 900 arrives)
+        vm.prank(alice);
+        bool ok;
+        try feeMining.lock(1_000 * 1e18) { ok = true; } catch { ok = false; }
+        assert(!ok);
     }
 
     // v1's drain is dead: all state (epoch write, pending zeroing, epoch roll)
@@ -358,13 +432,14 @@ contract MiningContractV2Test {
     // duration check — the attacker receives exactly one honest keeper cut.
     function test_v2_reentrant_settle_dead() public {
         _lock(alice, LOCK);
-        vm.warp(block.timestamp + 1 hours); // alice's tranche is epoch-old
         wnvda.mint(address(this), 100 * 1e18);
         mining.setRewardToken(address(wnvda));
         wnvda.approve(address(mining), 100 * 1e18);
         mining.depositReward(100 * 1e18);
         token.approve(address(mining), 1000 * 1e18);
         mining.depositRevenue{value: 1 ether}(1000 * 1e18); // arm the native path
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch(); // epoch 1 carries — tranche is exactly 1h old at its end
         vm.warp(block.timestamp + 1 hours);
 
         ReentererV2 atk = new ReentererV2(mining);
@@ -375,12 +450,25 @@ contract MiningContractV2Test {
         assertEq(wnvda.balanceOf(address(atk)), (100 ether * 10) / 10000);
         assertEq(token.balanceOf(address(atk)), (1000 ether * 10) / 10000);
         // Pools went to the epoch, not the attacker:
-        (, , uint256 rewardPool, , , ) = mining.epochs(1);
+        (, , uint256 rewardPool, , , ) = mining.epochs(2);
         assertEq(rewardPool, (100 ether * 9990) / 10000);
     }
 
     function assertEq(uint256 a, uint256 b) internal pure {
         require(a == b, "assertEq failed");
+    }
+}
+
+// Fee-on-transfer LOCK token — proves lock() credits the arrived delta.
+contract MockFeeLock is MockRewardV2 {
+    function transferFrom(address from, address to, uint256 amount) external override returns (bool) {
+        require(allowance[from][msg.sender] >= amount, "allowance");
+        allowance[from][msg.sender] -= amount;
+        require(balanceOf[from] >= amount, "bal");
+        balanceOf[from] -= amount;
+        balanceOf[to] += (amount * 9) / 10; // 10% burned
+        emit Transfer(from, to, (amount * 9) / 10);
+        return true;
     }
 }
 

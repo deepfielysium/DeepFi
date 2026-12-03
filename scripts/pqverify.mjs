@@ -64,12 +64,32 @@ const [token, to, amount, nextCommitment, pub, sig] = call;
 console.log(`\ndecoded release(${token}, ${to}, ${ethers.formatEther(amount)} native, ${nextCommitment.slice(0, 18)}…, pub[512], sig[256])`);
 console.log(`calldata: ${(tx.data.length - 2) / 2} bytes — the entire authorization is hash-chain proof\n`);
 
-// 1) Recompute the message hash exactly as the contract does.
-const msgHash = ethers.keccak256(ethers.solidityPacked(
-  ['address', 'address', 'address', 'uint256', 'bytes32'],
-  [VAULT, token, to, amount, nextCommitment]
-));
-ok('msgHash recomputed', msgHash.length === 66, msgHash);
+// 1) Recompute the message hash. Two schemes exist: the deployed PoC used
+//    keccak(contract‖token‖to‖amount‖next); hardened vaults bind chainId.
+//    Try the chain-bound scheme first, fall back to legacy.
+const { chainId } = await provider.getNetwork();
+const schemeOf = (cid) => cid === null
+  ? ethers.keccak256(ethers.solidityPacked(
+      ['address', 'address', 'address', 'uint256', 'bytes32'],
+      [VAULT, token, to, amount, nextCommitment]))
+  : ethers.keccak256(ethers.solidityPacked(
+      ['uint256', 'address', 'address', 'address', 'uint256', 'bytes32'],
+      [cid, VAULT, token, to, amount, nextCommitment]));
+
+const lamportCheck = (msgHash) => {
+  const m = BigInt(msgHash);
+  let good = 0;
+  for (let i = 0; i < 256; i++) {
+    const bit = Number((m >> BigInt(i)) & 1n);
+    if (ethers.keccak256(sig[i]) === pub[2 * i + bit]) good++;
+  }
+  return good;
+};
+const bound = schemeOf(chainId), legacy = schemeOf(null);
+const boundGood = lamportCheck(bound), legacyGood = lamportCheck(legacy);
+const msgHash = boundGood === 256 ? bound : legacy;
+const scheme = boundGood === 256 ? 'chainId-bound' : 'legacy (no chainId)';
+ok('msgHash scheme detected', boundGood === 256 || legacyGood === 256, `${scheme} · ${msgHash.slice(0, 18)}…`);
 
 // 2) Recompute the pubkey commitment — must equal what the vault stored.
 const recomputed = ethers.keccak256('0x' + pub.map((h) => h.slice(2)).join(''));
@@ -87,12 +107,7 @@ if (rotated) {
 }
 
 // 3) The Lamport check — 256 independent keccak preimages.
-const m = BigInt(msgHash);
-let good = 0;
-for (let i = 0; i < 256; i++) {
-  const bit = Number((m >> BigInt(i)) & 1n);
-  if (ethers.keccak256(sig[i]) === pub[2 * i + bit]) good++;
-}
+const good = lamportCheck(msgHash);
 ok('all 256 signature secrets verify against the pubkey', good === 256, `${good}/256 preimages`);
 
 // 4) The vault's CURRENT commitment must be nextCommitment — rotation stuck.

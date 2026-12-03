@@ -80,6 +80,10 @@ contract MiningContractV2 {
     mapping(address => Miner) internal _miners;
     mapping(uint256 => Epoch) public epochs;
     mapping(uint256 => mapping(address => bool)) public epochClaimed;
+    // Miner weight frozen at settle time — claims read this, never the live
+    // tranches, so a later top-up/withdraw cannot rewrite a settled share and
+    // rewards stay claimable after a full exit.
+    mapping(uint256 => mapping(address => uint256)) public epochWeight;
     address[] public allMiners;                    // active miners only
     mapping(address => uint256) private _indexOf;  // index in allMiners + 1, 0 = not active
 
@@ -96,6 +100,14 @@ contract MiningContractV2 {
     modifier onlyOwner() {
         require(msg.sender == owner, "Only owner");
         _;
+    }
+
+    uint256 private _guard = 1;
+    modifier nonReentrant() {
+        require(_guard == 1, "Reentrant call");
+        _guard = 2;
+        _;
+        _guard = 1;
     }
 
     constructor(address _deepfiToken) {
@@ -181,7 +193,7 @@ contract MiningContractV2 {
             Tranche storage tr = m.tranches[i];
             if (tr.lockedAmount == 0 || t <= tr.startTime) continue;
             uint256 elapsed = t - tr.startTime;
-            if (elapsed < EPOCH_DURATION) continue; // sniper guard
+            if (elapsed <= EPOCH_DURATION) continue; // sniper guard: must be strictly older than one epoch
             if (elapsed >= COMMITMENT_PERIOD) {
                 power += tr.lockedAmount; // 100% power
             } else {
@@ -226,31 +238,30 @@ contract MiningContractV2 {
         return computeTotalMiningPowerAt(block.timestamp);
     }
 
-    function lock(uint256 amount) external {
+    function lock(uint256 amount) external nonReentrant {
         require(amount >= MIN_LOCK, "Below minimum lock");
         Miner storage m = _miners[msg.sender];
+        require(m.tranches.length < MAX_TRANCHES, "Tranche limit reached");
+
+        // Credit what actually arrived — a fee-on-transfer token delivers
+        // less than `amount`, and crediting the request would make the
+        // recorded principal insolvent.
+        uint256 before = deepfiToken.balanceOf(address(this));
+        require(deepfiToken.transferFrom(msg.sender, address(this), amount), "Transfer failed");
+        uint256 received = deepfiToken.balanceOf(address(this)) - before;
+        require(received >= MIN_LOCK, "Below minimum lock");
 
         uint256 curLocked = _totalLocked(m);
-        require(curLocked + amount <= MAX_WALLET_LOCK, "Exceeds 2% wallet cap (20M DeepFi)");
+        require(curLocked + received <= MAX_WALLET_LOCK, "Exceeds 2% wallet cap (20M DeepFi)");
 
-        require(deepfiToken.transferFrom(msg.sender, address(this), amount), "Transfer failed");
+        m.tranches.push(Tranche({
+            lockedAmount: received,
+            original: received,
+            startTime: uint64(block.timestamp),
+            withdrawn: 0
+        }));
 
-        if (m.tranches.length < MAX_TRANCHES) {
-            m.tranches.push(Tranche({
-                lockedAmount: amount,
-                original: amount,
-                startTime: uint64(block.timestamp),
-                withdrawn: 0
-            }));
-        } else {
-            // Merge into the YOUNGEST tranche: the new funds adopt the most
-            // recent clock — the least retroactive credit available at cap.
-            Tranche storage tr = m.tranches[m.tranches.length - 1];
-            tr.lockedAmount += amount;
-            tr.original += amount;
-        }
-
-        totalStaked += amount;
+        totalStaked += received;
 
         if (_indexOf[msg.sender] == 0) {
             _indexOf[msg.sender] = allMiners.length + 1;
@@ -258,12 +269,12 @@ contract MiningContractV2 {
             totalMinersCount++;
         }
 
-        emit Locked(msg.sender, amount, block.timestamp);
+        emit Locked(msg.sender, received, block.timestamp);
     }
 
     /// @notice Withdraw the unlocked part of all tranches: 10%/day after each
     /// tranche's own day-21. Remaining locked keeps its tranche's power.
-    function withdraw() external {
+    function withdraw() external nonReentrant {
         Miner storage m = _miners[msg.sender];
         uint256 amount = unlockedAmount(msg.sender);
         require(amount > 0, "Nothing unlocked yet");
@@ -297,14 +308,22 @@ contract MiningContractV2 {
         emit Withdrawn(msg.sender, amount);
     }
 
-    function advanceEpoch() external {
+    function advanceEpoch() external nonReentrant {
         require(block.timestamp >= currentEpochStartTime + EPOCH_DURATION, "Epoch duration not reached");
 
         uint64 endTime = uint64(currentEpochStartTime + EPOCH_DURATION);
-        uint256 weight = computeTotalMiningPowerAt(endTime);
         uint256 keeperNative;
         uint256 keeperDeepfi;
         uint256 keeperReward;
+
+        // Freeze every miner's weight into the epoch being closed — claims
+        // read this snapshot, so no later lock/withdraw can rewrite history.
+        uint256 weight;
+        for (uint256 i = 0; i < allMiners.length; i++) {
+            uint256 w = getMiningPowerAt(allMiners[i], endTime);
+            if (w > 0) epochWeight[currentEpoch][allMiners[i]] = w;
+            weight += w;
+        }
 
         // No miners -> carry the pending pools into the next epoch instead of
         // finalizing an epoch whose rewards could never be claimed.
@@ -355,17 +374,25 @@ contract MiningContractV2 {
         }
     }
 
-    function claim(uint256 epochId) public {
+    function claim(uint256 epochId) public nonReentrant {
+        _claim(epochId);
+    }
+
+    function claimBatch(uint256[] calldata epochIds) external nonReentrant {
+        for (uint256 i = 0; i < epochIds.length; i++) {
+            _claim(epochIds[i]);
+        }
+    }
+
+    function _claim(uint256 epochId) internal {
         require(epochId < currentEpoch, "Epoch not yet finalized");
         require(!epochClaimed[epochId][msg.sender], "Already claimed");
         Epoch memory ep = epochs[epochId];
         require(ep.finalized, "Epoch not finalized");
 
-        require(_totalLocked(_miners[msg.sender]) > 0, "No locked tokens");
-
-        // Power at the epoch END — identical to what the snapshot counted,
-        // so Σ claims of this epoch can never exceed its pools.
-        uint256 power = getMiningPowerAt(msg.sender, ep.endTime);
+        // The weight frozen at settle — no lock needed at claim time, so
+        // settled rewards survive a full withdraw or emergency exit.
+        uint256 power = epochWeight[epochId][msg.sender];
         require(power > 0 && ep.totalWeight > 0, "No share in epoch");
 
         epochClaimed[epochId][msg.sender] = true;
@@ -387,15 +414,9 @@ contract MiningContractV2 {
         emit Claimed(msg.sender, epochId, userNative, userDeepfi, userReward);
     }
 
-    function claimBatch(uint256[] calldata epochIds) external {
-        for (uint256 i = 0; i < epochIds.length; i++) {
-            claim(epochIds[i]);
-        }
-    }
-
     /// @notice Exit before maturity: 90% back, 10% to the pool. Forfeits all
     /// unclaimed epoch rewards (lockedAmount must be > 0 to claim).
-    function emergencyExit() external {
+    function emergencyExit() external nonReentrant {
         Miner storage m = _miners[msg.sender];
         uint256 amount = _totalLocked(m);
         require(amount > 0, "No active lock");

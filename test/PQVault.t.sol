@@ -51,7 +51,7 @@ contract PQVaultTest {
 
         bytes32 next = _commitment(SEED2);
         address to = address(0xCAFE);
-        bytes32 msgHash = keccak256(abi.encodePacked(address(vault), address(token), to, uint256(500 * 1e18), next));
+        bytes32 msgHash = keccak256(abi.encodePacked(block.chainid, address(vault), address(token), to, uint256(500 * 1e18), next));
 
         uint256 g0 = gasleft();
         vault.release(address(token), to, 500 * 1e18, next, _pub(SEED), _sig(SEED, msgHash));
@@ -71,7 +71,7 @@ contract PQVaultTest {
         token.transfer(address(vault), 1000 * 1e18);
         bytes32 next = _commitment(SEED2);
         address to = address(0xCAFE);
-        bytes32 msgHash = keccak256(abi.encodePacked(address(vault), address(token), to, uint256(500 * 1e18), next));
+        bytes32 msgHash = keccak256(abi.encodePacked(block.chainid, address(vault), address(token), to, uint256(500 * 1e18), next));
         bytes32[256] memory sig = _sig(SEED, msgHash);
         sig[7] = bytes32(uint256(sig[7]) ^ 1); // corrupt one revealed secret
         bool ok;
@@ -86,11 +86,11 @@ contract PQVaultTest {
         token.transfer(address(vault), 1000 * 1e18);
         bytes32 next = _commitment(SEED2);
         address to = address(0xCAFE);
-        bytes32 m1 = keccak256(abi.encodePacked(address(vault), address(token), to, uint256(500 * 1e18), next));
+        bytes32 m1 = keccak256(abi.encodePacked(block.chainid, address(vault), address(token), to, uint256(500 * 1e18), next));
         vault.release(address(token), to, 500 * 1e18, next, _pub(SEED), _sig(SEED, m1));
 
         // replay the SAME valid signature for another spend
-        bytes32 m2 = keccak256(abi.encodePacked(address(vault), address(token), to, uint256(400 * 1e18), _commitment(bytes32(uint256(3)))));
+        bytes32 m2 = keccak256(abi.encodePacked(block.chainid, address(vault), address(token), to, uint256(400 * 1e18), _commitment(bytes32(uint256(3)))));
         bool ok;
         try vault.release(address(token), to, uint256(400 * 1e18), _commitment(bytes32(uint256(3))), _pub(SEED), _sig(SEED, m2)) { ok = true; } catch { ok = false; }
         assert(!ok); // commitment rotated — old pub fails "Wrong key"
@@ -106,7 +106,7 @@ contract PQVaultTest {
         bytes32 next = _commitment(SEED2);
         address to = address(0xCAFE);
         address attackerEOA = address(0xBAD);
-        bytes32 msgHash = keccak256(abi.encodePacked(address(vault), address(token), to, uint256(500 * 1e18), next));
+        bytes32 msgHash = keccak256(abi.encodePacked(block.chainid, address(vault), address(token), to, uint256(500 * 1e18), next));
         bytes32[512] memory pub = _pub(SEED);
         bytes32[256] memory sig = _sig(SEED, msgHash);
 
@@ -117,6 +117,42 @@ contract PQVaultTest {
         // Funds went to the signed destination, not to the attacker.
         assertEq(token.balanceOf(to), 500 * 1e18);
         assertEq(token.balanceOf(attackerEOA), 0);
+    }
+
+    // An empty rotation target would brick the vault forever — rejected.
+    function test_zero_commitment_reverts() public {
+        vault = new PQVault(_commitment(SEED));
+        token.transfer(address(vault), 1000 * 1e18);
+        bytes32 msgHash = keccak256(abi.encodePacked(block.chainid, address(vault), address(token), address(0xCAFE), uint256(500 * 1e18), bytes32(0)));
+        bool ok;
+        try vault.release(address(token), address(0xCAFE), 500 * 1e18, bytes32(0), _pub(SEED), _sig(SEED, msgHash)) { ok = true; } catch { ok = false; }
+        assert(!ok);
+    }
+
+    // Rotating to the SAME commitment lets the just-revealed secrets keep
+    // signing — the vault would accept replays. Rejected.
+    function test_repeated_commitment_reverts() public {
+        bytes32 c = _commitment(SEED);
+        vault = new PQVault(c);
+        token.transfer(address(vault), 1000 * 1e18);
+        bytes32 msgHash = keccak256(abi.encodePacked(block.chainid, address(vault), address(token), address(0xCAFE), uint256(500 * 1e18), c));
+        bool ok;
+        try vault.release(address(token), address(0xCAFE), 500 * 1e18, c, _pub(SEED), _sig(SEED, msgHash)) { ok = true; } catch { ok = false; }
+        assert(!ok);
+    }
+
+    // The message binds block.chainid — a signature valid on Elysium is
+    // garbage on any fork/twin deployment, and vice versa. We sign a hash
+    // computed for a DIFFERENT chain id; the contract uses the real one.
+    function test_wrong_chainid_sig_reverts() public {
+        vault = new PQVault(_commitment(SEED));
+        token.transfer(address(vault), 1000 * 1e18);
+        bytes32 next = _commitment(SEED2);
+        address to = address(0xCAFE);
+        bytes32 wrongHash = keccak256(abi.encodePacked(uint256(99902), address(vault), address(token), to, uint256(500 * 1e18), next));
+        bool ok;
+        try vault.release(address(token), to, 500 * 1e18, next, _pub(SEED), _sig(SEED, wrongHash)) { ok = true; } catch { ok = false; }
+        assert(!ok);
     }
 
     function assertEq(uint256 a, uint256 b) internal pure { require(a == b, "assertEq"); }

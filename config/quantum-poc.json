@@ -1,0 +1,48 @@
+{
+  "schema": "deepfi.quantum-poc/v1",
+  "name": "Lamport one-time custody vault",
+  "rail": "Lamport vault: one release proven on Elysium",
+  "whatItIs": "A Lamport one-time signature. 256 keccak256 preimages authorize one spend. It is a hash-based signature scheme, not a hash chain and not a quantum-resistant token.",
+  "whatItIsNot": [
+    "Not a quantum-resistant token. Account ownership on Elysium stays ECDSA.",
+    "Not consensus. Validator signatures and chain finality are unchanged.",
+    "Not SLH-DSA. SLH-DSA-128 (FIPS 205) is a many-time stateless hash signature in NIST category 1. Lamport here signs once.",
+    "Not leanXMSS. That is the hash-based validator scheme in Ethereum's own 2026 plan."
+  ],
+  "proof": {
+    "chainId": 99901,
+    "vault": "0xC5727C2E6B831F5A68D6176c749B9bea436f354d",
+    "releaseTx": "0x8ccc0f51352209720f1bb6d57b018f520674af67482a8216049fe9b68cb7932a",
+    "from": "0x326f05709Dc40EC688f0158204B31EEDCFE2D32A",
+    "to": "0x326f05709Dc40EC688f0158204B31EEDCFE2D32A",
+    "token": "native HYPE",
+    "amountWei": "3000000000000000",
+    "amount": "0.003 HYPE",
+    "calldataBytes": 24708,
+    "gasUsed": 541045,
+    "preimages": "256/256",
+    "oldCommitment": "0x5d6bf034865134608f53992114afea2a29e5a0faaba7a3593b29986a0ec8b57e",
+    "newCommitment": "0x12c626957ae25015bee97046770de5e3ff1adacbe6fd1d923213c3cb3cdc3077",
+    "status": 1
+  },
+  "security": {
+    "assumption": "keccak256 preimage resistance",
+    "classicalQueries": "2^256",
+    "groverQueries": "about 2^128 ideal oracle queries",
+    "groverNote": "Query count is not the cost of AES-128. NIST category 1 compares resources with key search on a 128-bit block cipher, and Grover iterations are serial.",
+    "shor": "Shor's algorithm does not apply to the hash check.",
+    "oneTime": "A second message signed under the same key reveals both secrets wherever the bits differ. The live release named a new commitment, so that key rotated. release() does not yet reject an empty or repeated next commitment, and the message does not include chainId."
+  },
+  "ethereumPlan": {
+    "asOf": "2026-11-23",
+    "consensusScheme": "leanXMSS",
+    "aggregation": "leanVM",
+    "milestones": ["I* PQ key registry", "J* PQ signature precompiles", "L* PQ attestations", "M* full aggregation and PQ blobs"],
+    "target": "EF materials in 2026 aim core L1 infrastructure at about 2029. The date is a planning target and can move. Full account migration runs longer. leanVM is not production-ready.",
+    "sources": [
+      "https://ethereum.org/roadmap/security/quantum-resistance/",
+      "https://pq.ethereum.org/",
+      "https://blog.ethereum.org/2026/11/23/pqai-0"
+    ]
+  }
+}

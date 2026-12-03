@@ -141,13 +141,13 @@ function LockCard({ pos, net, now }: { pos: Position; net: Network | null; now: 
         <p id="lock-error" className="field-error" role="alert">{error}</p>
         {topUp && (
           <p className="foreman-note warn">
-            <b>Foreman:</b> a top-up restarts the ramp for your whole lock. Power drops from {pct(powerShare(pos))} to {pct(0.05)} and climbs back by {date(now + (RULES.rampDays - 1) * DAY)}.
+            <b>Foreman:</b> a top-up restarts the ramp for your whole lock. Power drops from {pct(powerShare(pos))} to {pct(0.05)} and reaches full power {date(now + RULES.rampDays * DAY)}.
             {pos.pending.length > 0 && ` It also forfeits ${pos.pending.length} unclaimed epoch${pos.pending.length === 1 ? '' : 's'} — claim first.`}
           </p>
         )}
         <dl className="mini">
           <div><dt>This epoch at full power</dt><dd>≈ {nvda(thisEpoch)} wNVDAx</dd></div>
-          <div><dt>Full power on</dt><dd>{n ? date(now + (RULES.rampDays - 1) * DAY) : '—'}</dd></div>
+          <div><dt>Full power on</dt><dd>{n ? date(now + RULES.rampDays * DAY) : '—'}</dd></div>
         </dl>
         <button type="submit" className="btn-solid wide" disabled={!n || !!error || !!busy}>
           {busy === 'Approve and lock' ? 'Confirm in wallet…' : topUp ? 'Top up and restart ramp' : 'Approve and lock'}
@@ -167,7 +167,7 @@ function RampCard({ pos, now }: { pos: Position; now: number }) {
       <div className="panel-head">
         <div>
           <h2 id="ramp-title">Power ramp</h2>
-          <p>{activeLock(pos) ? `Full power on ${date(pos.lockStart + (RULES.rampDays - 1) * DAY)}` : 'Lock $DeepFi to start the ramp'}</p>
+          <p>{activeLock(pos) ? `Full power on ${date(pos.lockStart + RULES.rampDays * DAY)}` : 'Lock $DeepFi to start the ramp'}</p>
         </div>
         <IsoArt model="ramp" box={72} />
       </div>
@@ -176,18 +176,22 @@ function RampCard({ pos, now }: { pos: Position; now: number }) {
         <text x={(x(21) + x(31)) / 2} y={y(1) + 22} textAnchor="middle" className="ramp-small">unlock 10%/day</text>
         <path d={`M${x(0)} ${y(1)} H${x(31)}`} className="ramp-grid" />
         <path d={`M${x(0)} ${y(0)} H${x(31)}`} className="ramp-axis" />
-        <path d={`M${x(0)} ${y(0)} L${x(21)} ${y(1)} H${x(31)}`} className="ramp-line" />
+        <path d={`M${x(0)} ${y(0.05)} L${x(21)} ${y(1)} H${x(31)}`} className="ramp-line" />
         {[1, 21, 31].map((d) => (
           <text key={d} x={x(d)} y={y(0) + 18} textAnchor="middle" className="ramp-small">day {d}</text>
         ))}
         <text x={x(0) - 6} y={y(1) + 4} textAnchor="end" className="ramp-small">100%</text>
-        {day > 0 && (
+        {day > 0 && (() => {
+          // Contract ramp: 5% at lock, +95% linear to 100% at 21 days.
+          const rampShare = day >= RULES.rampDays ? 1 : 0.05 + (0.95 * day) / RULES.rampDays;
+          return (
           <g>
-            <path d={`M${x(day)} ${y(0)} V${y(Math.min(1, day / 21))}`} className="ramp-now-line" />
-            <rect x={x(day) - 5} y={y(Math.min(1, day / 21)) - 5} width="10" height="10" className="ramp-now" />
-            <text x={x(day)} y={y(Math.min(1, day / 21)) - 12} textAnchor="middle" className="ramp-label">today</text>
+            <path d={`M${x(day)} ${y(0)} V${y(rampShare)}`} className="ramp-now-line" />
+            <rect x={x(day) - 5} y={y(rampShare) - 5} width="10" height="10" className="ramp-now" />
+            <text x={x(day)} y={y(rampShare) - 12} textAnchor="middle" className="ramp-label">today</text>
           </g>
-        )}
+          );
+        })()}
       </svg>
     </section>
   );

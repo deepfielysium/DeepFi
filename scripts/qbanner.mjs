@@ -1,7 +1,8 @@
 // Quantum-horizon banner: Lamport pubkey matrix + the live on-chain proof.
 // Reuses the brand palette/fonts/star from scripts/brand.mjs conventions.
-// The reveal pattern in the matrix is driven by the REAL deployed vault
-// commitment (0x5d6bf034…3077) — the image literally encodes the proof.
+// The matrix is illustrative. It colors pairs from the PRE-release commitment
+// (Rotated.old, 0x5d6bf034…b57e), not from the signature bits and not from the
+// vault's current commitment (0x12c62695…3077).
 // Usage: node scripts/qbanner.mjs → public/brand/qday-1600x900.png
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync, statSync } from 'node:fs';
@@ -17,7 +18,7 @@ const C = {
   gold: '#F2CF7E', ink3: '#7FA08E', starLit: '#D4F1DC', starShade: '#86C79B',
 };
 
-// The real deployed proof — commitment + release tx from the mainnet demo.
+// Pre-release commitment (Rotated.old) and the live release tx.
 const COMMITMENT = '0x5d6bf034865134608f53992114afea2a29e5a0faaba7a3593b29986a0ec8b57e';
 const RELEASE_TX = '0x8ccc0f51352209720f1bb6d57b018f520674af67482a8216049fe9b68cb7932a';
 const VAULT = '0xC5727C2E6B831F5A68D6176c749B9bea436f354d';
@@ -69,7 +70,7 @@ const page = (w, h) => `<body class="grid" style="position:relative;background-s
   </div>
   <div style="position:absolute;right:${w * 0.05}px;top:50%;transform:translateY(-56%);text-align:right">
     ${matrix(h * 0.42)}
-    <div class="mono" style="font-size:${h * 0.019}px;margin-top:${h * 0.016}px">256 pairs · one revealed per bit</div>
+    <div class="mono" style="font-size:${h * 0.019}px;margin-top:${h * 0.016}px">256 pairs · illustrative, not the signature bits</div>
   </div>
   <div style="position:absolute;left:${w * 0.06}px;right:${w * 0.05}px;bottom:${h * 0.08}px;display:flex;justify-content:space-between;align-items:center">
     <div style="display:flex;gap:${h * 0.018}px">
