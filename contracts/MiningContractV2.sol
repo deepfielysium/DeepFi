@@ -302,13 +302,16 @@ contract MiningContractV2 {
 
         uint64 endTime = uint64(currentEpochStartTime + EPOCH_DURATION);
         uint256 weight = computeTotalMiningPowerAt(endTime);
+        uint256 keeperNative;
+        uint256 keeperDeepfi;
+        uint256 keeperReward;
 
         // No miners -> carry the pending pools into the next epoch instead of
         // finalizing an epoch whose rewards could never be claimed.
         if (weight > 0) {
-            uint256 keeperNative = (pendingNativePool * KEEPER_REWARD_BPS) / 10000;
-            uint256 keeperDeepfi = (pendingDeepfiPool * KEEPER_REWARD_BPS) / 10000;
-            uint256 keeperReward = (pendingRewardPool * KEEPER_REWARD_BPS) / 10000;
+            keeperNative = (pendingNativePool * KEEPER_REWARD_BPS) / 10000;
+            keeperDeepfi = (pendingDeepfiPool * KEEPER_REWARD_BPS) / 10000;
+            keeperReward = (pendingRewardPool * KEEPER_REWARD_BPS) / 10000;
 
             uint256 epochNative = pendingNativePool - keeperNative;
             uint256 epochDeepfi = pendingDeepfiPool - keeperDeepfi;
@@ -322,34 +325,34 @@ contract MiningContractV2 {
                 endTime: endTime,
                 finalized: true
             });
-
-            if (keeperNative > 0) {
-                _sendNative(msg.sender, keeperNative);
-            }
-            if (keeperDeepfi > 0) {
-                require(deepfiToken.transfer(msg.sender, keeperDeepfi), "Keeper DeepFi transfer failed");
-            }
-            // The external reward token can fail (pause/blacklist/keeper is a
-            // blocked address) — carry the keeper cut into the next epoch
-            // instead of letting one bad transfer stall settlement forever.
-            uint256 carryReward = 0;
-            if (keeperReward > 0) {
-                try rewardToken.transfer(msg.sender, keeperReward) returns (bool ok) {
-                    if (!ok) carryReward = keeperReward;
-                } catch {
-                    carryReward = keeperReward;
-                }
-            }
-
             emit EpochAdvanced(currentEpoch, epochNative, epochDeepfi, epochReward, weight, msg.sender);
 
+            // Every state change completes before any call out — a re-entrant
+            // settle hits the duration check on the already-rolled epoch.
             pendingNativePool = 0;
             pendingDeepfiPool = 0;
-            pendingRewardPool = carryReward;
+            pendingRewardPool = 0;
         }
 
         currentEpoch++;
         currentEpochStartTime = block.timestamp;
+
+        if (keeperNative > 0) {
+            _sendNative(msg.sender, keeperNative);
+        }
+        if (keeperDeepfi > 0) {
+            require(deepfiToken.transfer(msg.sender, keeperDeepfi), "Keeper DeepFi transfer failed");
+        }
+        // The external reward token can fail (pause/blacklist/keeper is a
+        // blocked address) — carry the keeper cut into the next epoch
+        // instead of letting one bad transfer stall settlement forever.
+        if (keeperReward > 0) {
+            try rewardToken.transfer(msg.sender, keeperReward) returns (bool ok) {
+                if (!ok) pendingRewardPool += keeperReward;
+            } catch {
+                pendingRewardPool += keeperReward;
+            }
+        }
     }
 
     function claim(uint256 epochId) public {

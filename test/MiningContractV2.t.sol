@@ -353,7 +353,43 @@ contract MiningContractV2Test {
         assertEq(locked, 33_000 * 1e18);
     }
 
+    // v1's drain is dead: all state (epoch write, pending zeroing, epoch roll)
+    // commits before the keeper sends. A re-entrant settle reverts on the
+    // duration check — the attacker receives exactly one honest keeper cut.
+    function test_v2_reentrant_settle_dead() public {
+        _lock(alice, LOCK);
+        vm.warp(block.timestamp + 1 hours); // alice's tranche is epoch-old
+        wnvda.mint(address(this), 100 * 1e18);
+        mining.setRewardToken(address(wnvda));
+        wnvda.approve(address(mining), 100 * 1e18);
+        mining.depositReward(100 * 1e18);
+        token.approve(address(mining), 1000 * 1e18);
+        mining.depositRevenue{value: 1 ether}(1000 * 1e18); // arm the native path
+        vm.warp(block.timestamp + 1 hours);
+
+        ReentererV2 atk = new ReentererV2(mining);
+        atk.attack{gas: 30_000_000}();
+
+        assertEq(address(atk).balance, (1 ether * 10) / 10000);     // exactly the keeper tip
+        assert(atk.depth() <= 1);                                   // no successful re-entry
+        assertEq(wnvda.balanceOf(address(atk)), (100 ether * 10) / 10000);
+        assertEq(token.balanceOf(address(atk)), (1000 ether * 10) / 10000);
+        // Pools went to the epoch, not the attacker:
+        (, , uint256 rewardPool, , , ) = mining.epochs(1);
+        assertEq(rewardPool, (100 ether * 9990) / 10000);
+    }
+
     function assertEq(uint256 a, uint256 b) internal pure {
         require(a == b, "assertEq failed");
+    }
+}
+
+contract ReentererV2 {
+    MiningContractV2 m; uint256 public depth;
+    constructor(MiningContractV2 _m) { m = _m; }
+    function attack() external { m.advanceEpoch(); }
+    receive() external payable {
+        depth++;
+        try m.advanceEpoch() { } catch { }
     }
 }
