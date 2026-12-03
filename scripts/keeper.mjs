@@ -61,6 +61,10 @@ const dep = DEPLOYED[String(chain.chainId)] ?? null;
 const INTERVAL = Number(process.env.KEEPER_INTERVAL_MS ?? 30_000);
 const HYPE_RESERVE = ethers.parseEther(process.env.KEEPER_HYPE_RESERVE ?? '0.05');
 const MIN_FORWARD = ethers.parseEther(process.env.KEEPER_MIN_FORWARD ?? '0.001');
+// A small lock's cap sits far under the 0.001 claim floor. Using that floor
+// for deposits leaves the reward pool at 0, so the site looks like mining
+// never started. Deposits follow the cap down to this smaller floor.
+const MIN_DEPOSIT = ethers.parseEther(process.env.KEEPER_MIN_DEPOSIT ?? '0.000001');
 const TREASURY = process.env.TREASURY_ADDRESS || null;
 // Published mining slice. An env value above this used to forward the whole
 // claim (mainnet did, 1:1). The keeper refuses to start in that state.
@@ -207,7 +211,7 @@ async function forwardRewardToken() {
   }
   const amount = books.room < bal ? books.room : bal;
   log(`mining cap ${ethers.formatEther(books.cap)} · locked ${ethers.formatEther(books.staked)} / supply ${ethers.formatEther(books.supply)} · deposited ${ethers.formatEther(books.deposited)} · room ${ethers.formatEther(books.room)} · wallet ${ethers.formatEther(bal)}`);
-  if (amount < MIN_FORWARD) return;
+  if (amount < MIN_DEPOSIT) return;
   await ensureApprove(reward, dep.miningAddress, amount);
   if (DRY && (await reward.allowance(wallet.address, dep.miningAddress)) < amount) {
     log(`[dry] depositReward ${ethers.formatEther(amount)} — skipped simulation (needs approve first)`);

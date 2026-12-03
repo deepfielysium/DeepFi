@@ -35,7 +35,7 @@ export async function fetchStats(): Promise<Stat[]> {
     { label: 'Active miners', value: fmt(n.miners) },
     { label: 'Epochs settled', value: fmt(settled) },
     { label: 'wNVDAx settled', value: fmt(paid, 4) },
-    { label: 'wNVDAx pool live', value: fmt(n.pendingReward, 3) },
+    { label: 'wNVDAx pool live', value: n.pendingReward > 0 && n.pendingReward < 0.001 ? fmt(n.pendingReward, 8) : fmt(n.pendingReward, 4) },
   ];
 }
 

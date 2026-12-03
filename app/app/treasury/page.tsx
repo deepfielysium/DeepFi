@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import IsoArt from '@/components/IsoArt';
 import { TAX, fetchReceipts, fetchLatestEpoch, fetchRewardBooks, miningRoom, ether, MINING_SHARE_BPS, type RewardBooks } from '@/lib/site';
-import { fetchNetwork, fmt, short, ELYSIUM, type Network } from '@/lib/chain';
+import { fetchNetwork, fmt, poolFmt, short, ELYSIUM, type Network } from '@/lib/chain';
 import AutoRefresh from '@/components/AutoRefresh';
 import { fetchCreatorFees, fetchInflows, treasuryAddress, type CreatorFees } from '@/lib/montra';
 import { simNetwork, simLatestEpoch, simReceipts, simFees, simInflows } from '@/lib/sim';
@@ -38,10 +38,10 @@ export default async function TreasuryPage() {
   const fees = realFees ?? (sim ? simFees() : null);
   const inflows = sim ? simInflows() : (realInflows ?? []);
   const POOLS = [
-    { label: 'wNVDAx reward pool', value: net ? `${fmt(net.pendingReward, 4)} wNVDAx` : '—', note: 'Accumulating this epoch' },
+    { label: 'wNVDAx reward pool', value: net ? `${poolFmt(net.pendingReward)} wNVDAx` : '—', note: 'Accumulating this epoch' },
     { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
     { label: 'DeepFi reward pool', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'Penalties recycle here' },
-    { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked, 2)) + ' DeepFi' : '—', note: net ? `${fmt(net.miners)} active miners` : 'RPC unreachable — retrying' },
+    { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked, 2)) + ' DeepFi' : '—', note: net ? `${fmt(net.miners)} active miner${net.miners === 1 ? '' : 's'}` : 'RPC unreachable — retrying' },
   ];
 
   return (
@@ -53,7 +53,7 @@ export default async function TreasuryPage() {
           <p>Every tax split, burn and payout, each with its receipt.</p>
         </div>
         <p className="epoch-pill">
-          <span className="dot" /> {sim ? 'simulation · live data starts at deploy' : latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : 'First epoch settling soon'}
+          <span className="dot" /> {sim ? 'simulation · live data starts at deploy' : latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : net && net.miners > 0 ? `Epoch ${fmt(net.epoch)} open · ${net.miners === 1 ? '1 miner' : `${fmt(net.miners)} miners`} on the clock` : 'First epoch settling soon'}
         </p>
       </div>
 

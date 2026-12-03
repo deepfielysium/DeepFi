@@ -9,7 +9,7 @@ import { CONTRACT_ADDRESS, TAX, TOKEN_LIVE, fetchLatestEpoch, fetchShiftLog, fet
 import quantum from '@/config/quantum-poc.json' with { type: 'json' };
 import QuantumProof from '@/components/QuantumProof';
 import { simStats, simLatestEpoch, simShiftLog } from '@/lib/sim';
-import { fmt, short, ELYSIUM } from '@/lib/chain';
+import { fetchNetwork, fmt, short, ELYSIUM } from '@/lib/chain';
 import { MINING_ADDRESS } from '@/lib/contracts';
 import AutoRefresh from '@/components/AutoRefresh';
 
@@ -69,10 +69,11 @@ function ButtonPrimary({ children, href = '/app' }: { children: React.ReactNode;
 export const dynamic = 'force-dynamic'; // chain data must not be prerendered stale
 
 export default async function Home() {
-  const [realStats, realLatest, realShift] = await Promise.all([
+  const [realStats, realLatest, realShift, realNet] = await Promise.all([
     fetchStats().catch(() => [] as Stat[]),
     fetchLatestEpoch().catch(() => null),
     fetchShiftLog().catch(() => [] as ShiftRow[]),
+    fetchNetwork().catch(() => null),
   ]);
   // Sim only before deploy. Live + failed RPC → honest empties, never fake epochs.
   const sim = !MINING_ADDRESS;
@@ -103,7 +104,11 @@ export default async function Home() {
         <HeroScene />
 
         <p className="hero-receipt" aria-live="polite">
-          <span className="dot" /> {latest ? `Epoch ${fmt(latest.id)} settled · ${fmt(latest.reward, 4)} wNVDAx${sim ? ' · sim' : ''}` : 'First epoch settling on Elysium'}
+          <span className="dot" /> {latest
+            ? `Epoch ${fmt(latest.id)} settled · ${fmt(latest.reward, 4)} wNVDAx${sim ? ' · sim' : ''}`
+            : realNet && realNet.miners > 0
+              ? `Epoch ${fmt(realNet.epoch)} open · ${realNet.miners === 1 ? '1 miner' : `${fmt(realNet.miners)} miners`} on the clock`
+              : 'First epoch settling on Elysium'}
         </p>
       </header>
 

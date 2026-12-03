@@ -236,5 +236,7 @@ export async function connectWallet(): Promise<string> {
 
 export const short = (hex: string) => `${hex.slice(0, 6)}…${hex.slice(-4)}`;
 export const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+// A pool under 0.0001 disappears at 4 decimals. Show the cap-sized amount.
+export const poolFmt = (n: number) => fmt(n, n > 0 && n < 0.0001 ? 8 : 4);
 export const deployed = { mining: MINING_ADDRESS, token: TOKEN_ADDRESS };
 export { provider };
