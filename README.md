@@ -22,6 +22,8 @@ DeepFi is a mining protocol on Elysium. Earn wNVDAx every hour with $DeepFi. A q
 
 The DeepFi name and mark stay with the project. The code license is MIT.
 
+`lib/iso/iso-kit.mjs`, `lib/iso/lathe.mjs`, and `lib/iso/tube.mjs` are the Anatomy isometric kit by Ryan, also MIT, kept under [lib/iso/LICENSE-anatomy](lib/iso/LICENSE-anatomy). Upstream: [anbeime/skill](https://github.com/anbeime/skill/tree/main/skills/anatomy). `lib/iso/figures.mjs` is DeepFi's own drawings made with that kit.
+
 ## Pages
 
 - `/` landing: hero, the Foreman shift log, epoch receipts, tax split
