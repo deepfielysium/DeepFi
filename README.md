@@ -16,18 +16,18 @@ DeepFi is a mining protocol on Elysium. Earn wNVDAx every hour with $DeepFi. A q
 - `/` landing: hero, the Foreman shift log, epoch receipts, tax split
 - `/app` mining dashboard: lock, power ramp, unlock and exit, claims, Foreman notes
 - `/app/treasury` pools, creator earn, epoch receipts, roadmap as receipts
-- `/docs` manifesto, mining rules, pools, ecosystem, contract reference, quantum horizon (PQ custody PoC)
+- `/docs` manifesto, mining rules, pools, ecosystem, contract reference, quantum horizon
 
 ## Stack
 
 - Next.js 16 + React 19 + TypeScript, ethers v6
-- `contracts/` Foundry: `DeepFiToken.sol`, `MiningContract.sol` (deployed v1), `MiningContractV2.sol` (per-tranche + sniper-guard redesign), `PQVault.sol` (post-quantum custody PoC), 41 forge tests
+- `contracts/` Foundry: `DeepFiToken.sol`, `MiningContract.sol` (deployed v1), `MiningContractV2.sol` (per-tranche + sniper-guard redesign), `PQVault.sol` (Lamport one-time vault), 41 forge tests
 - `scripts/keeper.mjs` settles epochs and forwards Montra creator fees up to 30% × locked/supply (the 30% is the ceiling when the whole supply is locked; `KEEPER_SWEEP_TO` moves the remainder to cold storage)
 - `scripts/safe.mjs` deploys/predicts/reads a Gnosis Safe on Elysium (canonical v1.3.0; no Safe UI serves chainId 99901)
 - `scripts/pqvault.mjs` Lamport keygen + deploy + fund + release for `PQVault` (the `/docs#quantum` proof)
 - `scripts/check-chain.mjs` verifies live contract surface/state against `deployed-contracts.json`
 - `config/chains.json` is the canonical chain registry (Elysium mainnet 99901)
-- `npm run brand` regenerates every logo/banner size in `public/brand/`; `node scripts/qbanner.mjs` renders the Q-day banner
+- `npm run brand` regenerates every logo/banner size in `public/brand/`; `node scripts/qbanner.mjs` renders the quantum-horizon banner
 
 ## Run
 
@@ -42,4 +42,17 @@ forge test        # contract tests
 
 ## Status
 
-Pre-launch. Until the contracts deploy and the token launches on Montra, the site shows a clearly labeled simulation; after launch every number is a live chain read.
+Live on Elysium. Mining v2 is [`0x1eA26788Edf90A34377C961665FC2086D60827fC`](https://elysium.kinetiq.xyz/address/0x1eA26788Edf90A34377C961665FC2086D60827fC). The token is [`0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f`](https://elysium.kinetiq.xyz/address/0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f). The site reads the chain.
+
+## Quantum horizon
+
+One Lamport release is already measured on Elysium. It authorizes a withdrawal from its own vault. Account ownership stays an ordinary ECDSA key, and so does mining. The check is 256 keccak256 preimages, on chain, with no oracle and no precompile. Shor's algorithm does not apply to that hash check. Grover lowers an ideal preimage search to about 2^128 queries. That count is not NIST category 1, and this one-time scheme is not SLH-DSA.
+
+The first receipt is the original vault. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The hardened vault does both. Each release moved 0.003 HYPE.
+
+Ethereum's plan, leanXMSS aggregated with leanVM, aims core L1 at about 2029, and that date can move. This vault does not inherit it. The notes and both receipts are on [the docs](https://www.deep-fi.xyz/docs#quantum).
+
+| | Vault | Release |
+| --- | --- | --- |
+| First receipt | [`0xC5727C2E6B831F5A68D6176c749B9bea436f354d`](https://elysium.kinetiq.xyz/address/0xC5727C2E6B831F5A68D6176c749B9bea436f354d) | [`0x8ccc0f51352209720f1bb6d57b018f520674af67482a8216049fe9b68cb7932a`](https://elysium.kinetiq.xyz/tx/0x8ccc0f51352209720f1bb6d57b018f520674af67482a8216049fe9b68cb7932a) |
+| Hardened | [`0x8C52473da95d675369F92a04B01ED5Fb011f101F`](https://elysium.kinetiq.xyz/address/0x8C52473da95d675369F92a04B01ED5Fb011f101F) | [`0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba`](https://elysium.kinetiq.xyz/tx/0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba) |
