@@ -12,6 +12,9 @@ export const REWARD_ADDRESS = REWARD_TOKEN_ADDRESS ?? '';
 // button until NEXT_PUBLIC_TOKEN_LIVE=1 is set (flip on Railway at launch).
 export const TOKEN_LIVE = process.env.NEXT_PUBLIC_TOKEN_LIVE === '1';
 export const MONTRA_TOKEN_URL = TOKEN_ADDRESS ? `https://montramarkets.xyz/token/${TOKEN_ADDRESS}` : 'https://montramarkets.xyz';
+export const FOMO_URL = TOKEN_ADDRESS
+  ? `https://fomo.family/coin?address=${TOKEN_ADDRESS}&chainId=99901&source=share_link&r=DeepFi&t=1796313400`
+  : 'https://fomo.family';
 
 const num = (x: bigint) => Number(ethers.formatEther(x));
 

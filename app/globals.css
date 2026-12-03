@@ -111,6 +111,13 @@ button { font: inherit; }
 .hero h1 span { display: block; font-weight: 300; }
 .hero-copy > p { margin-top: 20px; max-width: 38em; font-size: 1.12rem; color: var(--ink-2); }
 .hero-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.trade-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 18px;
+  border-radius: 12px; text-decoration: none; font-weight: 600; color: var(--ink);
+  background: rgb(255 255 255 / 0.7); border: 1px solid rgb(15 42 31 / 0.14);
+  transition: border-color 0.2s, background 0.2s;
+}
+.trade-btn:hover { border-color: var(--ink); background: var(--card); }
 .ca-btn {
   display: inline-flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 8px 8px 10px; border-radius: 12px; cursor: pointer;
   background: rgb(255 255 255 / 0.7); border: 1px solid rgb(15 42 31 / 0.14); color: var(--ink); transition: border-color 0.2s, background 0.2s;

@@ -5,11 +5,11 @@ import { AuditIcon, ClaimsIcon, EpochIcon, Orbit, RampIcon } from '@/components/
 import CopyCA from '@/components/CopyCA';
 import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
-import { CONTRACT_ADDRESS, TAX, TOKEN_LIVE, fetchLatestEpoch, fetchShiftLog, fetchStats, type ShiftRow, type Stat } from '@/lib/site';
+import { CONTRACT_ADDRESS, FOMO_URL, MONTRA_TOKEN_URL, TAX, TOKEN_LIVE, fetchLatestEpoch, fetchShiftLog, fetchStats, type ShiftRow, type Stat } from '@/lib/site';
 import quantum from '@/config/quantum-poc.json' with { type: 'json' };
 import QuantumProof from '@/components/QuantumProof';
 import { simStats, simLatestEpoch, simShiftLog } from '@/lib/sim';
-import { fetchNetwork, fmt, short, ELYSIUM } from '@/lib/chain';
+import { fetchNetwork, fmt, poolFmt, short, ELYSIUM } from '@/lib/chain';
 import { MINING_ADDRESS } from '@/lib/contracts';
 import AutoRefresh from '@/components/AutoRefresh';
 
@@ -94,10 +94,12 @@ export default async function Home() {
             <strong>The internet has money.</strong>
             <span>It still needs compute.</span>
           </h1>
-          <p>Lock $DeepFi, earn wNVDAx every hour, and fund the GPU rigs that agents pay to use.</p>
+          <p>Earn wNVDAx every hour with $DeepFi. A quantum vault is already on chain.</p>
           <div className="hero-actions">
             <ButtonPrimary>Start mining</ButtonPrimary>
             {TOKEN_LIVE && CONTRACT_ADDRESS && <CopyCA address={CONTRACT_ADDRESS} />}
+            <a className="trade-btn" href={FOMO_URL} target="_blank" rel="noreferrer">FOMO</a>
+            <a className="trade-btn" href={MONTRA_TOKEN_URL} target="_blank" rel="noreferrer">Montra</a>
           </div>
         </div>
 
@@ -105,7 +107,7 @@ export default async function Home() {
 
         <p className="hero-receipt" aria-live="polite">
           <span className="dot" /> {latest
-            ? `Epoch ${fmt(latest.id)} settled · ${fmt(latest.reward, 4)} wNVDAx${sim ? ' · sim' : ''}`
+            ? `Epoch ${fmt(latest.id)} settled · ${poolFmt(latest.reward)} wNVDAx${sim ? ' · sim' : ''}`
             : realNet && realNet.miners > 0
               ? `Epoch ${fmt(realNet.epoch)} open · ${realNet.miners === 1 ? '1 miner' : `${fmt(realNet.miners)} miners`} on the clock`
               : 'First epoch settling on Elysium'}

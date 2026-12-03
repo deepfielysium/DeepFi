@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: 'DeepFi | Mining on Elysium',
   description:
-    'Lock $DeepFi, earn wNVDAx every hour, and fund the GPU rigs that agents pay to use. Power ramps over 21 days. Every receipt is public.',
+    'The internet has money. It still needs compute. Earn wNVDAx every hour with $DeepFi. A quantum vault is already on chain.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
