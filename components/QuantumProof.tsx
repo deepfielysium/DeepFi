@@ -20,7 +20,7 @@ export default function QuantumProof({ variant = 'landing' }: { variant?: 'landi
       <a className="mono" href={`${explorer}/tx/${p.releaseTx}`}>Release {cut(p.releaseTx)}</a>
     </p>
   );
-  const note = <p className="muted">This spend rotated the commitment. An empty or repeated next commitment is not rejected yet.</p>;
+  const note = <p className="muted">This spend rotated the commitment. This vault does not reject an empty or repeated next commitment. The hardened vault does.</p>;
 
   if (variant === 'app') {
     return (

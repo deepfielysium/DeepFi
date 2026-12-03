@@ -18,10 +18,10 @@ interface IERC20Min {
  *   key blob is 512 words: pub[i][b] = keccak(secret[i][b]) for i in 0..255.
  * - A signature reveals one secret per message bit; the vault checks
  *   keccak(sig[i]) == pub[i][bit_i] for all 256 bits.
- * - The signed message includes the next pubkey commitment so a spend can
- *   rotate. The live release did rotate. release() does not yet reject an
- *   empty or repeated next commitment, and the message has no chain id, so
- *   one-time use is not yet a hard check.
+ * - The signed message binds chain id, this vault, the token, the recipient,
+ *   the amount, and the next pubkey commitment. release() rejects an empty
+ *   or repeated next commitment, then stores the new commitment before the
+ *   transfer. The first Elysium vault was deployed before these checks.
  *
  * Honest scope: one custody path for funds this vault holds. It does not make
  * the chain, the pool, miner locks, or EOAs quantum-resistant.
@@ -68,8 +68,9 @@ contract PQVault {
             }
         }
 
-        // 3) Store the declared next commitment, then transfer. A different
-        //    next commitment retires this key. An equal or empty one does not.
+        // 3) Store the next commitment, then transfer. The require above
+        //    already rejected an empty or repeated commitment, so this write
+        //    retires the key.
         bytes32 old = commitment;
         commitment = nextCommitment;
         spent++;

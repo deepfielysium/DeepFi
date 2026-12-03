@@ -25,13 +25,26 @@
     "newCommitment": "0x12c626957ae25015bee97046770de5e3ff1adacbe6fd1d923213c3cb3cdc3077",
     "status": 1
   },
+  "hardened": {
+    "vault": "0x8C52473da95d675369F92a04B01ED5Fb011f101F",
+    "deployTx": "0xe68bc127b622ab9f819a7045d2bb68a67146f219b8573c67a47ac07286428c76",
+    "releaseTx": "0x3c41a273ea83bc68a5c7dfdc4308b30cb3ae6f5b1c47d070918df756d8df86ba",
+    "amount": "0.003 HYPE",
+    "calldataBytes": 24708,
+    "gasUsed": 541489,
+    "preimages": "256/256",
+    "scheme": "chainId-bound",
+    "oldCommitment": "0x5072072dcf83ae1bca91f1086d2a6cfe677e4c5c2f8993f85e71225250817f17",
+    "newCommitment": "0xf12e72c547962bad5aa72d8de6cfe2ecd54c3e41551493c8c118b27beb2ec76c",
+    "status": 1
+  },
   "security": {
     "assumption": "keccak256 preimage resistance",
     "classicalQueries": "2^256",
     "groverQueries": "about 2^128 ideal oracle queries",
     "groverNote": "Query count is not the cost of AES-128. NIST category 1 compares resources with key search on a 128-bit block cipher, and Grover iterations are serial.",
     "shor": "Shor's algorithm does not apply to the hash check.",
-    "oneTime": "A second message signed under the same key reveals both secrets wherever the bits differ. The live release named a new commitment, so that key rotated. release() does not yet reject an empty or repeated next commitment, and the message does not include chainId."
+    "oneTime": "A second message signed under the same key reveals both secrets wherever the bits differ. The first release named a new commitment, so that key rotated. That vault does not reject an empty or repeated next commitment, and its message has no chain id. The hardened vault rejects both and binds chain id."
   },
   "ethereumPlan": {
     "asOf": "2026-11-23",

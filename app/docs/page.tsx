@@ -83,7 +83,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Is DeepFi quantum-resistant?',
-    a: `No. Elysium accounts stay ECDSA, and so do miner locks. The Lamport vault is one custody experiment: a single release of ${quantum.proof.amount} was authorized by 256 keccak preimages. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain.`,
+    a: `No. Elysium accounts stay ECDSA, and so do miner locks. The first Lamport release of ${quantum.proof.amount} was authorized by 256 keccak preimages. A second vault now rejects an empty or repeated next commitment and binds chain id. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain.`,
   },
   {
     q: 'Where do creator fees actually go?',
@@ -293,6 +293,17 @@ export default function DocsPage() {
                   <tr><td><b>Rotated</b></td><td className="mono">{quantum.proof.oldCommitment.slice(0, 10)}…{quantum.proof.oldCommitment.slice(-4)} → {quantum.proof.newCommitment.slice(0, 10)}…{quantum.proof.newCommitment.slice(-4)}</td></tr>
                 </tbody>
               </table>
+              <table className="receipts docs-table docs-steps-after">
+                <tbody>
+                  <tr><td><b>Hardened vault</b></td><td className="mono"><a href={`${explorer}/address/${quantum.hardened.vault}`}>{quantum.hardened.vault.slice(0, 10)}…{quantum.hardened.vault.slice(-4)}</a></td></tr>
+                  <tr><td><b>Its release</b></td><td className="mono"><a href={`${explorer}/tx/${quantum.hardened.releaseTx}`}>{quantum.hardened.releaseTx.slice(0, 10)}…{quantum.hardened.releaseTx.slice(-4)}</a></td></tr>
+                  <tr><td><b>Moved</b></td><td>{quantum.hardened.amount}</td></tr>
+                  <tr><td><b>Calldata</b></td><td>{quantum.hardened.calldataBytes.toLocaleString('en-US')} bytes</td></tr>
+                  <tr><td><b>Gas</b></td><td>{quantum.hardened.gasUsed.toLocaleString('en-US')}</td></tr>
+                  <tr><td><b>Preimages</b></td><td>{quantum.hardened.preimages}</td></tr>
+                  <tr><td><b>Message</b></td><td>Binds chain id. Empty or repeated next commitment is rejected.</td></tr>
+                </tbody>
+              </table>
               <ul className="docs-steps docs-steps-after">
                 <li>
                   <span className="docs-step-n">01</span>
@@ -311,8 +322,8 @@ export default function DocsPage() {
                 <li>
                   <span className="docs-step-n">03</span>
                   <div>
-                    <b>Still open</b>
-                    <p>This spend named a new commitment, so the key rotated. The contract does not yet reject an empty or repeated next commitment, and the message has no chain id.</p>
+                    <b>Two vaults</b>
+                    <p>The first receipt is the original vault. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The hardened vault does both, and its release returned the same 0.003 HYPE.</p>
                   </div>
                 </li>
                 <li>

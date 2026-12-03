@@ -11,7 +11,7 @@
 //
 // Lamport semantics must mirror PQVault.sol exactly:
 //   secret[i][b] = keccak(seed‖i‖b); pub[2i+b] = keccak(secret); commitment = keccak(pub)
-//   msg = keccak(contract‖token‖to‖amount‖nextCommitment); sig[i] = secret[i][bit_i(msg)]
+//   msg = keccak(chainId‖contract‖token‖to‖amount‖nextCommitment); sig[i] = secret[i][bit_i(msg)]
 import 'dotenv/config';
 import { ethers } from 'ethers';
 import fs from 'node:fs';

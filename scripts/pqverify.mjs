@@ -62,7 +62,7 @@ const iface = new ethers.Interface(ART.abi);
 const call = iface.decodeFunctionData('release', tx.data);
 const [token, to, amount, nextCommitment, pub, sig] = call;
 console.log(`\ndecoded release(${token}, ${to}, ${ethers.formatEther(amount)} native, ${nextCommitment.slice(0, 18)}…, pub[512], sig[256])`);
-console.log(`calldata: ${(tx.data.length - 2) / 2} bytes — the entire authorization is hash-chain proof\n`);
+console.log(`calldata: ${(tx.data.length - 2) / 2} bytes — the authorization is 256 Lamport preimages\n`);
 
 // 1) Recompute the message hash. Two schemes exist: the deployed PoC used
 //    keccak(contract‖token‖to‖amount‖next); hardened vaults bind chainId.
