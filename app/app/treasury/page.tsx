@@ -160,7 +160,7 @@ export default async function TreasuryPage() {
                     <tr key={r.id}>
                       <td>#{fmt(r.id)}</td>
                       <td>{new Date(r.endTime).toUTCString().slice(17, 25)}</td>
-                      <td>{fmt(r.reward, 4)} wNVDAx</td>
+                      <td>{poolFmt(r.reward)} wNVDAx</td>
                       <td>{fmt(r.power, 2)}</td>
                       <td className="mono">{r.tx ? <a href={`${ELYSIUM.blockExplorers.default.url}/tx/${r.tx}`}>{short(r.tx)}</a> : '—'}</td>
                     </tr>

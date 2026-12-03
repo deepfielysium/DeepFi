@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: 'DeepFi App | Mine $DeepFi, earn wNVDAx',
 };
 
+// The shift page is a client component, so without this the shell is
+// prerendered and the edge keeps it for a year.
+export const dynamic = 'force-dynamic';
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <PrivyGate>

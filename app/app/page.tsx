@@ -5,7 +5,7 @@ import IsoArt from '@/components/IsoArt';
 import { useMiner } from '@/components/dapp/MinerProvider';
 import {
   DAY, RULES, activeLock, claimEpochs, emergencyExit, epochEstimate, fmt, lock, lockDay,
-  powerShare, short, unlockedShare, withdraw,
+  poolFmt, powerShare, short, unlockedShare, withdraw,
 } from '@/lib/chain';
 import type { Network, Position } from '@/lib/chain';
 import { simNetwork } from '@/lib/sim';
@@ -14,7 +14,8 @@ import { MONTRA_TOKEN_URL } from '@/lib/site';
 
 const date = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-const nvda = (x: number) => fmt(x, 4);
+const nvda = (x: number) => poolFmt(x);
+const utc = (t: number) => new Date(t).toUTCString().slice(5, 25);
 
 export default function MinePage() {
   const { address, pos, net: realNet, now, busy, receipt, connect } = useMiner();
@@ -39,7 +40,7 @@ export default function MinePage() {
             { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked, 2)) : '—' },
             { label: 'Active miners', value: net ? fmt(net.miners) : '—' },
             { label: 'Epochs settled', value: net?.settled == null ? '—' : fmt(net.settled) },
-            { label: 'wNVDAx pool live', value: net ? fmt(net.pendingReward, 3) : '—' },
+            { label: 'wNVDAx pool live', value: net ? poolFmt(net.pendingReward) : '—' },
           ].map((s) => (
             <div key={s.label}>
               <dt>{s.label}</dt>
@@ -49,6 +50,7 @@ export default function MinePage() {
         </dl>
         {sim && <p className="sim-tag">simulation · live data starts at deploy</p>}
         {!sim && !net && <p className="sim-tag">Elysium RPC unreachable — retrying…</p>}
+        <FeesArriving />
       </main>
     );
   }
@@ -77,6 +79,8 @@ export default function MinePage() {
         <div><dt>Pending rewards</dt><dd>{nvda(pending)} <small>wNVDAx</small></dd></div>
         <div><dt>This epoch</dt><dd>{net ? <>{nvda(epochEstimate(pos, net))} <small>wNVDAx</small></> : '—'}</dd></div>
       </dl>
+
+      <FeesArriving />
 
       <div className="app-grid">
         <div className="app-col">
@@ -256,7 +260,7 @@ function ClaimCard({ pos, pending }: { pos: Position; pending: number }) {
           {list.map((e) => (
             <li key={e.epoch}>
               <span>Epoch #{fmt(e.epoch)}</span>
-              <span className="mono">{fmt(e.reward, 5)} wNVDAx</span>
+              <span className="mono">{nvda(e.reward)} wNVDAx</span>
             </li>
           ))}
         </ol>
@@ -267,6 +271,42 @@ function ClaimCard({ pos, pending }: { pos: Position; pending: number }) {
       <button type="button" className="btn-solid wide" disabled={!list.length || !!busy} onClick={() => send('Claim', `Claimed ${nvda(pending)} wNVDAx`, () => claimEpochs(list.map((e) => e.epoch)))}>
         {busy === 'Claim' ? 'Confirm in wallet…' : `Claim ${list.length} epoch${list.length === 1 ? '' : 's'}`}
       </button>
+    </section>
+  );
+}
+
+function FeesArriving() {
+  const { live } = useMiner();
+  const rows = live?.inflows ?? null;
+  const when = live?.at ? utc(live.at) : null;
+
+  return (
+    <section className="panel" aria-labelledby="arriving-title">
+      <div className="panel-head">
+        <div>
+          <h2 id="arriving-title">Fees arriving</h2>
+          <p>
+            Trades land in the treasury as they happen{when ? ` · read ${when} UTC` : ''}. The Foreman deposits the mining share into the open epoch.
+          </p>
+        </div>
+      </div>
+      <dl className="mini">
+        <div><dt>Open epoch pool</dt><dd>{live?.pool == null ? '—' : <>{nvda(live.pool)} <small>wNVDAx</small></>}</dd></div>
+      </dl>
+      {!live ? (
+        <p className="muted">Reading the treasury…</p>
+      ) : rows && rows.length > 0 ? (
+        <ol className="epoch-list" aria-label="Latest treasury inflows">
+          {rows.map((t) => (
+            <li key={t.hash || `${t.asset}-${t.at}`}>
+              <span>{t.at ? `${utc(t.at)} UTC` : 'time pending'}</span>
+              <span className="mono">{nvda(t.value)} {t.asset}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="muted">{rows ? 'No inbound transfer in the latest read.' : 'Inbound transfers did not come back on this read.'}</p>
+      )}
     </section>
   );
 }

@@ -4,7 +4,7 @@
 
 import { ethers } from 'ethers';
 import { mining, token, provider, TOKEN_ADDRESS, REWARD_TOKEN_ADDRESS, DEPLOY_BLOCK } from './contracts';
-import { fetchNetwork, fmt } from './chain';
+import { fetchNetwork, fmt, poolFmt } from './chain';
 
 export const CONTRACT_ADDRESS = TOKEN_ADDRESS ?? '';
 export const REWARD_ADDRESS = REWARD_TOKEN_ADDRESS ?? '';
@@ -34,7 +34,7 @@ export async function fetchStats(): Promise<Stat[]> {
     { label: 'DeepFi locked', value: n.totalStaked >= 1e6 ? `${fmt(n.totalStaked / 1e6, 2)}M` : fmt(n.totalStaked, 2) },
     { label: 'Active miners', value: fmt(n.miners) },
     { label: 'Epochs settled', value: fmt(settled) },
-    { label: 'wNVDAx settled', value: fmt(paid, 4) },
+    { label: 'wNVDAx settled', value: poolFmt(paid) },
     { label: 'wNVDAx pool live', value: n.pendingReward > 0 && n.pendingReward < 0.001 ? fmt(n.pendingReward, 8) : fmt(n.pendingReward, 4) },
   ];
 }
