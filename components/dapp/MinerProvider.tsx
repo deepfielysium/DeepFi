@@ -51,8 +51,12 @@ export default function MinerProvider({ children }: { children: React.ReactNode 
       const n = await chain.fetchNetwork().catch(() => null);
       if (!live) return;
       setNet(n);
-      if (address) setPos(await chain.fetchPosition(address, n).catch(() => null));
-      else setPos(null);
+      if (address) {
+        // A failed read keeps the last position — dropping to null would bounce
+        // the connected wallet back to the "Connect wallet" gate on RPC hiccups.
+        const p = await chain.fetchPosition(address, n).catch(() => null);
+        if (live) setPos((prev) => p ?? prev);
+      } else setPos(null);
     };
     pull();
     const id = setInterval(pull, 10_000);

@@ -153,9 +153,11 @@ export async function fetchPosition(address: string, net?: Network | null): Prom
 }
 
 // Estimated reward for the CURRENT epoch: share of the pools accumulating now.
-export function epochEstimate(pos: Position, net: Network) {
-  const w = net.totalPower + pos.power;
-  return w ? (pos.power / w) * net.pendingReward : 0;
+// `power` defaults to the miner's live power — already counted in totalPower,
+// so the denominator swaps it out, never adds it twice.
+export function epochEstimate(pos: Position, net: Network, power = pos.power) {
+  const w = net.totalPower - pos.power + power;
+  return w > 0 ? (power / w) * net.pendingReward : 0;
 }
 
 // Display math on real on-chain fields (dates/share are derivations, not state).

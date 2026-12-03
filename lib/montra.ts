@@ -36,7 +36,7 @@ export async function fetchCreatorFees(token = TOKEN_ADDRESS): Promise<CreatorFe
     const owedNum = BigInt(live?.creatorClaimable ?? '0') + BigInt(live?.pendingCreator ?? '0');
     return {
       owed: live ? String(owedNum) : (f.owed ?? null),
-      claimed: f?.claimed ?? (await fetchClaimedTotal()),
+      claimed: f?.claimed ?? j.stats?.creatorClaimed ?? (await fetchClaimedTotal()),
       wallet: j.recipient ?? f?.wallet ?? null,
       claims: Array.isArray(f?.claims) ? f.claims : [],
       quoteSymbol: j.quote?.symbol ?? 'quote',

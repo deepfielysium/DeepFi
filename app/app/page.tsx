@@ -110,7 +110,7 @@ function LockCard({ pos, net, now }: { pos: Position; net: Network | null; now: 
   const room = RULES.cap - activeLock(pos);
   const error = n < 0 ? 'Enter a positive amount' : n > pos.wallet ? 'More than your wallet balance' : n > room ? 'Over the 20M per-wallet cap' : n > 0 && n < RULES.minLock ? `Below the ${fmt(RULES.minLock)} DeepFi minimum` : '';
   const topUp = activeLock(pos) > 0 && n > 0;
-  const fullDay = net ? epochEstimate({ ...pos, locked: pos.locked + n, power: pos.locked + n }, net) * 24 : 0;
+  const fullDay = net ? epochEstimate(pos, net, pos.locked + n) * 24 : 0;
 
   return (
     <section className="panel" aria-labelledby="lock-title">
@@ -142,6 +142,7 @@ function LockCard({ pos, net, now }: { pos: Position; net: Network | null; now: 
         {topUp && (
           <p className="foreman-note warn">
             <b>Foreman:</b> a top-up restarts the ramp for your whole lock. Power drops from {pct(powerShare(pos))} to {pct(0.05)} and climbs back by {date(now + (RULES.rampDays - 1) * DAY)}.
+            {pos.pending.length > 0 && ` It also forfeits ${pos.pending.length} unclaimed epoch${pos.pending.length === 1 ? '' : 's'} — claim first.`}
           </p>
         )}
         <dl className="mini">
@@ -203,12 +204,19 @@ function ExitCard({ pos, now }: { pos: Position; now: number }) {
     <section className="panel" aria-labelledby="exit-title">
       <h2 id="exit-title">Unlock and exit</h2>
       {unlockedShare(pos, now) > 0 ? (
-        <div className="row-between">
-          <p>{fmt(free)} DeepFi unlocked and ready to withdraw.</p>
-          <button type="button" className="btn-line" disabled={!free || !!busy} onClick={() => send('Withdraw', `Withdrew ${fmt(free)} DeepFi`, () => withdraw())}>
-            Withdraw
-          </button>
-        </div>
+        <>
+          <div className="row-between">
+            <p>{fmt(free)} DeepFi unlocked and ready to withdraw.</p>
+            <button type="button" className="btn-line" disabled={!free || !!busy} onClick={() => send('Withdraw', `Withdrew ${fmt(free)} DeepFi`, () => withdraw())}>
+              Withdraw
+            </button>
+          </div>
+          {free >= activeLock(pos) && pos.pending.length > 0 && (
+            <p className="foreman-note warn">
+              <b>Foreman:</b> this withdraws your whole lock and ends mining — {pos.pending.length} unclaimed epoch{pos.pending.length === 1 ? '' : 's'} become unclaimable. Claim first.
+            </p>
+          )}
+        </>
       ) : (
         <p className="muted">Unlock opens {date(opens)}, then 10% a day until {date(opens + RULES.unlockDays * DAY)}. No penalty on unlocked tokens.</p>
       )}

@@ -267,6 +267,51 @@ contract MiningContractTest {
         assert(pr.balanceOf(alice) > 0);
     }
 
+    // ECON AUDIT — proves the epoch pool leaks to a whale that locks 20M one
+    // second before settlement: the 5% floor gives ~1M instant power, and the
+    // exit penalty is priced in cheap DeepFi while the pool pays wNVDAx.
+    function test_sus_whale_snipes_epoch_pool() public {
+        address whale = address(0xB6FFA1E);
+        _lock(alice, LOCK); // honest small miner, locked the whole epoch
+        wnvda.mint(address(this), 100 * 1e18);
+        mining.setRewardToken(address(wnvda));
+        wnvda.approve(address(mining), 100 * 1e18);
+        mining.depositReward(100 * 1e18);
+
+        token.transfer(whale, 20_000_000 * 1e18);
+        vm.warp(block.timestamp + 1 hours - 1); // whale arrives 1s before end
+        _lock(whale, 20_000_000 * 1e18);
+        vm.warp(block.timestamp + 1);
+        mining.advanceEpoch();
+
+        vm.prank(whale);
+        mining.claim(1);
+        uint256 whaleCut = wnvda.balanceOf(whale);
+        assert(whaleCut > 99 * 1e18); // >99.9% of the epoch for ~1s of lock
+
+        vm.prank(whale);
+        mining.emergencyExit(); // costs 10% of DeepFi, keeps the wNVDAx
+    }
+
+    // ECON AUDIT — topping up resets lockStartTime; every pending epoch's power
+    // is re-evaluated at an endTime BEFORE the new start → 0 → unclaimable
+    // forever. Documented loss: claim first, then top up.
+    function test_sus_topup_forfeits_pending_claim() public {
+        _lock(alice, LOCK);
+        wnvda.mint(address(this), 100 * 1e18);
+        mining.setRewardToken(address(wnvda));
+        wnvda.approve(address(mining), 100 * 1e18);
+        mining.depositReward(100 * 1e18);
+        vm.warp(block.timestamp + 1 hours);
+        mining.advanceEpoch();
+
+        _lock(alice, LOCK); // top-up restarts the ramp AND forfeits epoch 1
+        vm.prank(alice);
+        bool ok;
+        try mining.claim(1) { ok = true; } catch { ok = false; }
+        assert(!ok);
+    }
+
     function assertEq(uint256 a, uint256 b) internal pure {
         require(a == b, "assertEq failed");
     }

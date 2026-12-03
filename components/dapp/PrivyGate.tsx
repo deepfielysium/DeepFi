@@ -25,7 +25,7 @@ function Wiring() {
     privy.provider = null;
     const w = wallets[0];
     if (authenticated && address && w) {
-      if (w.chainId !== `eip155:${ELYSIUM.id}`) w.switchChain(ELYSIUM.id);
+      if (w.chainId !== `eip155:${ELYSIUM.id}`) w.switchChain(ELYSIUM.id).catch(() => {});
       w.getEthereumProvider().then((p) => {
         privy.provider = p as { request: (a: { method: string; params?: unknown }) => Promise<unknown> };
       }).catch(() => {});
