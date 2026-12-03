@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Independent PQVault proof verification — recomputes the full Lamport check
-// from on-chain data alone. Trust nothing: fetch the release tx, recompute
-// every keccak, and confirm the chain of custody:
+// Independent PQVault proof verification. Recomputes the Lamport check
+// from the release transaction: every keccak, the commitment, and the
+// rotation.
 //
 //   deploy commitment ──matches──▶ keccak(revealed pubkey blob)
 //   for all 256 msg bits: keccak(sig[i]) == pub[2i + bit_i(msgHash)]
