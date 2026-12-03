@@ -11,8 +11,8 @@
     "chainId": 99901,
     "rpcUrl": "https://rpc.elysium.kinetiq.xyz",
     "tokenAddress": "0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f",
-    "miningAddress": "0x855734842c0a922fE636CBa942FED451A1410838",
-    "deployBlock": 15563619,
+    "miningAddress": "0x1eA26788Edf90A34377C961665FC2086D60827fC",
+    "deployBlock": 16153308,
     "tokenAbi": [
       {
         "inputs": [],
@@ -244,796 +244,892 @@
     ],
     "miningAbi": [
       {
+        "type": "constructor",
         "inputs": [
           {
-            "internalType": "address",
             "name": "_deepfiToken",
-            "type": "address"
+            "type": "address",
+            "internalType": "address"
           }
         ],
-        "stateMutability": "nonpayable",
-        "type": "constructor"
+        "stateMutability": "nonpayable"
       },
       {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "miner",
-            "type": "address"
-          },
-          {
-            "indexed": true,
-            "internalType": "uint256",
-            "name": "epoch",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "nativeAmount",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "deepfiAmount",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "rewardAmount",
-            "type": "uint256"
-          }
-        ],
-        "name": "Claimed",
-        "type": "event"
+        "type": "receive",
+        "stateMutability": "payable"
       },
       {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "miner",
-            "type": "address"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "returnedAmount",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "penaltyAmount",
-            "type": "uint256"
-          }
-        ],
-        "name": "EmergencyExit",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "uint256",
-            "name": "newEpoch",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "nativePool",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "deepfiPool",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "rewardPool",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "totalWeight",
-            "type": "uint256"
-          },
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "keeper",
-            "type": "address"
-          }
-        ],
-        "name": "EpochAdvanced",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "miner",
-            "type": "address"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "amount",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "timestamp",
-            "type": "uint256"
-          }
-        ],
-        "name": "Locked",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "previousOwner",
-            "type": "address"
-          }
-        ],
-        "name": "OwnershipRenounced",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "sender",
-            "type": "address"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "nativeAmount",
-            "type": "uint256"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "deepfiAmount",
-            "type": "uint256"
-          }
-        ],
-        "name": "RevenueDeposited",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "sender",
-            "type": "address"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "amount",
-            "type": "uint256"
-          }
-        ],
-        "name": "RewardDeposited",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "token",
-            "type": "address"
-          }
-        ],
-        "name": "RewardTokenSet",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
-            "name": "miner",
-            "type": "address"
-          },
-          {
-            "indexed": false,
-            "internalType": "uint256",
-            "name": "amount",
-            "type": "uint256"
-          }
-        ],
-        "name": "Withdrawn",
-        "type": "event"
-      },
-      {
-        "inputs": [],
+        "type": "function",
         "name": "COMMITMENT_PERIOD",
+        "inputs": [],
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
+        "type": "function",
         "name": "EMERGENCY_PENALTY_BPS",
+        "inputs": [],
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
+        "type": "function",
         "name": "EPOCH_DURATION",
+        "inputs": [],
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
+        "type": "function",
         "name": "KEEPER_REWARD_BPS",
+        "inputs": [],
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
+        "type": "function",
+        "name": "MAX_TRANCHES",
         "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
         "name": "MAX_WALLET_LOCK",
+        "inputs": [],
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
+        "type": "function",
         "name": "MIN_LOCK",
+        "inputs": [],
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
+        "type": "function",
         "name": "advanceEpoch",
+        "inputs": [],
         "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
+        "stateMutability": "nonpayable"
       },
       {
-        "inputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
+        "type": "function",
         "name": "allMiners",
-        "outputs": [
-          {
-            "internalType": "address",
-            "name": "",
-            "type": "address"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
         "inputs": [
           {
-            "internalType": "uint256",
-            "name": "epochId",
-            "type": "uint256"
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
+        "outputs": [
+          {
+            "name": "",
+            "type": "address",
+            "internalType": "address"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
         "name": "claim",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
         "inputs": [
           {
-            "internalType": "uint256[]",
-            "name": "epochIds",
-            "type": "uint256[]"
+            "name": "epochId",
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+      },
+      {
+        "type": "function",
         "name": "claimBatch",
+        "inputs": [
+          {
+            "name": "epochIds",
+            "type": "uint256[]",
+            "internalType": "uint256[]"
+          }
+        ],
         "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
+        "stateMutability": "nonpayable"
       },
       {
-        "inputs": [],
+        "type": "function",
         "name": "computeTotalMiningPower",
+        "inputs": [],
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [
-          {
-            "internalType": "uint256",
-            "name": "t",
-            "type": "uint256"
-          }
-        ],
+        "type": "function",
         "name": "computeTotalMiningPowerAt",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "totalWeight",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "currentEpoch",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "currentEpochStartTime",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "deepfiToken",
-        "outputs": [
-          {
-            "internalType": "contract IERC20",
-            "name": "",
-            "type": "address"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
         "inputs": [
           {
-            "internalType": "uint256",
-            "name": "deepfiAmount",
-            "type": "uint256"
-          }
-        ],
-        "name": "depositRevenue",
-        "outputs": [],
-        "stateMutability": "payable",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          {
-            "internalType": "uint256",
-            "name": "amount",
-            "type": "uint256"
-          }
-        ],
-        "name": "depositReward",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "emergencyExit",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          },
-          {
-            "internalType": "address",
-            "name": "",
-            "type": "address"
-          }
-        ],
-        "name": "epochClaimed",
-        "outputs": [
-          {
-            "internalType": "bool",
-            "name": "",
-            "type": "bool"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "name": "epochs",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "nativeRewardPool",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "deepfiRewardPool",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "rewardPool",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "totalWeight",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint64",
-            "name": "endTime",
-            "type": "uint64"
-          },
-          {
-            "internalType": "bool",
-            "name": "finalized",
-            "type": "bool"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          {
-            "internalType": "address",
-            "name": "minerAddr",
-            "type": "address"
-          }
-        ],
-        "name": "getMiningPower",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          {
-            "internalType": "address",
-            "name": "minerAddr",
-            "type": "address"
-          },
-          {
-            "internalType": "uint256",
             "name": "t",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "name": "getMiningPowerAt",
         "outputs": [
           {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
+            "name": "totalWeight",
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
+        "type": "function",
+        "name": "currentEpoch",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "currentEpochStartTime",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "deepfiToken",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "address",
+            "internalType": "contract IERC20"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "depositRevenue",
         "inputs": [
           {
-            "internalType": "uint256",
+            "name": "deepfiAmount",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "outputs": [],
+        "stateMutability": "payable"
+      },
+      {
+        "type": "function",
+        "name": "depositReward",
+        "inputs": [
+          {
             "name": "amount",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "name": "lock",
         "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
+        "stateMutability": "nonpayable"
       },
       {
+        "type": "function",
+        "name": "emergencyExit",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+      },
+      {
+        "type": "function",
+        "name": "epochClaimed",
         "inputs": [
           {
-            "internalType": "address",
             "name": "",
-            "type": "address"
-          }
-        ],
-        "name": "miners",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "lockedAmount",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           },
           {
-            "internalType": "uint256",
-            "name": "originalLock",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "lockStartTime",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "unlockedWithdrawn",
-            "type": "uint256"
+            "name": "",
+            "type": "address",
+            "internalType": "address"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "minersCount",
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "bool",
+            "internalType": "bool"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
-        "name": "owner",
-        "outputs": [
-          {
-            "internalType": "address",
-            "name": "",
-            "type": "address"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "pendingDeepfiPool",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "pendingNativePool",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "pendingRewardPool",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "renounceOwnership",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "renounced",
-        "outputs": [
-          {
-            "internalType": "bool",
-            "name": "",
-            "type": "bool"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "rewardToken",
-        "outputs": [
-          {
-            "internalType": "contract IERC20",
-            "name": "",
-            "type": "address"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
+        "type": "function",
+        "name": "epochWeight",
         "inputs": [
           {
-            "internalType": "address",
-            "name": "token",
-            "type": "address"
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "",
+            "type": "address",
+            "internalType": "address"
           }
         ],
-        "name": "setRewardToken",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "totalMinersCount",
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
-        "name": "totalStaked",
-        "outputs": [
-          {
-            "internalType": "uint256",
-            "name": "",
-            "type": "uint256"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
+        "type": "function",
+        "name": "epochs",
         "inputs": [
           {
-            "internalType": "address",
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "nativeRewardPool",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "deepfiRewardPool",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "rewardPool",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "totalWeight",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "endTime",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "finalized",
+            "type": "bool",
+            "internalType": "bool"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "getMiningPower",
+        "inputs": [
+          {
             "name": "minerAddr",
-            "type": "address"
+            "type": "address",
+            "internalType": "address"
           }
         ],
-        "name": "unlockedAmount",
         "outputs": [
           {
-            "internalType": "uint256",
             "name": "",
-            "type": "uint256"
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ],
-        "stateMutability": "view",
-        "type": "function"
+        "stateMutability": "view"
       },
       {
-        "inputs": [],
-        "name": "withdraw",
+        "type": "function",
+        "name": "getMiningPowerAt",
+        "inputs": [
+          {
+            "name": "minerAddr",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "t",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "power",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "lock",
+        "inputs": [
+          {
+            "name": "amount",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
         "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
+        "stateMutability": "nonpayable"
       },
       {
-        "stateMutability": "payable",
-        "type": "receive"
+        "type": "function",
+        "name": "miners",
+        "inputs": [
+          {
+            "name": "minerAddr",
+            "type": "address",
+            "internalType": "address"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "lockedAmount",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "originalLock",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "lockStartTime",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "unlockedWithdrawn",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "minersCount",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "owner",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "address",
+            "internalType": "address"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "pendingDeepfiPool",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "pendingNativePool",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "pendingRewardPool",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "renounceOwnership",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+      },
+      {
+        "type": "function",
+        "name": "renounced",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "bool",
+            "internalType": "bool"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "rewardToken",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "address",
+            "internalType": "contract IERC20"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "setRewardToken",
+        "inputs": [
+          {
+            "name": "token",
+            "type": "address",
+            "internalType": "address"
+          }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+      },
+      {
+        "type": "function",
+        "name": "totalMinersCount",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "totalStaked",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "trancheCount",
+        "inputs": [
+          {
+            "name": "minerAddr",
+            "type": "address",
+            "internalType": "address"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "trancheOf",
+        "inputs": [
+          {
+            "name": "minerAddr",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "i",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "lockedAmount",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "original",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "startTime",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "withdrawn",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "unlockedAmount",
+        "inputs": [
+          {
+            "name": "minerAddr",
+            "type": "address",
+            "internalType": "address"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "total",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      },
+      {
+        "type": "function",
+        "name": "withdraw",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+      },
+      {
+        "type": "event",
+        "name": "Claimed",
+        "inputs": [
+          {
+            "name": "miner",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          },
+          {
+            "name": "epoch",
+            "type": "uint256",
+            "indexed": true,
+            "internalType": "uint256"
+          },
+          {
+            "name": "nativeAmount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "deepfiAmount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "rewardAmount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "EmergencyExit",
+        "inputs": [
+          {
+            "name": "miner",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          },
+          {
+            "name": "returnedAmount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "penaltyAmount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "EpochAdvanced",
+        "inputs": [
+          {
+            "name": "newEpoch",
+            "type": "uint256",
+            "indexed": true,
+            "internalType": "uint256"
+          },
+          {
+            "name": "nativePool",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "deepfiPool",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "rewardPool",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "totalWeight",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "keeper",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "Locked",
+        "inputs": [
+          {
+            "name": "miner",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "timestamp",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "OwnershipRenounced",
+        "inputs": [
+          {
+            "name": "previousOwner",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "RevenueDeposited",
+        "inputs": [
+          {
+            "name": "sender",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          },
+          {
+            "name": "nativeAmount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          },
+          {
+            "name": "deepfiAmount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "RewardDeposited",
+        "inputs": [
+          {
+            "name": "sender",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "RewardTokenSet",
+        "inputs": [
+          {
+            "name": "token",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          }
+        ],
+        "anonymous": false
+      },
+      {
+        "type": "event",
+        "name": "Withdrawn",
+        "inputs": [
+          {
+            "name": "miner",
+            "type": "address",
+            "indexed": true,
+            "internalType": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "indexed": false,
+            "internalType": "uint256"
+          }
+        ],
+        "anonymous": false
       }
     ],
     "deployer": "0x326f05709Dc40EC688f0158204B31EEDCFE2D32A",
-    "deployedAt": "2026-12-02T17:21:13.712Z"
+    "deployedAt": "2026-12-03T10:22:40.642Z",
+    "previousMiningAddress": "0x855734842c0a922fE636CBa942FED451A1410838"
   }
 }

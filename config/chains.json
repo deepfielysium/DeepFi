@@ -16,7 +16,7 @@
       "envRpcVar": "ELYSIUM_RPC",
       "contracts": {
         "DEEPFI_TOKEN": "0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f",
-        "MINING_CONTRACT": "0x855734842c0a922fE636CBa942FED451A1410838",
+        "MINING_CONTRACT": "0x1eA26788Edf90A34377C961665FC2086D60827fC",
         "REWARD_TOKEN": "0x11265018bf2d5a99fb71efae73ad670203c1df44",
         "MONTRA_HOOK": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec",
         "MONTRA_POOL_ID": "0x22a26a0faa6704d1ca81c05e5da1b0da197a5a8121cf015838d29c7849e8049f",
@@ -33,7 +33,21 @@
           "advanceEpoch()",
           "setRewardToken(address)",
           "depositReward(uint256)",
-          "depositRevenue(uint256)"
+          "depositRevenue(uint256)",
+          "trancheCount(address)",
+          "trancheOf(address,uint256)",
+          "getMiningPower(address)",
+          "getMiningPowerAt(address,uint256)",
+          "epochWeight(uint256,address)",
+          "miners(address)",
+          "minersCount()",
+          "totalStaked()",
+          "pendingRewardPool()",
+          "pendingDeepfiPool()",
+          "pendingNativePool()",
+          "currentEpoch()",
+          "currentEpochStartTime()",
+          "epochs(uint256)"
         ]
       },
       "notes": "rebrand target chain for DeepFi — contracts{} empty until redeployed"
