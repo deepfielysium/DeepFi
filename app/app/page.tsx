@@ -36,7 +36,7 @@ export default function MinePage() {
         </section>
         <dl className="kpis">
           {[
-            { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 1)}M` : fmt(net.totalStaked)) : '—' },
+            { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked, 2)) : '—' },
             { label: 'Active miners', value: net ? fmt(net.miners) : '—' },
             { label: 'Epochs settled', value: net?.settled == null ? '—' : fmt(net.settled) },
             { label: 'wNVDAx pool live', value: net ? fmt(net.pendingReward, 3) : '—' },
@@ -72,10 +72,10 @@ export default function MinePage() {
       </div>
 
       <dl className="kpis">
-        <div><dt>Locked</dt><dd>{fmt(activeLock(pos))} <small>DeepFi</small></dd></div>
-        <div><dt>Mining power</dt><dd>{fmt(pos.power)} <small>{pct(share)}</small></dd></div>
+        <div><dt>Locked</dt><dd>{fmt(activeLock(pos), 2)} <small>DeepFi</small></dd></div>
+        <div><dt>Mining power</dt><dd>{fmt(pos.power, 2)} <small>{pct(share)}</small></dd></div>
         <div><dt>Pending rewards</dt><dd>{nvda(pending)} <small>wNVDAx</small></dd></div>
-        <div><dt>Earning now</dt><dd>{net ? <>{nvda(epochEstimate(pos, net) * 24)} <small>wNVDAx / day</small></> : '—'}</dd></div>
+        <div><dt>This epoch</dt><dd>{net ? <>{nvda(epochEstimate(pos, net))} <small>wNVDAx</small></> : '—'}</dd></div>
       </dl>
 
       <div className="app-grid">
@@ -110,7 +110,7 @@ function LockCard({ pos, net, now }: { pos: Position; net: Network | null; now: 
   const room = RULES.cap - activeLock(pos);
   const error = n < 0 ? 'Enter a positive amount' : n > pos.wallet ? 'More than your wallet balance' : n > room ? 'Over the 20M per-wallet cap' : n > 0 && n < RULES.minLock ? `Below the ${fmt(RULES.minLock)} DeepFi minimum` : '';
   const topUp = activeLock(pos) > 0 && n > 0;
-  const fullDay = net ? epochEstimate(pos, net, pos.locked + n) * 24 : 0;
+  const thisEpoch = net ? epochEstimate(pos, net, pos.locked + n) : 0;
 
   return (
     <section className="panel" aria-labelledby="lock-title">
@@ -146,7 +146,7 @@ function LockCard({ pos, net, now }: { pos: Position; net: Network | null; now: 
           </p>
         )}
         <dl className="mini">
-          <div><dt>At full power</dt><dd>≈ {nvda(fullDay)} wNVDAx / day</dd></div>
+          <div><dt>This epoch at full power</dt><dd>≈ {nvda(thisEpoch)} wNVDAx</dd></div>
           <div><dt>Full power on</dt><dd>{n ? date(now + (RULES.rampDays - 1) * DAY) : '—'}</dd></div>
         </dl>
         <button type="submit" className="btn-solid wide" disabled={!n || !!error || !!busy}>

@@ -22,7 +22,7 @@ DeepFi is a mining protocol on Elysium. Earn wNVDAx every hour with $DeepFi. A q
 
 - Next.js 16 + React 19 + TypeScript, ethers v6
 - `contracts/` Foundry: `DeepFiToken.sol`, `MiningContract.sol` (deployed v1), `MiningContractV2.sol` (per-tranche + sniper-guard redesign), `PQVault.sol` (post-quantum custody PoC), 41 forge tests
-- `scripts/keeper.mjs` settles epochs and forwards Montra creator fees to the pools (30% mining share; `KEEPER_SWEEP_TO` moves the held 70% to cold storage each cycle)
+- `scripts/keeper.mjs` settles epochs and forwards Montra creator fees up to 30% × locked/supply (the 30% is the ceiling when the whole supply is locked; `KEEPER_SWEEP_TO` moves the remainder to cold storage)
 - `scripts/safe.mjs` deploys/predicts/reads a Gnosis Safe on Elysium (canonical v1.3.0; no Safe UI serves chainId 99901)
 - `scripts/pqvault.mjs` Lamport keygen + deploy + fund + release for `PQVault` (the `/docs#quantum` proof)
 - `scripts/check-chain.mjs` verifies live contract surface/state against `deployed-contracts.json`

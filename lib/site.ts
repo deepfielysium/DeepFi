@@ -3,7 +3,7 @@
 // fetcher returns honest empties and pages render "pending deployment".
 
 import { ethers } from 'ethers';
-import { mining, provider, TOKEN_ADDRESS, REWARD_TOKEN_ADDRESS, DEPLOY_BLOCK } from './contracts';
+import { mining, token, provider, TOKEN_ADDRESS, REWARD_TOKEN_ADDRESS, DEPLOY_BLOCK } from './contracts';
 import { fetchNetwork, fmt } from './chain';
 
 export const CONTRACT_ADDRESS = TOKEN_ADDRESS ?? '';
@@ -31,12 +31,61 @@ export async function fetchStats(): Promise<Stat[]> {
     for (const ev of evs) paid += num((ev as ethers.EventLog).args.rewardPool);
   } catch { /* log range capped — paid stays 0 rather than a slow scan */ }
   return [
-    { label: 'DeepFi locked', value: n.totalStaked >= 1e6 ? `${fmt(n.totalStaked / 1e6, 1)}M` : fmt(n.totalStaked) },
+    { label: 'DeepFi locked', value: n.totalStaked >= 1e6 ? `${fmt(n.totalStaked / 1e6, 2)}M` : fmt(n.totalStaked, 2) },
     { label: 'Active miners', value: fmt(n.miners) },
     { label: 'Epochs settled', value: fmt(settled) },
-    { label: 'wNVDAx paid to miners', value: fmt(paid, 3) },
+    { label: 'wNVDAx settled', value: fmt(paid, 4) },
     { label: 'wNVDAx pool live', value: fmt(n.pendingReward, 3) },
   ];
+}
+
+// Published mining slice of creator fees. The keeper enforces the same cap.
+export const MINING_SHARE_BPS = 3000n;
+
+export type RewardBooks = {
+  deposited: bigint;
+  allocated: bigint;
+  paidToMiners: bigint;
+  pending: bigint;
+  staked: bigint;
+  supply: bigint;
+};
+
+// 30% is the ceiling when every token is locked. A 5k lock on a 1B supply
+// earns 30% × locked/supply, not the whole slice.
+export function miningRoom(claimed: bigint, deposited: bigint, staked = 0n, supply = 0n, bps = MINING_SHARE_BPS) {
+  const cap = supply > 0n ? (claimed * bps * staked) / (10_000n * supply) : 0n;
+  return {
+    cap,
+    room: cap > deposited ? cap - deposited : 0n,
+    over: deposited > cap ? deposited - cap : 0n,
+  };
+}
+
+export const ether = (wei: bigint) => Number(ethers.formatEther(wei));
+
+// Deposited, settled, and actually paid. These are different piles: a deposit
+// is not a payout, and a settled epoch is not a claim.
+export async function fetchRewardBooks(): Promise<RewardBooks | null> {
+  if (!mining || !token) return null;
+  const [deps, adv, claims, pending, staked, supply] = await Promise.all([
+    mining.queryFilter(mining.filters.RewardDeposited(), DEPLOY_BLOCK),
+    mining.queryFilter(mining.filters.EpochAdvanced(), DEPLOY_BLOCK),
+    mining.queryFilter(mining.filters.Claimed(), DEPLOY_BLOCK),
+    mining.pendingRewardPool(),
+    mining.totalStaked(),
+    token.totalSupply(),
+  ]);
+  const add = (evs: ethers.Log[], pick: (a: ethers.Result) => bigint) =>
+    evs.reduce((s, ev) => s + pick((ev as ethers.EventLog).args), 0n);
+  return {
+    deposited: add(deps, (a) => a.amount),
+    allocated: add(adv, (a) => a.rewardPool),
+    paidToMiners: add(claims, (a) => a.rewardAmount),
+    pending,
+    staked,
+    supply,
+  };
 }
 
 export async function fetchLatestEpoch(): Promise<EpochView | null> {
@@ -120,8 +169,9 @@ function describe(ev: ethers.Log): [string, string] {
   }
 }
 
-// 3% trade-tax split — collected at launch (Montra Markets creator earn),
-// published distribution targets, not on-chain contract state.
+// 3% trade-tax split — published targets for creator fees, not on-chain
+// contract state. Mining’s 30% is the ceiling at full supply. The keeper
+// deposits 30% × locked ÷ supply, which is what the treasury page reconciles.
 export const TAX = [
   { label: 'Treasury', pct: 30 },
   { label: 'Mining pool', pct: 30 },

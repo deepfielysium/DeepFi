@@ -30,13 +30,14 @@ const RULES: [string, string][] = [
   ['Power ramp', '5% at lock → 100% at day 21 (+4.5% per day)'],
   ['Epoch length', '1 hour. advanceEpoch() settles it, permissionless'],
   ['Keeper fee', '0.1% of each pool snapshot, paid to the settler'],
+  ['Mining deposit', '30% of creator fees × DeepFi locked ÷ 1B supply. The 30% is the ceiling at full supply'],
   ['Top-up', 'Adds to the lock and restarts the whole ramp'],
   ['Withdraw', 'Day 22 onward: 10% of the original lock per full day'],
   ['Emergency exit', '90% back at once; 10% recycles into the DeepFi pool'],
 ];
 
 const POOLS: [string, string][] = [
-  ['wNVDAx', 'The main reward asset. The keeper claims Montra creator fees and deposits them here via depositReward.'],
+  ['wNVDAx', 'The main reward asset. The keeper deposits creator fees only up to 30% × locked ÷ supply, then miners split that pool by power.'],
   ['HYPE', 'Native revenue. Any plain HYPE transfer to the contract feeds this pool.'],
   ['DeepFi', 'Emergency-exit penalties recycle here and get paid back to miners. Never burned.'],
 ];
@@ -85,7 +86,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Where do creator fees actually go?',
-    a: 'Montra pays them in the pool’s quote asset, wNVDAx. The keeper claims them and splits to the published targets. Every transfer is a receipt on the treasury page.',
+    a: 'Montra pays them in wNVDAx. The published 30% mining slice is the ceiling when the whole supply is locked. The keeper deposits 30% × locked ÷ supply, and miners split that by power. Every transfer is a receipt on the treasury page.',
   },
 ];
 
@@ -219,7 +220,8 @@ export default function DocsPage() {
               <h2>The Foreman</h2>
               <p>
                 The Foreman is an automated keeper. It settles each hourly epoch, claims
-                creator fees on Montra, and forwards revenue into the reward pools. It
+                creator fees on Montra, and forwards them into the reward pools up to
+                30% × locked ÷ supply. It
                 never signs for users and never holds their funds.
               </p>
               <p>
@@ -232,8 +234,10 @@ export default function DocsPage() {
               <h2>Where the 3% trade tax goes</h2>
               <p>
                 DeepFi trades on Montra at the 3% tier, paired with wNVDAx. The creator side
-                of each trade fee is claimed automatically and split to these published
-                targets. Every move lands on the treasury page with its transaction hash.
+                of each trade fee is claimed automatically. The percentages below are the
+                targets. Mining’s 30% opens fully only when the whole supply is locked;
+                until then the deposit is that 30% times locked ÷ supply. Every move
+                lands on the treasury page with its transaction hash.
               </p>
               <ul className="tax-list wide docs-tax">
                 {TAX.map((t) => (

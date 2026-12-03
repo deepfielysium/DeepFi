@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import IsoArt from '@/components/IsoArt';
-import { TAX, fetchReceipts, fetchLatestEpoch } from '@/lib/site';
+import { TAX, fetchReceipts, fetchLatestEpoch, fetchRewardBooks, miningRoom, ether, MINING_SHARE_BPS, type RewardBooks } from '@/lib/site';
 import { fetchNetwork, fmt, short, ELYSIUM, type Network } from '@/lib/chain';
 import AutoRefresh from '@/components/AutoRefresh';
 import { fetchCreatorFees, fetchInflows, treasuryAddress, type CreatorFees } from '@/lib/montra';
@@ -24,9 +24,10 @@ const PHASES = [
 ];
 
 export default async function TreasuryPage() {
-  const [realNet, realLatest, realReceipts, realFees, realInflows] = await Promise.all([
+  const [realNet, realLatest, realReceipts, realFees, realInflows, books] = await Promise.all([
     fetchNetwork().catch(() => null), fetchLatestEpoch().catch(() => null), fetchReceipts(8).catch(() => []),
     fetchCreatorFees().catch(() => null), fetchInflows(treasuryAddress(), 10).catch(() => []),
+    fetchRewardBooks().catch(() => null),
   ]);
   // Sim numbers only exist before the contract is deployed. Once live, failed
   // reads render honest blanks — never fake epochs or pools.
@@ -40,7 +41,7 @@ export default async function TreasuryPage() {
     { label: 'wNVDAx reward pool', value: net ? `${fmt(net.pendingReward, 4)} wNVDAx` : '—', note: 'Accumulating this epoch' },
     { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
     { label: 'DeepFi reward pool', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'Penalties recycle here' },
-    { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked)) + ' DeepFi' : '—', note: net ? `${fmt(net.miners)} active miners` : 'RPC unreachable — retrying' },
+    { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked, 2)) + ' DeepFi' : '—', note: net ? `${fmt(net.miners)} active miners` : 'RPC unreachable — retrying' },
   ];
 
   return (
@@ -72,7 +73,7 @@ export default async function TreasuryPage() {
             <div className="panel-head">
               <div>
                 <h2 id="tax-title">Where the 3% trade tax goes</h2>
-                <p>Split on every buy and sell of $DeepFi, paired with wNVDAx.</p>
+                <p>The 30% mining slice is the ceiling when the whole supply is locked. What miners actually receive is that slice times locked ÷ supply. The figures under the list are what moved.</p>
               </div>
               <IsoArt model="pie" box={96} />
             </div>
@@ -89,6 +90,7 @@ export default async function TreasuryPage() {
                 </li>
               ))}
             </ul>
+            <SplitReceipt fees={fees} books={books} />
           </section>
 
         </div>
@@ -159,7 +161,7 @@ export default async function TreasuryPage() {
                       <td>#{fmt(r.id)}</td>
                       <td>{new Date(r.endTime).toUTCString().slice(17, 25)}</td>
                       <td>{fmt(r.reward, 4)} wNVDAx</td>
-                      <td>{fmt(r.power)}</td>
+                      <td>{fmt(r.power, 2)}</td>
                       <td className="mono">{r.tx ? <a href={`${ELYSIUM.blockExplorers.default.url}/tx/${r.tx}`}>{short(r.tx)}</a> : '—'}</td>
                     </tr>
                   ))}
@@ -192,5 +194,35 @@ export default async function TreasuryPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+function SplitReceipt({ fees, books }: { fees: CreatorFees | null; books: RewardBooks | null }) {
+  if (!fees?.claimed || !books) return <p className="muted">The chain receipt of this split loads with the mining contract.</p>;
+  let claimed: bigint;
+  try { claimed = BigInt(fees.claimed); } catch { return null; }
+  const { cap, room, over } = miningRoom(claimed, books.deposited, books.staked, books.supply, MINING_SHARE_BPS);
+  const w = (x: bigint) => {
+    const n = ether(x);
+    return `${n > 0 && n < 0.0001 ? n.toFixed(8) : fmt(n, 4)} wNVDAx`;
+  };
+  const sharePct = books.supply > 0n ? Number((books.staked * 1_000_000_000n) / books.supply) / 1e7 : 0;
+  return (
+    <>
+      <dl className="stat-grid two">
+        <div><dt>Creator claimed</dt><dd>{w(claimed)}</dd></div>
+        <div><dt>Locked / supply</dt><dd>{fmt(sharePct, 6)}%</dd></div>
+        <div><dt>Mining cap</dt><dd>{w(cap)}</dd></div>
+        <div><dt>Deposited</dt><dd>{w(books.deposited)}</dd></div>
+        <div><dt>{over > 0n ? 'Above the cap' : 'Still allowed'}</dt><dd>{w(over > 0n ? over : room)}</dd></div>
+        <div><dt>Settled in epochs</dt><dd>{w(books.allocated)}</dd></div>
+        <div><dt>Paid to miners</dt><dd>{w(books.paidToMiners)}</dd></div>
+      </dl>
+      <p className="muted">
+        {over > 0n
+          ? 'Deposits already passed this cap. One small lock was paid as if the whole supply were mining. The live contract cannot send that back, and the keeper adds nothing more until more DeepFi is locked.'
+          : 'The keeper deposits only up to this cap. Settled wNVDAx stays in the contract until a miner claims it. The pool KPI above is the open epoch, a different bucket.'}
+      </p>
+    </>
   );
 }

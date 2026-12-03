@@ -7,10 +7,13 @@
 //      user would otherwise have to do by hand.
 //   2. If a FeeSplitter is configured, distribute() + collect() the treasury's
 //      share (both calls are permissionless on Montra).
-//   3. Forward the mining-pool share into the contract: MINING_SHARE_BPS of
-//      claimed wNVDAx via depositReward. The other 70% is the operator's —
-//      by default it stays in this wallet, or set KEEPER_SWEEP_TO to sweep it
-//      to a cold treasury (e.g. a Safe) every cycle so it never sits hot.
+//   3. Forward creator fees into the mining contract up to a lifetime cap:
+//      claims × share × (DeepFi locked / supply). The 30% is the ceiling when
+//      the whole supply is locked. A small lock cannot take the whole slice.
+//      Both figures come from chain state, so a restart cannot forget them,
+//      and a balance-percent cannot drain the rest. KEEPER_SWEEP_TO moves the
+//      remainder to a cold wallet. Native HYPE is never deposited: on v1 that
+//      arms the advanceEpoch reentrancy.
 //
 // Requires PRIVATE_KEY (treasury/deployer wallet). Safe to re-run: every step
 // is idempotent and skips empty balances.
@@ -59,19 +62,21 @@ const INTERVAL = Number(process.env.KEEPER_INTERVAL_MS ?? 30_000);
 const HYPE_RESERVE = ethers.parseEther(process.env.KEEPER_HYPE_RESERVE ?? '0.05');
 const MIN_FORWARD = ethers.parseEther(process.env.KEEPER_MIN_FORWARD ?? '0.001');
 const TREASURY = process.env.TREASURY_ADDRESS || null;
-// Opt-ins: by default the keeper only forwards what it claimed itself, so it
-// never sweeps unrelated wallet funds or the HYPE it needs for gas.
-const FORWARD_HYPE = process.env.KEEPER_FORWARD_HYPE === '1';
-const FORWARD_WALLET = process.env.KEEPER_FORWARD_WALLET === '1';
-// Only the "Mining pool" slice of creator fees is forwardable — 30% per the
-// published TAX table in lib/site.ts. The remaining 70% is the operator's to
-// hold/distribute by hand (treasury, operator reserve, buyback & burn).
-const MINING_SHARE_BPS = BigInt(process.env.KEEPER_MINING_SHARE_BPS ?? '3000');
-// Optional cold sink for the held share (e.g. a Gnosis Safe). Anything the
-// wallet holds above what is owed to the pool moves here every cycle.
+// Published mining slice. An env value above this used to forward the whole
+// claim (mainnet did, 1:1). The keeper refuses to start in that state.
+const PUBLISHED_MINING_BPS = 3000n;
+const MINING_SHARE_BPS = BigInt(process.env.KEEPER_MINING_SHARE_BPS ?? String(PUBLISHED_MINING_BPS));
+if (MINING_SHARE_BPS < 0n || MINING_SHARE_BPS > PUBLISHED_MINING_BPS) {
+  console.error(`KEEPER_MINING_SHARE_BPS must be 0..${PUBLISHED_MINING_BPS} (30% of creator fees). Refusing to forward more.`);
+  process.exit(1);
+}
+// Optional cold sink for the held 70% (e.g. a Safe). The mining cap is never swept.
 const SWEEP_TO = process.env.KEEPER_SWEEP_TO ? ethers.getAddress(process.env.KEEPER_SWEEP_TO) : null;
-let owedForward = 0n; // reward token claimed this run, not yet deposited
 let lastHold = -1n;
+const TRANSFER_TOPIC = ethers.id('Transfer(address,address,uint256)');
+// Creator claims start before the mining deploy block. 15_000_000 is below
+// the first DeepFi claim and keeps the scan small.
+const LOG_START = 15_000_000;
 
 const provider = new ethers.JsonRpcProvider(chain.rpcUrl, chain.chainId, { staticNetwork: true });
 // --dry: no transactions. Every write is eth_call-simulated from the keeper
@@ -88,6 +93,7 @@ if (TREASURY && TREASURY.toLowerCase() !== wallet.address.toLowerCase()) {
 const mining = dep?.miningAddress && dep?.miningAbi
   ? new ethers.Contract(dep.miningAddress, dep.miningAbi, wallet)
   : null;
+const DEEPFI = dep?.tokenAddress ?? chain.contracts?.DEEPFI_TOKEN ?? null;
 // Registry is canonical; envs can override (e.g. a new pool before a redeploy).
 const HOOK_ADDR = process.env.MONTRA_HOOK ?? chain.contracts?.MONTRA_HOOK;
 const POOL_ID = process.env.MONTRA_POOL_ID ?? chain.contracts?.MONTRA_POOL_ID;
@@ -128,25 +134,11 @@ async function rewardTokenContract() {
   return addr === ethers.ZeroAddress ? null : new ethers.Contract(addr, ERC20_ABI, wallet);
 }
 
-// Credits only the balance delta a claim actually produced to owedForward —
-// and only its mining share: the wallet keeps the rest. Sub-wei rounding dust
-// stays in the held portion, never over-forwards.
-async function trackDelta(fn) {
-  const reward = await rewardTokenContract();
-  const before = reward ? await reward.balanceOf(wallet.address) : 0n;
-  await fn();
-  if (!reward) return;
-  const delta = (await reward.balanceOf(wallet.address)) - before;
-  if (delta > 0n) owedForward += (delta * MINING_SHARE_BPS) / 10_000n;
-}
-
 async function claimCreatorFees() {
   if (!hook) return;
   const [tab, pending] = await Promise.all([hook.tab(POOL_ID), hook.pendingCreator(POOL_ID)]);
   if (tab + pending < MIN_FORWARD) return;
-  await trackDelta(async () => {
-    await send(`claim ${ethers.formatEther(tab + pending)} creator fees`, hook.claim, [POOL_ID, wallet.address]);
-  });
+  await send(`claim ${ethers.formatEther(tab + pending)} creator fees`, hook.claim, [POOL_ID, wallet.address]);
 }
 
 async function collectSplitterShare() {
@@ -155,9 +147,44 @@ async function collectSplitterShare() {
   await send('distribute', splitter.distribute).catch(() => null); // reverts harmlessly if nothing new
   const owedNow = await splitter.owed(wallet.address);
   if (owedNow <= 0n && pending <= 0n) return;
-  await trackDelta(async () => {
-    await send(`collect ${ethers.formatEther(owedNow)}`, splitter.collect, [wallet.address, 0n]); // 0 = all
-  });
+  await send(`collect ${ethers.formatEther(owedNow)}`, splitter.collect, [wallet.address, 0n]); // 0 = all
+}
+
+// Lifetime mining allowance: share of every wNVDAx the hook (and splitter)
+// actually paid this wallet, minus what this wallet already deposited.
+// A percent-of-balance each tick would drain the held 70% within a few cycles.
+async function sumTransfers(token, from, to) {
+  const latest = await provider.getBlockNumber();
+  const fromTopic = ethers.zeroPadValue(ethers.getAddress(from), 32);
+  const toTopic = ethers.zeroPadValue(ethers.getAddress(to), 32);
+  let sum = 0n;
+  for (let b = LOG_START; b <= latest; b += 80_000) {
+    const logs = await provider.getLogs({
+      address: token,
+      topics: [TRANSFER_TOPIC, fromTopic, toTopic],
+      fromBlock: b,
+      toBlock: Math.min(b + 79_999, latest),
+    });
+    for (const l of logs) sum += BigInt(l.data);
+  }
+  return sum;
+}
+
+async function miningRoom(tokenAddr) {
+  const sources = [HOOK_ADDR, process.env.MONTRA_SPLITTER].filter(Boolean);
+  let claimed = 0n;
+  for (const src of sources) claimed += await sumTransfers(tokenAddr, src, wallet.address);
+  const deposited = await sumTransfers(tokenAddr, wallet.address, dep.miningAddress);
+  let staked = 0n, supply = 0n;
+  if (mining && DEEPFI) {
+    const deepfi = new ethers.Contract(DEEPFI, ['function totalSupply() view returns (uint256)'], provider);
+    [staked, supply] = await Promise.all([mining.totalStaked(), deepfi.totalSupply()]);
+  }
+  // Multiply before dividing. locked/supply for a few thousand of 1B truncates
+  // to zero if the ratio is taken first, and a zero supply must not open the cap.
+  const cap = supply > 0n ? (claimed * MINING_SHARE_BPS * staked) / (10_000n * supply) : 0n;
+  const room = cap > deposited ? cap - deposited : 0n;
+  return { claimed, deposited, cap, room, staked, supply };
 }
 
 async function ensureApprove(token, spender, needed) {
@@ -172,12 +199,14 @@ async function forwardRewardToken() {
   // With zero miners the pool carries forward, and the first wallet to lock
   // right before endTime would take all of it. Hold funds until miners exist.
   const bal = await reward.balanceOf(wallet.address);
+  const books = await miningRoom(await reward.getAddress());
   if ((await mining.minersCount()) === 0n) {
     if (bal >= MIN_FORWARD && bal !== lastHold) log(`hold ${ethers.formatEther(bal)} wNVDAx — 0 active miners, deposit waits for the first lock`);
     lastHold = bal;
     return;
   }
-  const amount = FORWARD_WALLET ? (bal * MINING_SHARE_BPS) / 10_000n : (owedForward < bal ? owedForward : bal);
+  const amount = books.room < bal ? books.room : bal;
+  log(`mining cap ${ethers.formatEther(books.cap)} · locked ${ethers.formatEther(books.staked)} / supply ${ethers.formatEther(books.supply)} · deposited ${ethers.formatEther(books.deposited)} · room ${ethers.formatEther(books.room)} · wallet ${ethers.formatEther(bal)}`);
   if (amount < MIN_FORWARD) return;
   await ensureApprove(reward, dep.miningAddress, amount);
   if (DRY && (await reward.allowance(wallet.address, dep.miningAddress)) < amount) {
@@ -185,7 +214,6 @@ async function forwardRewardToken() {
     return;
   }
   await send(`depositReward ${ethers.formatEther(amount)}`, mining.depositReward, [amount]);
-  owedForward = owedForward > amount ? owedForward - amount : 0n;
 }
 
 // After forwarding the pool share, move the rest out of the hot key. Never
@@ -195,8 +223,8 @@ async function sweepHeld() {
   const reward = await rewardTokenContract();
   if (!reward) return;
   const bal = await reward.balanceOf(wallet.address);
-  const owed = FORWARD_WALLET ? (bal * MINING_SHARE_BPS) / 10_000n : (owedForward < bal ? owedForward : bal);
-  const sweepable = bal - owed;
+  const { room } = await miningRoom(await reward.getAddress());
+  const sweepable = bal > room ? bal - room : 0n;
   if (sweepable < MIN_FORWARD) return;
   await send(`sweep ${ethers.formatEther(sweepable)} held → ${SWEEP_TO.slice(0, 10)}…`, reward.transfer, [SWEEP_TO, sweepable]);
 }
@@ -205,10 +233,9 @@ async function forwardHype() {
   if (!mining) return;
   const bal = await provider.getBalance(wallet.address);
   if (bal < HYPE_RESERVE) log(`warn: gas wallet ${ethers.formatEther(bal)} HYPE < reserve ${ethers.formatEther(HYPE_RESERVE)} — top up`);
-  if (!FORWARD_HYPE || (await mining.minersCount()) === 0n) return;
-  const excess = bal - HYPE_RESERVE;
-  if (excess < MIN_FORWARD) return;
-  await send(`depositRevenue ${ethers.formatEther(excess)} HYPE`, mining.depositRevenue, [0n], { value: excess });
+  // v1 pays the keeper fee with a native call before it stores the epoch.
+  // Any HYPE sitting in the contract lets a nested advanceEpoch drain the
+  // reward token. The keeper keeps HYPE for gas and does not deposit it.
 }
 
 // Each step isolated: a revert in one (e.g. settle racing another caller)
@@ -226,7 +253,9 @@ async function cycle() {
 log(`DeepFi keeper on ${chain.name} (${chain.chainId}) — wallet ${wallet.address}`);
 log(hook ? `claiming Montra pool ${POOL_ID}` : 'MONTRA_HOOK/POOL_ID unset — forwarding only');
 log(mining ? `forwarding to mining ${dep.miningAddress}` : 'mining contract not deployed — claim/collect only');
-log(`forward: ${Number(MINING_SHARE_BPS) / 100}% of ${FORWARD_WALLET ? 'whole wallet balance' : 'claimed fees'} → mining pool, rest ${SWEEP_TO ? `swept to ${SWEEP_TO}` : 'held'} · HYPE ${FORWARD_HYPE ? 'on' : 'off (gas reserve kept)'}`);
+if (process.env.KEEPER_FORWARD_WALLET === '1') log('KEEPER_FORWARD_WALLET is ignored — a percent of the whole balance would drain the held 70%');
+if (process.env.KEEPER_FORWARD_HYPE === '1') log('KEEPER_FORWARD_HYPE is ignored — native deposits arm the v1 reentrancy');
+log(`forward: at most ${Number(MINING_SHARE_BPS) / 100}% of creator claims × locked/supply, minus what is already deposited. rest ${SWEEP_TO ? `swept to ${SWEEP_TO}` : 'stays in this wallet'}`);
 if (DRY) {
   log('[dry] one cycle, no transactions');
   await cycle();

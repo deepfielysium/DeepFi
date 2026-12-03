@@ -35,7 +35,7 @@ const ADVANTAGES = [
 const JOURNEY = [
   { step: 'Commit', q: 'How much $DeepFi do you lock?', a: 'Up to 20M per wallet, 2% of supply.' },
   { step: 'Ramp', q: 'How fast does your power grow?', a: 'From 5% on day one to 100% on day 21.' },
-  { step: 'Mine', q: 'What does an epoch pay?', a: 'Your share of the hourly wNVDAx pool.' },
+  { step: 'Mine', q: 'What does an epoch pay?', a: 'Your lock’s share of supply, from the wNVDAx that actually arrived.' },
   { step: 'Claim', q: 'When do you collect?', a: 'Any time, batched by the Foreman.' },
 ];
 
@@ -237,7 +237,7 @@ export default async function Home() {
                 <dl>
                   <div><dt>wNVDAx pool</dt><dd>{fmt(latest.reward, 4)}</dd></div>
                   <div><dt>HYPE pool</dt><dd>{fmt(latest.native, 4)}</dd></div>
-                  <div><dt>Total power</dt><dd>{fmt(latest.power)}</dd></div>
+                  <div><dt>Total power</dt><dd>{fmt(latest.power, 2)}</dd></div>
                   <div><dt>Keeper</dt><dd><span className="mono">{latest.keeper ? short(latest.keeper) : '—'}</span></dd></div>
                   <div><dt>Settled</dt><dd>{new Date(latest.endTime).toUTCString().slice(5, 25)}</dd></div>
                   <div><dt>Transaction</dt><dd>{latest.tx ? <a href={`${ELYSIUM.blockExplorers.default.url}/tx/${latest.tx}`} className="mono">{short(latest.tx)}</a> : '—'}</dd></div>
@@ -262,6 +262,7 @@ export default async function Home() {
                   </li>
                 ))}
               </ul>
+              <p className="muted">Mining’s 30% is the ceiling when the whole supply is locked. A miner earns that slice times their lock divided by supply.</p>
               <div className="tax-art">
                 <IsoArt model="pie" box={170} />
               </div>
