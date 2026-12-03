@@ -80,6 +80,10 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Anyone can call advanceEpoch and earn the keeper fee. The DeepFi keeper runs it on schedule as a guarantee, not a gate.',
   },
   {
+    q: 'Is DeepFi quantum-resistant?',
+    a: 'The protocol inherits Elysium’s signature scheme, like every app on the chain — that part is not ours to change. What is ours is custody: treasury funds can sit behind hash-based authorization (see Quantum horizon), which a quantum computer cannot forge. That is already live and proven on-chain.',
+  },
+  {
     q: 'Where do creator fees actually go?',
     a: 'Montra pays them in the pool’s quote asset, wNVDAx. The keeper claims them and splits to the published targets. Every transfer is a receipt on the treasury page.',
   },
@@ -114,6 +118,7 @@ export default function DocsPage() {
             <a href="#tax">Trade tax</a>
             <a href="#ecosystem">Ecosystem</a>
             <a href="#contract">Contract</a>
+            <a href="#quantum">Quantum horizon</a>
             <a href="#faq">FAQ</a>
             <a href="#verify">Verify</a>
           </aside>
@@ -264,6 +269,34 @@ export default function DocsPage() {
                   ))}
                 </tbody>
               </table>
+            </section>
+
+            <section id="quantum" className="docs-section panel">
+              <h2>Quantum horizon</h2>
+              <p>
+                A &quot;quantum-resistant token&quot; on an EVM chain is a category error — ownership
+                is an ECDSA key, always. What can be quantum-resistant is the authorization
+                layer: how funds are allowed to move.
+              </p>
+              <p>
+                So we built that layer. The hash-sig vault gates withdrawals with a Lamport
+                one-time signature — hash preimages, not an ECDSA key — verified on-chain with
+                no oracle, no precompile, and no trusted server. 24.7&nbsp;KB of hash-chain proof
+                moved funds where no private key could.
+              </p>
+              <table className="receipts docs-table">
+                <tbody>
+                  <tr><td><b>PoC vault</b></td><td className="mono"><a href={`${explorer}/address/${contracts.PQVAULT_POC ?? ''}`}>{contracts.PQVAULT_POC ? `${contracts.PQVAULT_POC.slice(0, 10)}…${contracts.PQVAULT_POC.slice(-4)}` : 'pending deployment'}</a></td></tr>
+                  <tr><td><b>Lamport release</b></td><td className="mono"><a href={`${explorer}/tx/0x8ccc0f51352209720f1bb6d57b018f520674af67482a8216049fe9b68cb7932a`}>0x8ccc0f51…932a</a></td></tr>
+                  <tr><td><b>Scheme</b></td><td>Lamport OTS on keccak256 — hash-only security; Grover halves it, Shor can’t reach it</td></tr>
+                  <tr><td><b>Honest scope</b></td><td>Protects treasury-held funds. Miner positions and chain signatures still follow Elysium — Ethereum ships PQ by ~2029 and L2s inherit it</td></tr>
+                </tbody>
+              </table>
+              <p>
+                Watching: Ethereum’s PQ precompile fork (J*), EIP-8141 smart accounts, and
+                Montra’s teased quantum-resistant quote pairs — a QR quote asset changes what
+                miners can be paid in. Treasury custody goes Q-ready before Q-day.
+              </p>
             </section>
 
             <section id="faq" className="docs-section panel">

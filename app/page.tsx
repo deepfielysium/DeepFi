@@ -110,6 +110,7 @@ export default async function Home() {
           <div className="wrap">
             <UpdatesRail
               items={[
+                { title: 'Q-ready: hash-sig vault, withdrawals proven on-chain', model: 'vault', href: '/docs#quantum' },
                 { title: 'Mining contract audited, deploys with the DeepFi token launch', model: 'agent', href: '/docs#contract' },
                 { title: 'Epoch receipts: wNVDAx pool settles every hour', model: 'coins', href: '/app/treasury' },
                 { title: 'DeepFi live on Montra', model: 'gpu', href: 'https://montramarkets.xyz/token/0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f' },
