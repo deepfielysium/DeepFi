@@ -546,6 +546,7 @@ button { font: inherit; }
 .docs-closer p { margin-top: 10px; color: var(--ink-2); font-size: 1.05rem; }
 
 .docs-steps { display: grid; gap: 0; }
+.docs-steps-after { margin-top: 22px; }
 .docs-steps li { display: flex; gap: 20px; padding: 16px 0; border-bottom: 1px dashed var(--line); }
 .docs-steps li:last-child { border-bottom: 0; }
 .docs-step-n { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: var(--mint-200); font-family: var(--mono); font-size: 0.85rem; font-weight: 600; }

@@ -279,31 +279,50 @@ export default function DocsPage() {
             <section id="quantum" className="docs-section panel">
               <h2>Quantum horizon</h2>
               <p>
-                A quantum-resistant token on an EVM chain is a category error. Ownership of an
-                account is still an ECDSA key. This vault does not change that.
-              </p>
-              <p>
-                {quantum.whatItIs} Verification is on-chain: no oracle, no precompile, no trusted
-                server. The public key is 512 keccak hashes. A spend reveals one secret per bit
-                of the message.
+                One Lamport release, measured on Elysium. It authorizes a withdrawal from this vault.
+                It does not change account ownership, miner locks, or the chain.
               </p>
               <table className="receipts docs-table">
                 <tbody>
-                  <tr><td><b>PoC vault</b></td><td className="mono"><a href={`${explorer}/address/${quantum.proof.vault}`}>{quantum.proof.vault.slice(0, 10)}…{quantum.proof.vault.slice(-4)}</a></td></tr>
-                  <tr><td><b>Lamport release</b></td><td className="mono"><a href={`${explorer}/tx/${quantum.proof.releaseTx}`}>{quantum.proof.releaseTx.slice(0, 10)}…{quantum.proof.releaseTx.slice(-4)}</a></td></tr>
-                  <tr><td><b>This release</b></td><td>{quantum.proof.amount} to the same address that paid the gas. Calldata {quantum.proof.calldataBytes.toLocaleString('en-US')} bytes. Gas {quantum.proof.gasUsed.toLocaleString('en-US')}. {quantum.proof.preimages} preimages accepted.</td></tr>
-                  <tr><td><b>Rotation on this tx</b></td><td className="mono">{quantum.proof.oldCommitment.slice(0, 10)}…{quantum.proof.oldCommitment.slice(-4)} → {quantum.proof.newCommitment.slice(0, 10)}…{quantum.proof.newCommitment.slice(-4)}</td></tr>
-                  <tr><td><b>Assumption</b></td><td>{quantum.security.assumption}. Classical search {quantum.security.classicalQueries}. Grover takes the ideal query count to {quantum.security.groverQueries}. {quantum.security.groverNote} {quantum.security.shor}</td></tr>
-                  <tr><td><b>Not the same scheme</b></td><td>{quantum.whatItIsNot[2]}</td></tr>
-                  <tr><td><b>One-time use</b></td><td>{quantum.security.oneTime}</td></tr>
-                  <tr><td><b>Ethereum’s own plan</b></td><td>{quantum.ethereumPlan.target} Consensus scheme in that plan: {quantum.ethereumPlan.consensusScheme}, aggregated with {quantum.ethereumPlan.aggregation}.</td></tr>
+                  <tr><td><b>Vault</b></td><td className="mono"><a href={`${explorer}/address/${quantum.proof.vault}`}>{quantum.proof.vault.slice(0, 10)}…{quantum.proof.vault.slice(-4)}</a></td></tr>
+                  <tr><td><b>Release</b></td><td className="mono"><a href={`${explorer}/tx/${quantum.proof.releaseTx}`}>{quantum.proof.releaseTx.slice(0, 10)}…{quantum.proof.releaseTx.slice(-4)}</a></td></tr>
+                  <tr><td><b>Moved</b></td><td>{quantum.proof.amount}</td></tr>
+                  <tr><td><b>Calldata</b></td><td>{quantum.proof.calldataBytes.toLocaleString('en-US')} bytes</td></tr>
+                  <tr><td><b>Gas</b></td><td>{quantum.proof.gasUsed.toLocaleString('en-US')}</td></tr>
+                  <tr><td><b>Preimages</b></td><td>{quantum.proof.preimages}</td></tr>
+                  <tr><td><b>Rotated</b></td><td className="mono">{quantum.proof.oldCommitment.slice(0, 10)}…{quantum.proof.oldCommitment.slice(-4)} → {quantum.proof.newCommitment.slice(0, 10)}…{quantum.proof.newCommitment.slice(-4)}</td></tr>
                 </tbody>
               </table>
-              <p>
-                Watching the execution-layer precompiles (J*) and account migration. A hash-based
-                quote asset would change what miners can be paid in. This vault is the custody
-                experiment in front of that work.
-              </p>
+              <ul className="docs-steps docs-steps-after">
+                <li>
+                  <span className="docs-step-n">01</span>
+                  <div>
+                    <b>Scheme</b>
+                    <p>A Lamport one-time signature. 256 keccak256 preimages, checked on-chain. No oracle, no precompile, no trusted server.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="docs-step-n">02</span>
+                  <div>
+                    <b>Security</b>
+                    <p>Shor does not apply to the hash check. Grover lowers an ideal preimage search from 2^256 to about 2^128 queries. That query count is not NIST category 1, and this is not SLH-DSA.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="docs-step-n">03</span>
+                  <div>
+                    <b>Still open</b>
+                    <p>This spend named a new commitment, so the key rotated. The contract does not yet reject an empty or repeated next commitment, and the message has no chain id.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="docs-step-n">04</span>
+                  <div>
+                    <b>Ethereum’s plan</b>
+                    <p>leanXMSS for validators, aggregated with leanVM. Core L1 is aimed at about 2029, and that date can move. This vault does not inherit it.</p>
+                  </div>
+                </li>
+              </ul>
             </section>
 
             <section id="faq" className="docs-section panel">
