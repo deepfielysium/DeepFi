@@ -187,7 +187,7 @@ button { font: inherit; }
 
 /* Stats */
 .stats { padding-top: 64px; }
-.stats-row { display: grid; grid-template-columns: repeat(5, 1fr); margin: 28px 0 0; border-block: 1px solid var(--line); }
+.stats-row { display: grid; grid-template-columns: repeat(6, 1fr); margin: 28px 0 0; border-block: 1px solid var(--line); }
 .stats-row div { padding: 26px 20px; text-align: center; }
 .stats-row div + div { border-left: 1px solid var(--line); }
 .stats-row dt { font-size: 0.88rem; color: var(--ink-3); }
@@ -367,7 +367,7 @@ button { font: inherit; }
   .stats-row div { border-left: 0 !important; border-top: 1px solid var(--line); }
   .stats-row div:nth-child(-n + 2) { border-top: 0; }
   .stats-row div:nth-child(even) { border-left: 1px solid var(--line) !important; }
-  .stats-row div:last-child { grid-column: 1 / -1; border-left: 0 !important; }
+  .stats-row div:last-child { grid-column: auto; }
   .grid-4, .grid-3, .journey-grid { grid-template-columns: 1fr; }
   .journey-grid::before { display: none; }
   .orbit-map { height: auto; display: grid; gap: 12px; }

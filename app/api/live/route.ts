@@ -3,7 +3,7 @@
 // for a few seconds so a room full of open tabs does not stampede it.
 
 import { NextResponse } from 'next/server';
-import { fetchNetwork } from '@/lib/chain';
+import { fetchBurned, fetchNetwork } from '@/lib/chain';
 import type { LiveFeed } from '@/lib/live';
 import { fetchInflows, treasuryAddress } from '@/lib/montra';
 
@@ -17,9 +17,10 @@ export async function GET() {
   if (memo && now - memo.at < TTL) {
     return NextResponse.json(memo.body, { headers: { 'cache-control': 'no-store' } });
   }
-  const [net, inflows] = await Promise.all([
+  const [net, inflows, burn] = await Promise.all([
     fetchNetwork().catch(() => null),
     fetchInflows(treasuryAddress(), 6).catch(() => null),
+    fetchBurned().catch(() => null),
   ]);
   const body: LiveFeed = {
     at: now,
@@ -33,11 +34,14 @@ export async function GET() {
     native: net?.pendingNative ?? null,
     deepfi: net?.pendingDeepfi ?? null,
     settled: net?.settled ?? null,
+    burned: burn?.burned ?? null,
+    supply: burn?.supply ?? null,
+    burns: burn ? burn.receipts.map((r) => ({ amount: r.amount, hash: r.hash, at: r.at })) : null,
     inflows: inflows
       ? inflows.map((t) => ({ asset: t.asset, value: t.value, at: t.at, hash: t.hash }))
       : null,
   };
   // A total miss must not stick for the full interval.
-  if (net || inflows) memo = { at: now, body };
+  if (net || inflows || burn) memo = { at: now, body };
   return NextResponse.json(body, { headers: { 'cache-control': 'no-store' } });
 }

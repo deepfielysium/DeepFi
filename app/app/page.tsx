@@ -18,7 +18,7 @@ const nvda = (x: number) => poolFmt(x);
 const utc = (t: number) => new Date(t).toUTCString().slice(5, 25);
 
 export default function MinePage() {
-  const { address, pos, net: realNet, now, busy, receipt, connect } = useMiner();
+  const { address, pos, net: realNet, live, now, busy, receipt, connect } = useMiner();
   // Sim numbers only exist before the contract is deployed. Once live, a
   // failed RPC read must render honest blanks — never fake epochs.
   const sim = !MINING_ADDRESS;
@@ -50,6 +50,7 @@ export default function MinePage() {
         </dl>
         {sim && <p className="sim-tag">simulation · live data starts at deploy</p>}
         {!sim && !net && <p className="sim-tag">Elysium RPC unreachable — retrying…</p>}
+        <BurnLine burned={live?.burned} supply={live?.supply} />
         <FeesArriving />
       </main>
     );
@@ -73,6 +74,7 @@ export default function MinePage() {
         </p>
       </div>
 
+      <BurnLine burned={live?.burned} supply={live?.supply} />
       <dl className="kpis">
         <div><dt>Locked</dt><dd>{fmt(activeLock(pos), 2)} <small>DeepFi</small></dd></div>
         <div><dt>Mining power</dt><dd>{fmt(pos.power, 2)} <small>{pct(share)}</small></dd></div>
@@ -273,6 +275,12 @@ function ClaimCard({ pos, pending }: { pos: Position; pending: number }) {
       </button>
     </section>
   );
+}
+
+function BurnLine({ burned, supply }: { burned?: number | null; supply?: number | null }) {
+  if (burned == null) return null;
+  const pct = supply ? (burned / supply) * 100 : null;
+  return <p className="muted">Burned supply {fmt(burned, 2)} DeepFi{pct == null ? '' : ` · ${fmt(pct, 2)}% of supply`}</p>;
 }
 
 function FeesArriving() {

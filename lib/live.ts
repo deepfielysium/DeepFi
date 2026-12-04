@@ -9,6 +9,8 @@ export type LiveInflow = {
   hash: string;
 };
 
+export type LiveBurn = { amount: number; hash: string; at: number | null };
+
 export type LiveFeed = {
   at: number;
   epoch: number | null;
@@ -21,5 +23,8 @@ export type LiveFeed = {
   native: number | null;
   deepfi: number | null;
   settled: number | null;
+  burned: number | null;
+  supply: number | null;
+  burns: LiveBurn[] | null;
   inflows: LiveInflow[] | null;
 };

@@ -31,7 +31,7 @@ export const FOOTER: Record<string, { label: string; href?: string }[]> = {
   ],
   Transparency: [
     { label: 'Treasury', href: '/app/treasury' },
-    { label: 'Burns', href: '/app/treasury' },
+    { label: 'Burns', href: '/app/treasury#burn' },
     { label: 'Epoch receipts', href: '/app/treasury' },
     { label: 'Contract tests', href: `${REPO}/tree/main/test` },
   ],

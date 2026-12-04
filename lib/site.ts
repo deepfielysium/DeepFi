@@ -4,7 +4,7 @@
 
 import { ethers } from 'ethers';
 import { mining, token, provider, TOKEN_ADDRESS, REWARD_TOKEN_ADDRESS, DEPLOY_BLOCK } from './contracts';
-import { fetchNetwork, fmt, poolFmt } from './chain';
+import { fetchBurned, fetchNetwork, fmt, poolFmt } from './chain';
 
 export const CONTRACT_ADDRESS = TOKEN_ADDRESS ?? '';
 export const REWARD_ADDRESS = REWARD_TOKEN_ADDRESS ?? '';
@@ -33,12 +33,14 @@ export async function fetchStats(): Promise<Stat[]> {
     settled = evs.length; // EpochAdvanced only fires for FINALIZED epochs — empty epochs advance without it
     for (const ev of evs) paid += num((ev as ethers.EventLog).args.rewardPool);
   } catch { /* log range capped — paid stays 0 rather than a slow scan */ }
+  const burn = await fetchBurned().catch(() => null);
   return [
     { label: 'DeepFi locked', value: n.totalStaked >= 1e6 ? `${fmt(n.totalStaked / 1e6, 2)}M` : fmt(n.totalStaked, 2) },
     { label: 'Active miners', value: fmt(n.miners) },
     { label: 'Epochs settled', value: fmt(settled) },
     { label: 'wNVDAx settled', value: poolFmt(paid) },
     { label: 'wNVDAx pool live', value: n.pendingReward > 0 && n.pendingReward < 0.001 ? fmt(n.pendingReward, 8) : fmt(n.pendingReward, 4) },
+    { label: 'DeepFi burned', value: burn ? fmt(burn.burned, 2) : '—' },
   ];
 }
 

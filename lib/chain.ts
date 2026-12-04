@@ -61,6 +61,32 @@ export type Network = {
 
 const num = (x: bigint | number) => Number(ethers.formatEther(x));
 
+// Buybacks are transfers to the dead address. Its balance is the burned supply.
+// The token's first logs are before the mining deploy block, so a scan that
+// starts at DEPLOY_BLOCK would hide the earlier burn.
+export const DEAD = '0x000000000000000000000000000000000000dEaD';
+const TOKEN_LOG_BLOCK = 15_550_000;
+
+export type BurnReceipt = { hash: string; amount: number; at: number | null; block: number };
+export type BurnSupply = { burned: number; supply: number; receipts: BurnReceipt[] };
+
+export async function fetchBurned(): Promise<BurnSupply | null> {
+  if (!token || !provider) return null;
+  const tk = token;
+  const [bal, supply] = await Promise.all([tk.balanceOf(DEAD), tk.totalSupply()]);
+  let receipts: BurnReceipt[] = [];
+  try {
+    const logs = await tk.queryFilter(tk.filters.Transfer(null, DEAD), TOKEN_LOG_BLOCK);
+    const rows = logs.map((ev) => {
+      const log = ev as ethers.EventLog;
+      return { hash: log.transactionHash, amount: num(log.args.value as bigint), block: log.blockNumber, at: null as number | null };
+    }).sort((a, b) => b.block - a.block).slice(0, 8);
+    const stamps = await Promise.all(rows.map((r) => provider.getBlock(r.block).catch(() => null)));
+    receipts = rows.map((r, i) => ({ ...r, at: stamps[i] ? Number(stamps[i]!.timestamp) * 1000 : null }));
+  } catch { /* the balance above is the total even when log history is capped */ }
+  return { burned: num(bal), supply: num(supply), receipts };
+}
+
 export async function fetchNetwork(): Promise<Network | null> {
   if (!mining) return null;
   const [epoch, epochStart, staked, miners, pR, pN, pD, power] = await Promise.all([

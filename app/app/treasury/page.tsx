@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import IsoArt from '@/components/IsoArt';
 import { TAX, fetchReceipts, fetchLatestEpoch, fetchRewardBooks, miningRoom, ether, MINING_SHARE_BPS, type RewardBooks } from '@/lib/site';
-import { fetchNetwork, fmt, poolFmt, short, ELYSIUM, type Network } from '@/lib/chain';
+import { fetchBurned, fetchNetwork, fmt, poolFmt, short, ELYSIUM, DEAD, type Network, type BurnSupply } from '@/lib/chain';
 import AutoRefresh from '@/components/AutoRefresh';
 import { fetchCreatorFees, fetchInflows, treasuryAddress, type CreatorFees } from '@/lib/montra';
 import { simNetwork, simLatestEpoch, simReceipts, simFees, simInflows } from '@/lib/sim';
@@ -17,17 +17,17 @@ const PHASES = [
   { q: "Q4 '26", title: 'Contract audited', body: 'Mining contract hardened and tested. 14 invariants proven on Elysium tooling.', state: 'Done' },
   { q: "Q4 '26", title: 'Mining live', body: 'DeepFi launches on Montra paired with wNVDAx at the 3% tier; the contract deploys the same day. Foreman keeper settles hourly epochs and auto-claims creator fees.', state: 'Next', live: (n: Network) => n.epoch >= 2 },
   { q: "Q1 '27", title: 'Treasury compounding', body: 'Creator fees stream into the reward pools; every split published as on-chain receipts. Community channels go live.', state: 'Later', live: (n: Network, f: CreatorFees | null) => (f != null && f.claimed != null && f.claimed !== '0') || n.pendingReward > 0 || n.pendingNative > 0 },
-  { q: "Q1 '27", title: 'First GPUs', body: 'Treasury buys GPU rigs once tax revenue lands, and publishes the invoices.', state: 'Later' },
-  { q: "Q2 '27", title: 'Open operators', body: 'External rig operators earn a share of compute revenue. Admin keys renounced.', state: 'Later' },
-  { q: "Q3 '27", title: 'Inference API', body: 'Rigs serve paid inference over an OpenAI-compatible endpoint. Revenue flows back to miners.', state: 'Later' },
-  { q: "Q4 '27", title: 'Agent marketplace', body: 'On-chain model registry: AI agents pick the model per task and pay per call in wNVDAx. An Akash/Morpheus-style compute market on Elysium.', state: 'Later' },
+  { q: "Q2 '27", title: 'Agent marketplace', body: 'The registry contract lists models and takes wNVDAx per call. Writing it buys no machine. A call is answered only once a computer is serving.', state: 'Later' },
+  { q: "Q2 '27", title: 'Open operators', body: 'Operators bring their own rigs and earn a share of compute revenue. DeepFi does not buy the first machine. Admin keys renounced.', state: 'Later' },
+  { q: "Q3 '27", title: 'Inference API', body: 'Serving computers, starting with operators, answer paid calls over an OpenAI-compatible endpoint. Revenue flows back to miners.', state: 'Later' },
+  { q: "Q4 '27", title: 'First GPU', body: 'Treasury buys one 32GB inference workstation once it can pay for it, and publishes the invoice that day.', state: 'Later' },
 ];
 
 export default async function TreasuryPage() {
-  const [realNet, realLatest, realReceipts, realFees, realInflows, books] = await Promise.all([
+  const [realNet, realLatest, realReceipts, realFees, realInflows, books, burn] = await Promise.all([
     fetchNetwork().catch(() => null), fetchLatestEpoch().catch(() => null), fetchReceipts(8).catch(() => []),
     fetchCreatorFees().catch(() => null), fetchInflows(treasuryAddress(), 10).catch(() => []),
-    fetchRewardBooks().catch(() => null),
+    fetchRewardBooks().catch(() => null), fetchBurned().catch(() => null),
   ]);
   // Sim numbers only exist before the contract is deployed. Once live, failed
   // reads render honest blanks — never fake epochs or pools.
@@ -93,6 +93,7 @@ export default async function TreasuryPage() {
             <SplitReceipt fees={fees} books={books} />
           </section>
 
+          <BurnSupplyPanel burn={burn} />
         </div>
 
         <div className="app-col">
@@ -194,6 +195,51 @@ export default async function TreasuryPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+function BurnSupplyPanel({ burn }: { burn: BurnSupply | null }) {
+  const pct = burn && burn.supply > 0 ? (burn.burned / burn.supply) * 100 : null;
+  return (
+    <section className="panel" id="burn" aria-labelledby="burn-title">
+      <div className="panel-head">
+        <div>
+          <h2 id="burn-title">Burned supply</h2>
+          <p>DeepFi held by the dead address. This balance is read from the chain on each refresh.</p>
+        </div>
+        <IsoArt model="burn" box={72} />
+      </div>
+      <dl className="stat-grid two">
+        <div>
+          <dt>Burned</dt>
+          <dd>{burn ? `${fmt(burn.burned, 2)} DeepFi` : '—'}</dd>
+        </div>
+        <div>
+          <dt>Of supply</dt>
+          <dd>{pct == null ? '—' : `${fmt(pct, 2)}%`}</dd>
+        </div>
+      </dl>
+      <div className="table-scroll">
+        <table className="receipts">
+          <thead>
+            <tr><th scope="col">Time</th><th scope="col">Amount</th><th scope="col">To</th><th scope="col">Tx</th></tr>
+          </thead>
+          <tbody>
+            {(burn?.receipts ?? []).map((r) => (
+              <tr key={r.hash}>
+                <td>{r.at ? new Date(r.at).toUTCString().slice(5, 25) : `block ${fmt(r.block)}`}</td>
+                <td>{fmt(r.amount, 2)} DeepFi</td>
+                <td className="mono"><a href={`${ELYSIUM.blockExplorers.default.url}/address/${DEAD}`}>{short(DEAD)}</a></td>
+                <td className="mono"><a href={`${ELYSIUM.blockExplorers.default.url}/tx/${r.hash}`}>{short(r.hash)}</a></td>
+              </tr>
+            ))}
+            {(!burn || burn.receipts.length === 0) && (
+              <tr><td colSpan={4} className="muted">{burn ? 'No burns recorded yet.' : 'Burn balance loads with the token.'}</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 

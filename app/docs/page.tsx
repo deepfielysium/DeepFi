@@ -100,8 +100,8 @@ export default function DocsPage() {
           <p className="eyebrow">Documentation</p>
           <h1>The internet has money.<br /><span>It still needs compute.</span></h1>
           <p className="docs-lede">
-            DeepFi is a mining protocol on Elysium. Lock $DeepFi, earn wNVDAx every
-            hour, and fund the GPU rigs that agents pay to use.
+            DeepFi is a mining protocol on Elysium. Lock $DeepFi and earn wNVDAx every
+            hour. The agent registry comes before DeepFi buys its own rig.
           </p>
         </div>
       </header>
@@ -159,9 +159,11 @@ export default function DocsPage() {
               </p>
               <p>
                 The vision is to turn trading volume into compute. The 3% trade tax on
-                Montra accumulates in the treasury and buys GPU rigs over time. The rigs
-                serve paid inference to AI agents, and that revenue returns to the pools.
-                Yield that starts as emissions graduates into real work.
+                Montra accumulates in the treasury. The model registry comes first, then
+                operators who bring their own machines. DeepFi buys one workstation once
+                the treasury can pay for it and publishes the invoice that day. Served
+                calls return their revenue to the pools. Yield that starts as emissions
+                graduates into real work.
               </p>
               <p>
                 Everything that matters is on-chain and readable: locks, epochs, pools,
