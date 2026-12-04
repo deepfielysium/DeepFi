@@ -315,6 +315,13 @@ export default function DocsPage() {
               ))}
               <h3 className="docs-steps-after">Seven checks on the current contract</h3>
               <p>Re-run with <span className="mono">forge test --match-contract PQVaultTest</span>. These are local measurements. They are not seven more receipts. Each Elysium receipt above verifies 256 of 256 preimages.</p>
+              <h3 className="docs-steps-after">One million local replays</h3>
+              <p>
+                <span className="mono">{quantum.replay.command}</span> repeats the hardened check on random keys.
+                The recorded run finished {quantum.replay.trials.toLocaleString('en-US')} trials in {quantum.replay.seconds.toLocaleString('en-US')} seconds.
+                Every valid signature passed. A flipped secret was rejected, and so was a signature made for another chain id.
+                The replays stay on the computer that runs them. The Elysium receipts are the three releases above.
+              </p>
               <table className="receipts docs-table">
                 <tbody>
                   {quantum.checks.map((c) => (

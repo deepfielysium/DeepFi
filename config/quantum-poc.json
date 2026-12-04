@@ -81,6 +81,15 @@
       }
     ]
   },
+  "replay": {
+    "trials": 1000000,
+    "seconds": 1934.1,
+    "passed": 1000000,
+    "flippedSecretRejected": 1000000,
+    "otherChainRejected": 1000000,
+    "chainId": 99901,
+    "command": "node scripts/pqsim.mjs"
+  },
   "checks": [
     { "test": "test_release_with_valid_sig", "result": "A valid signature releases the amount and rotates the commitment." },
     { "test": "test_wrong_sig_reverts", "result": "One flipped preimage is rejected." },

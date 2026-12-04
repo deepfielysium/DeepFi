@@ -69,6 +69,8 @@ The first Lamport receipt is still the measured 0.003 HYPE release. The upgrade 
 
 The first receipt is the original vault, and it still stands at 0.003 HYPE. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The upgrade is the hardened vault. It does both. That vault has released three times: 0.003 HYPE, then 1 HYPE, then 0.1 HYPE. Each key signed once.
 
+The same check was replayed on one million random keys, in 1,934.1 seconds, with no failures. Run it again with `node scripts/pqsim.mjs`. The three Elysium releases remain the receipts.
+
 Ethereum's plan, leanXMSS aggregated with leanVM, aims core L1 at about 2029, and that date can move. This vault does not inherit it. The notes and the receipts are on [the docs](https://www.deep-fi.xyz/docs#quantum).
 
 | | Vault | Release |
