@@ -21,7 +21,8 @@
         "MONTRA_HOOK": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec",
         "MONTRA_POOL_ID": "0x22a26a0faa6704d1ca81c05e5da1b0da197a5a8121cf015838d29c7849e8049f",
         "PQVAULT_POC": "0xC5727C2E6B831F5A68D6176c749B9bea436f354d",
-        "PQVAULT_HARDENED": "0x8C52473da95d675369F92a04B01ED5Fb011f101F"
+        "PQVAULT_HARDENED": "0x8C52473da95d675369F92a04B01ED5Fb011f101F",
+        "MINING_CONTRACT_Q": "0x26884F30F405a8ef2db8fDFA18182Faf55D1C3D4"
       },
       "expectedSurface": {
         "MINING_CONTRACT": [
@@ -51,7 +52,7 @@
           "epochs(uint256)"
         ]
       },
-      "notes": "rebrand target chain for DeepFi — contracts{} empty until redeployed"
+      "notes": "Elysium mainnet. MINING_CONTRACT is the live lock. MINING_CONTRACT_Q is the next lock."
     },
     "elysium-testnet": {
       "chainId": 99801,

@@ -12,7 +12,11 @@ import { simNetwork } from '@/lib/sim';
 import { MINING_ADDRESS } from '@/lib/contracts';
 import { MONTRA_TOKEN_URL } from '@/lib/site';
 import quantum from '@/config/quantum-poc.json' with { type: 'json' };
+import chains from '@/config/chains.json' with { type: 'json' };
 import { useI18n } from '@/lib/i18n';
+
+const activeChain = chains.chains[chains.active as keyof typeof chains.chains];
+const NEXT_LOCK = activeChain.contracts.MINING_CONTRACT_Q;
 
 const date = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -304,11 +308,14 @@ function VaultFrame() {
         </div>
       </div>
       <ol className="frame-steps">
-        {steps.map(([state, title, body]) => (
+        {steps.map(([state, title, body], i) => (
           <li key={title}>
             <span className="eyebrow">{state}</span>
             <b>{title}</b>
             <p className="muted">{body}</p>
+            {i === 2 && NEXT_LOCK && (
+              <p className="muted"><a href={`${activeChain.explorer}/address/${NEXT_LOCK}`}>{short(NEXT_LOCK)}</a></p>
+            )}
           </li>
         ))}
       </ol>

@@ -83,7 +83,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Is DeepFi quantum-resistant?',
-    a: `No. Elysium accounts stay ECDSA. Locks on the live mining contract stay on the account key. The first release of ${quantum.proof.amount} was authorized by 256 keccak preimages. The upgrade is a hardened vault: it rejects an empty or repeated next commitment and binds chain id. That vault has released three times, 0.003 HYPE, then 1 HYPE, then 0.1 HYPE, and each key signed once. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain. A separate mining contract in the source would use that same check before a lock leaves. It has no address. The vault stays a vault.`,
+    a: `No. Elysium accounts stay ECDSA. Locks on the live mining contract stay on the account key. The first release of ${quantum.proof.amount} was authorized by 256 keccak preimages. The upgrade is a hardened vault: it rejects an empty or repeated next commitment and binds chain id. That vault has released three times, 0.003 HYPE, then 1 HYPE, then 0.1 HYPE, and each key signed once. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain. A separate mining contract uses that same check before a lock leaves. It is on Elysium at 0x26884F30F405a8ef2db8fDFA18182Faf55D1C3D4. The vault stays a vault.`,
   },
   {
     q: 'Where do creator fees actually go?',
@@ -326,8 +326,10 @@ export default function DocsPage() {
               <p>
                 A miner who wants the hash check leaves through one of those two exits
                 first. The tokens return to that miner’s own wallet. They can then lock
-                again in a separate contract. That contract is in the source and has no
-                address. A lock that is still inside the live contract stays there.
+                again in the next contract,{' '}
+                <a href={`${explorer}/address/${contracts.MINING_CONTRACT_Q}`}>0x26884F30F405a8ef2db8fDFA18182Faf55D1C3D4</a>.
+                Its reward token is wNVDAx. A lock of 1,000 DeepFi is already on it.
+                A lock that is still inside the live contract stays there.
                 The live contract does not gain a second exit.
               </p>
               <p>
@@ -449,7 +451,7 @@ export default function DocsPage() {
               <ul className="docs-links">
                 <li><a href={explorer}>Elysium explorer</a>. Every call and receipt</li>
                 <li><a href="/app/treasury">Treasury</a>. Pools, creator earn, epoch receipts</li>
-                <li><a href="https://github.com/deepfielysium/DeepFi">Source</a>. Contracts and tests. The registry and the next lock have no address</li>
+                <li><a href="https://github.com/deepfielysium/DeepFi">Source</a>. Contracts and tests. The registry has no address. The next lock is <a href={`${explorer}/address/${contracts.MINING_CONTRACT_Q}`}>0x26884F30F405a8ef2db8fDFA18182Faf55D1C3D4</a></li>
                 <li><a href="https://montramarkets.xyz/docs">Montra docs</a>. The launchpad underneath</li>
               </ul>
             </section>
