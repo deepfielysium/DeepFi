@@ -16,7 +16,8 @@ import chains from '@/config/chains.json' with { type: 'json' };
 import { useI18n } from '@/lib/i18n';
 
 const activeChain = chains.chains[chains.active as keyof typeof chains.chains];
-const NEXT_LOCK = activeChain.contracts.MINING_CONTRACT_Q;
+const NEXT_LOCK =
+  'MINING_CONTRACT_Q' in activeChain.contracts ? activeChain.contracts.MINING_CONTRACT_Q : '';
 
 const date = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
