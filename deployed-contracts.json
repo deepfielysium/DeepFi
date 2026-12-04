@@ -2195,6 +2195,15 @@
     "miningQRewardTx": "0x8fea1e773517c662f7cb26c588f43cecc6d34b02c542ff368840f892edcca584",
     "miningQProofTx": "0xf38779e4d032dbb30558bbb01b1aa89c3dc4ad5a9f6ff118d1c3d240f245efbf",
     "miningQProofCommitment": "0xe43214d8846f44fdd452a09ef57f71a1ac9a90a29a0872c9c960a79c46afdb13",
-    "miningQDeployedAt": "2026-12-04T17:22:08.447Z"
+    "miningQDeployedAt": "2026-12-04T17:22:08.447Z",
+    "registryAddress": "0x483861417197cEFc9D251E52c782754A6A923106",
+    "registryDeployBlock": 17282715,
+    "registryDeployTx": "0x70626597d0d53302abb336e7c16acba203b99e33ca2ad1629db722819ae1005b",
+    "registryArmed": true,
+    "registryDeployedAt": "2026-12-04T20:05:31.988Z",
+    "registryClosedAddress": "0x16D256b719051c9b01c79CB982204978400A2788",
+    "registryArmTx": "0x08a9ccb0fb40aa8c0cb99e699439837dbf3a298818176945f1f0ac27e0b166d0",
+    "registryOperatorBps": 9500,
+    "registryMinerBps": 500
   }
 }

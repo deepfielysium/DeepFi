@@ -52,13 +52,14 @@ const TAX_KEY: Record<string, Key> = {
 };
 
 export default function HomeView({
-  sim, stats, latest, shift, net,
+  sim, stats, latest, shift, net, market,
 }: {
   sim: boolean;
   stats: Stat[];
   latest: Latest;
   shift: ShiftRow[];
   net: Network | null;
+  market: { read: 'ok' | 'failed'; deployed: boolean; armed: boolean; address: string | null; models: number; rigs: number; calls: number | null; operatorBps: number | null; minerBps: number | null };
 }) {
   const { t, lang } = useI18n();
   const rows = stats.length ? stats : ['DeepFi locked', 'Active miners', 'Epochs settled'].map((label) => ({ label, value: '—' }));
@@ -102,6 +103,32 @@ export default function HomeView({
               { title: lang === 'en' ? 'Treasury: every split published on-chain' : t('res.3.t'), model: 'burn', href: '/app/treasury' },
             ]} />
           </div>
+        </section>
+        <section
+          className="section wrap"
+          aria-labelledby="market-live"
+          data-registry={market.read}
+          data-deployed={market.read === 'ok' && market.deployed ? '1' : '0'}
+          data-armed={market.read === 'ok' && market.armed ? '1' : '0'}
+          data-operator={market.read === 'ok' && market.armed && market.operatorBps != null ? market.operatorBps : ''}
+          data-miner={market.read === 'ok' && market.armed && market.minerBps != null ? market.minerBps : ''}
+        >
+          <h2 id="market-live" className="h2">{t('mkt.h')}</h2>
+          <p className="lead">{t(market.read === 'ok' && market.deployed ? (market.armed ? 'mkt.set' : 'mkt.quiet') : 'mkt.p')}</p>
+          {market.read === 'ok' && market.deployed && market.address && (
+            <p className="mono"><a href={`${ELYSIUM.blockExplorers.default.url}/address/${market.address}`}>{market.address}</a></p>
+          )}
+          {market.read === 'ok' && market.armed && market.operatorBps != null && market.minerBps != null && (
+            <p className="muted">{t('mkt.worker')} {market.operatorBps / 100}% · {t('mkt.pool')} {market.minerBps / 100}%</p>
+          )}
+          <dl className="kpis">
+            <div><dt>{t('mkt.models')}</dt><dd>{market.read === 'ok' && market.deployed ? fmt(market.models) : '—'}</dd></div>
+            <div><dt>{t('mkt.rigs')}</dt><dd>{market.read === 'ok' && market.deployed ? fmt(market.rigs) : '—'}</dd></div>
+            <div><dt>{t('mkt.calls')}</dt><dd>{market.read === 'ok' && market.deployed && market.calls != null ? fmt(market.calls) : '—'}</dd></div>
+          </dl>
+          {market.read !== 'ok' && <p className="muted">{t('mkt.unread')}</p>}
+          {market.read === 'ok' && market.deployed && market.models === 0 && <p className="muted">{t('mkt.none')}</p>}
+          <p><a href="/app/marketplace">{t('nav.market')}</a></p>
         </section>
         <section className="section wrap" aria-labelledby="quantum-title">
           <h2 id="quantum-title" className="h2 center">{t('quantum.title')}</h2>

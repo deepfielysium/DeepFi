@@ -11,6 +11,7 @@
     "operator": "node scripts/operator.mjs",
     "operator-backend": "node scripts/operator-backend.mjs",
     "operator-e2e": "node scripts/operator-e2e.mjs",
+    "registry-e2e": "node scripts/registry-mainnet-e2e.mjs",
     "brand": "node scripts/brand.mjs"
   },
   "dependencies": {

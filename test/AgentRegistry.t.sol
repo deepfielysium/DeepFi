@@ -54,15 +54,12 @@ contract AgentRegistryTest {
     DeepFiToken deepfi;
     MockWnvdax wnvda;
     MiningContractV2 mining;
+    MiningContractV2 next;
     AgentRegistry reg;
 
     address caller = address(0xCA11);
     address operator = address(0x0B0B);
     address stranger = address(0xBEEF);
-    // Example only, so the arithmetic is checkable. Not a published rate,
-    // and not the 3% trade-tax target.
-    uint256 constant OPERATOR_BPS = 2000;
-    uint256 constant MINER_BPS = 8000;
     uint256 constant PRICE = 100 ether;
     bytes32 constant NAME = "model-a";
     bytes32 constant LABEL = "operator-rig";
@@ -73,7 +70,10 @@ contract AgentRegistryTest {
         wnvda = new MockWnvdax();
         mining = new MiningContractV2(address(deepfi));
         mining.setRewardToken(address(wnvda));
-        reg = new AgentRegistry(address(wnvda), address(mining), OPERATOR_BPS, MINER_BPS);
+        next = new MiningContractV2(address(deepfi));
+        next.setRewardToken(address(wnvda));
+        reg = new AgentRegistry();
+        reg.arm(address(wnvda), address(mining), address(next));
         wnvda.mint(caller, 1_000 ether);
     }
 
@@ -192,9 +192,10 @@ contract AgentRegistryTest {
 
         vm.prank(caller);
         reg.accept(callId);
-        uint256 operatorAmount = (PRICE * OPERATOR_BPS) / 10000;
+        uint256 operatorAmount = (PRICE * reg.OPERATOR_BPS()) / 10000;
         require(wnvda.balanceOf(operator) == operatorAmount, "operator share");
         require(mining.pendingRewardPool() == PRICE - operatorAmount, "miner share");
+        require(next.pendingRewardPool() == 0, "no power, so the next pool waits");
         (,,, uint256 escrow, bytes32 answer, bool served,,) = reg.calls(callId);
         require(served && escrow == 0 && answer == ANSWER, "served");
     }
@@ -224,7 +225,10 @@ contract AgentRegistryTest {
         MockFeeWnvdax fee = new MockFeeWnvdax();
         MiningContractV2 feeMining = new MiningContractV2(address(deepfi));
         feeMining.setRewardToken(address(fee));
-        AgentRegistry feeReg = new AgentRegistry(address(fee), address(feeMining), OPERATOR_BPS, MINER_BPS);
+        MiningContractV2 feeNext = new MiningContractV2(address(deepfi));
+        feeNext.setRewardToken(address(fee));
+        AgentRegistry feeReg = new AgentRegistry();
+        feeReg.arm(address(fee), address(feeMining), address(feeNext));
         fee.mint(caller, PRICE);
         vm.prank(caller);
         uint256 modelId = feeReg.listModel(NAME, PRICE);
@@ -244,16 +248,52 @@ contract AgentRegistryTest {
     }
 
     function test_payment_must_be_the_mining_reward_token() public {
-        try new AgentRegistry(address(deepfi), address(mining), OPERATOR_BPS, MINER_BPS) {
+        AgentRegistry fresh = new AgentRegistry();
+        try fresh.arm(address(deepfi), address(mining), address(next)) {
             _reverted(true);
         } catch {
             _reverted(false);
         }
-        try new AgentRegistry(address(wnvda), address(mining), 10000, 0) {
+        try fresh.arm(address(wnvda), address(mining), address(mining)) {
             _reverted(true);
         } catch {
             _reverted(false);
         }
+        require(!fresh.armed(), "stayed closed");
+        require(fresh.OPERATOR_BPS() == 9500 && fresh.MINER_BPS() == 500, "the rate is the constant");
+    }
+
+    function test_a_closed_registry_takes_nothing() public {
+        AgentRegistry closed = new AgentRegistry();
+        require(!closed.armed(), "closed");
+        uint256 beforeBal = wnvda.balanceOf(caller);
+        vm.prank(caller);
+        wnvda.approve(address(closed), PRICE);
+        vm.prank(caller);
+        try closed.listModel(NAME, PRICE) returns (uint256) { _reverted(true); } catch { _reverted(false); }
+        vm.prank(caller);
+        try closed.pay(1, 1, PRICE) returns (uint256) { _reverted(true); } catch { _reverted(false); }
+        require(wnvda.balanceOf(caller) == beforeBal, "nothing taken");
+        require(closed.modelCount() == 0 && closed.callCount() == 0, "nothing recorded");
+    }
+
+    function test_arm_is_once() public {
+        try reg.arm(address(wnvda), address(mining), address(next)) { _reverted(true); } catch { _reverted(false); }
+        require(reg.OPERATOR_BPS() == 9500 && reg.MINER_BPS() == 500, "split stayed");
+    }
+
+    function test_a_stranger_cannot_arm() public {
+        AgentRegistry fresh = new AgentRegistry();
+        vm.prank(stranger);
+        try fresh.arm(address(wnvda), address(mining), address(next)) { _reverted(true); } catch { _reverted(false); }
+        require(!fresh.armed(), "stranger armed it");
+    }
+
+    function test_renounce_before_arm_closes_the_split() public {
+        AgentRegistry fresh = new AgentRegistry();
+        fresh.renounceOwnership();
+        try fresh.arm(address(wnvda), address(mining), address(next)) { _reverted(true); } catch { _reverted(false); }
+        require(!fresh.armed(), "still unset");
     }
 
     function test_renounce_is_the_only_admin_act() public {
@@ -321,7 +361,7 @@ contract AgentRegistryTest {
         try reg.refund(callId) { _reverted(true); } catch { _reverted(false); }
         vm.prank(stranger);
         reg.settle(callId);
-        uint256 operatorAmount = (PRICE * OPERATOR_BPS) / 10000;
+        uint256 operatorAmount = (PRICE * reg.OPERATOR_BPS()) / 10000;
         require(wnvda.balanceOf(operator) == operatorAmount, "operator share");
         require(wnvda.balanceOf(stranger) == 0, "settler unpaid");
         require(mining.pendingRewardPool() == PRICE - operatorAmount, "miner share");
@@ -343,6 +383,38 @@ contract AgentRegistryTest {
         (uint256 locked,,,) = mining.miners(miner);
         require(locked == 10_000 ether, "lock stayed");
         require(mining.totalStaked() == 10_000 ether, "stake stayed");
+    }
+
+    function test_miner_share_follows_power() public {
+        address liveMiner = address(0x1111);
+        address nextMiner = address(0x2222);
+        deepfi.transfer(liveMiner, 1_000 ether);
+        deepfi.transfer(nextMiner, 3_000 ether);
+        vm.prank(liveMiner);
+        deepfi.approve(address(mining), 1_000 ether);
+        vm.prank(liveMiner);
+        mining.lock(1_000 ether);
+        vm.prank(nextMiner);
+        deepfi.approve(address(next), 3_000 ether);
+        vm.prank(nextMiner);
+        next.lock(3_000 ether);
+        vm.warp(block.timestamp + 1 hours + 1);
+
+        (uint256 modelId, uint256 rigId) = _listAndArm();
+        uint256 callId = _pay(modelId, rigId);
+        vm.prank(operator);
+        reg.serve(callId, ANSWER);
+        vm.prank(caller);
+        reg.accept(callId);
+
+        uint256 minerShare = (PRICE * reg.MINER_BPS()) / 10000;
+        uint256 liveWeight = mining.computeTotalMiningPowerAt(block.timestamp);
+        uint256 nextWeight = next.computeTotalMiningPowerAt(block.timestamp);
+        uint256 liveAmount = (minerShare * liveWeight) / (liveWeight + nextWeight);
+        require(wnvda.balanceOf(operator) == PRICE - minerShare, "worker share");
+        require(mining.pendingRewardPool() == liveAmount, "live power");
+        require(next.pendingRewardPool() == minerShare - liveAmount, "next power");
+        require(liveWeight * 3 == nextWeight, "power tracks the locks");
     }
 
     function test_registry_does_not_take_hype() public {

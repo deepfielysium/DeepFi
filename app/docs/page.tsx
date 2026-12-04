@@ -58,7 +58,7 @@ const THESIS: [string, string][] = [
   ['Mining', 'Lock $DeepFi, earn wNVDAx every hour.'],
   ['Treasury', 'Every trade fee is claimed and published.'],
   ['Rigs', 'The treasury buys GPU compute over time.'],
-  ['Agents', 'Agents pay per call. Revenue returns to miners.'],
+  ['Agents', 'Agents pay per call. The answering computer is paid for the work. A fee share returns to miners by power.'],
 ];
 
 const ECO: { name: string; role: string }[] = [
@@ -283,8 +283,17 @@ export default function DocsPage() {
             <section id="registry" className="docs-section panel">
               <h2>Agent registry</h2>
               <p>
-                The registry lists a model and a price in wNVDAx. It is in the source and
-                has no address, so this site cannot take a marketplace payment.
+                {contracts.AGENT_REGISTRY ? (
+                  <>
+                    The registry is on Elysium at <a href={`${explorer}/address/${contracts.AGENT_REGISTRY}`}>{contracts.AGENT_REGISTRY}</a>.
+                    A paid answer keeps 95% for the computer that did the work. The other 5% is split by mining power across the live lock and the next lock. This site does not send the payment.
+                  </>
+                ) : (
+                  <>
+                    The registry lists a model and a price in wNVDAx. It is in the source and
+                    has no address, so this site takes no marketplace payment.
+                  </>
+                )}
               </p>
               <p>
                 A caller names the highest price they will pay. A listed price above that
@@ -300,10 +309,11 @@ export default function DocsPage() {
                 refund and takes the payment back.
               </p>
               <p>
-                The operator’s share is chosen when the contract is deployed, and it is
-                not published here. It is not the 3% trade tax. The registry does not
+                The 95/5 shares are constants. They are not the 3% trade tax, and they
+                are not the 0.1% keeper fee. The registry does not
                 move a mining lock, and it does not call the vault. Hourly mining stays
-                on the live contract above.
+                on the live contract above. The fee share also reaches the next lock,
+                in proportion to its mining power.
               </p>
               <p>
                 <a href="https://github.com/deepfielysium/DeepFi/blob/main/contracts/AgentRegistry.sol">Read the registry source</a>.
@@ -451,7 +461,7 @@ export default function DocsPage() {
               <ul className="docs-links">
                 <li><a href={explorer}>Elysium explorer</a>. Every call and receipt</li>
                 <li><a href="/app/treasury">Treasury</a>. Pools, creator earn, epoch receipts</li>
-                <li><a href="https://github.com/deepfielysium/DeepFi">Source</a>. Contracts and tests. The registry has no address. The next lock is <a href={`${explorer}/address/${contracts.MINING_CONTRACT_Q}`}>0x26884F30F405a8ef2db8fDFA18182Faf55D1C3D4</a></li>
+                <li><a href="https://github.com/deepfielysium/DeepFi">Source</a>. Contracts and tests. {contracts.AGENT_REGISTRY ? <>The registry is <a href={`${explorer}/address/${contracts.AGENT_REGISTRY}`}>{contracts.AGENT_REGISTRY}</a>.</> : <>The registry has no address.</>} The next lock is <a href={`${explorer}/address/${contracts.MINING_CONTRACT_Q}`}>0x26884F30F405a8ef2db8fDFA18182Faf55D1C3D4</a></li>
                 <li><a href="https://montramarkets.xyz/docs">Montra docs</a>. The launchpad underneath</li>
               </ul>
             </section>

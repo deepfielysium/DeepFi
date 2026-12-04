@@ -13,11 +13,13 @@ interface IERC20 {
 interface IMiningReward {
     function rewardToken() external view returns (address);
     function depositReward(uint256 amount) external;
+    function computeTotalMiningPowerAt(uint256 t) external view returns (uint256);
 }
 
 /**
  * @title DeepFi AgentRegistry
- * @notice Frame for the agent marketplace. Not deployed. Listing a model
+ * @notice Frame for the agent marketplace. A deployment can exist before
+ * arm(). Until that call it takes no payment. Listing a model
  * buys no machine.
  *
  * Q2 marketplace. listModel records a name and a wNVDAx price.
@@ -37,16 +39,26 @@ interface IMiningReward {
  * day the treasury pays for it, DeepFi registers like any operator and
  * the invoice is published off-chain. Nothing here buys it.
  *
- * An accepted or settled call pays the operator their share and deposits
- * the rest into the mining reward pool. The split is fixed in the
- * constructor. It is not the 3% trade-tax target. The only admin act is
- * renounceOwnership.
+ * A paid answer is a service fee, not an hourly mining reward and not the
+ * 3% trade tax. The computer that answered keeps the worker share. The
+ * fee share is deposited into the mining pools and those pools pay miners
+ * by power, which is the split the mining contracts already run. The
+ * 0.1% keeper cut stays inside the mining contract. arm() names the
+ * payment token and the two pools once. It does not choose a rate.
+ * Until that call this contract takes nothing.
  */
 contract AgentRegistry {
-    IERC20 public immutable payment;
-    IMiningReward public immutable mining;
-    uint256 public immutable operatorBps;
-    uint256 public immutable minerBps;
+    IERC20 public payment;
+    IMiningReward public liveMining;
+    IMiningReward public nextMining;
+    /// Worker share of a service fee. The answering computer did the work.
+    /// 95% matches the default fee cut a Livepeer orchestrator keeps.
+    uint256 public constant OPERATOR_BPS = 9500;
+    /// Fee share of a service fee. Livepeer's default passes 5% of a job's
+    /// fee to delegators. Here that share is split by mining power.
+    uint256 public constant MINER_BPS = 500;
+    /// False until arm(). Market calls revert while this is false.
+    bool public armed;
     /// A rig is serving only while its operator has beaten within this window.
     /// A dead process cannot leave the rig open.
     uint256 public constant HEARTBEAT = 90 seconds;
@@ -100,6 +112,7 @@ contract AgentRegistry {
     event CallServed(uint256 indexed callId, address indexed operator, uint256 operatorAmount, uint256 minerAmount, bytes32 answer);
     event CallRefunded(uint256 indexed callId, address indexed caller, uint256 escrow);
     event OwnershipRenounced(address indexed previousOwner);
+    event RegistryArmed(address indexed payment, address indexed liveMining, address indexed nextMining);
 
     modifier onlyOwner() {
         require(msg.sender == owner, "Only owner");
@@ -114,18 +127,31 @@ contract AgentRegistry {
         _guard = 1;
     }
 
-    constructor(address _payment, address _mining, uint256 _operatorBps, uint256 _minerBps) {
-        require(_payment != address(0) && _mining != address(0), "Invalid address");
-        require(IMiningReward(_mining).rewardToken() == _payment, "Payment is not the mining reward token");
-        require(_operatorBps > 0 && _minerBps > 0 && _operatorBps + _minerBps == 10000, "Split must pay both");
-        payment = IERC20(_payment);
-        mining = IMiningReward(_mining);
-        operatorBps = _operatorBps;
-        minerBps = _minerBps;
+    modifier whenArmed() {
+        require(armed, "Registry is not open");
+        _;
+    }
+
+    constructor() {
         owner = msg.sender;
     }
 
-    function listModel(bytes32 name, uint256 price) external returns (uint256 modelId) {
+    /// @notice Names the payment token and the two mining pools once.
+    /// The worker share and the fee share are constants. A second call reverts.
+    function arm(address _payment, address _live, address _next) external onlyOwner {
+        require(!armed, "Already open");
+        require(_payment != address(0) && _live != address(0) && _next != address(0), "Invalid address");
+        require(_live != _next, "One pool");
+        require(IMiningReward(_live).rewardToken() == _payment, "Payment is not the mining reward token");
+        require(IMiningReward(_next).rewardToken() == _payment, "Payment is not the mining reward token");
+        payment = IERC20(_payment);
+        liveMining = IMiningReward(_live);
+        nextMining = IMiningReward(_next);
+        armed = true;
+        emit RegistryArmed(_payment, _live, _next);
+    }
+
+    function listModel(bytes32 name, uint256 price) external whenArmed returns (uint256 modelId) {
         require(name != bytes32(0), "Empty name");
         require(price > 0, "Empty price");
         modelId = ++modelCount;
@@ -133,7 +159,7 @@ contract AgentRegistry {
         emit ModelListed(modelId, msg.sender, name, price);
     }
 
-    function setPrice(uint256 modelId, uint256 price) external {
+    function setPrice(uint256 modelId, uint256 price) external whenArmed {
         Model storage model = models[modelId];
         require(msg.sender == model.lister, "Only the lister");
         require(model.listed, "Model not listed");
@@ -142,7 +168,7 @@ contract AgentRegistry {
         emit PriceSet(modelId, price);
     }
 
-    function unlist(uint256 modelId) external {
+    function unlist(uint256 modelId) external whenArmed {
         Model storage model = models[modelId];
         require(msg.sender == model.lister, "Only the lister");
         require(model.listed, "Model not listed");
@@ -152,7 +178,7 @@ contract AgentRegistry {
 
     /// @notice The operator brings the computer. The beat starts at zero.
     /// Registration pulls no tokens and buys nothing.
-    function registerRig(bytes32 label) external returns (uint256 rigId) {
+    function registerRig(bytes32 label) external whenArmed returns (uint256 rigId) {
         require(label != bytes32(0), "Empty label");
         rigId = ++rigCount;
         rigs[rigId] = Rig({operator: msg.sender, label: label, beat: 0});
@@ -166,27 +192,27 @@ contract AgentRegistry {
     }
 
     /// @notice Refresh the heartbeat. The VPS tool calls this while it is alive.
-    function beat(uint256 rigId) external {
+    function beat(uint256 rigId) external whenArmed {
         _setBeat(rigId, true);
     }
 
     /// @notice Explicit stop. A zero beat takes no payment and answers nothing.
-    function setServing(uint256 rigId, bool on) external {
+    function setServing(uint256 rigId, bool on) external whenArmed {
         _setBeat(rigId, on);
     }
 
-    function bindModel(uint256 rigId, uint256 modelId) external {
+    function bindModel(uint256 rigId, uint256 modelId) external whenArmed {
         _setBound(rigId, modelId, true);
     }
 
-    function unbindModel(uint256 rigId, uint256 modelId) external {
+    function unbindModel(uint256 rigId, uint256 modelId) external whenArmed {
         _setBound(rigId, modelId, false);
     }
 
     /// @notice Take the listed price only while the rig's heartbeat is fresh
     /// and the price is within the caller's max. The tokens move after that
     /// check, and the call is still unanswered.
-    function pay(uint256 modelId, uint256 rigId, uint256 maxPrice) external nonReentrant returns (uint256 callId) {
+    function pay(uint256 modelId, uint256 rigId, uint256 maxPrice) external nonReentrant whenArmed returns (uint256 callId) {
         Model storage model = models[modelId];
         Rig storage rig = rigs[rigId];
         require(model.listed, "Model not listed");
@@ -218,7 +244,7 @@ contract AgentRegistry {
     /// @notice The operator records an answer. A dark computer cannot.
     /// Funds stay in escrow. Any non-zero word is accepted here, and the
     /// caller can reject it until REVIEW ends.
-    function serve(uint256 callId, bytes32 answer) external nonReentrant {
+    function serve(uint256 callId, bytes32 answer) external nonReentrant whenArmed {
         Call storage c = calls[callId];
         require(c.escrow > 0 && !c.served && !c.refunded && c.answeredAt == 0, "Call is not open");
         Rig storage rig = rigs[c.rigId];
@@ -232,14 +258,14 @@ contract AgentRegistry {
     }
 
     /// @notice The caller releases the split before the review hour ends.
-    function accept(uint256 callId) external nonReentrant {
+    function accept(uint256 callId) external nonReentrant whenArmed {
         require(msg.sender == calls[callId].caller, "Only the caller");
         require(calls[callId].answeredAt != 0, "No answer");
         _release(callId);
     }
 
     /// @notice After REVIEW, the split is paid. The caller can no longer refund.
-    function settle(uint256 callId) external nonReentrant {
+    function settle(uint256 callId) external nonReentrant whenArmed {
         Call storage c = calls[callId];
         require(c.answeredAt != 0, "No answer");
         require(block.timestamp > uint256(c.answeredAt) + REVIEW, "Review open");
@@ -248,7 +274,7 @@ contract AgentRegistry {
 
     /// @notice The caller takes the escrow back. After an answer, this stays
     /// open only until REVIEW ends.
-    function refund(uint256 callId) external nonReentrant {
+    function refund(uint256 callId) external nonReentrant whenArmed {
         Call storage c = calls[callId];
         require(msg.sender == c.caller, "Only the caller");
         require(c.escrow > 0 && !c.served && !c.refunded, "Call is not open");
@@ -272,17 +298,29 @@ contract AgentRegistry {
         require(c.escrow > 0 && !c.served && !c.refunded, "Call is not open");
         Rig storage rig = rigs[c.rigId];
         uint256 escrow = c.escrow;
-        uint256 operatorAmount = (escrow * operatorBps) / 10000;
+        uint256 operatorAmount = (escrow * OPERATOR_BPS) / 10000;
         uint256 minerAmount = escrow - operatorAmount;
         require(operatorAmount > 0 && minerAmount > 0, "Split too small");
+
+        uint256 liveWeight = liveMining.computeTotalMiningPowerAt(block.timestamp);
+        uint256 nextWeight = nextMining.computeTotalMiningPowerAt(block.timestamp);
+        uint256 totalWeight = liveWeight + nextWeight;
+        uint256 liveAmount = totalWeight == 0 ? minerAmount : (minerAmount * liveWeight) / totalWeight;
+        uint256 nextAmount = minerAmount - liveAmount;
 
         c.served = true;
         c.escrow = 0;
 
         require(payment.transfer(rig.operator, operatorAmount), "Operator transfer failed");
-        require(payment.approve(address(mining), minerAmount), "Approve failed");
-        mining.depositReward(minerAmount);
+        _deposit(liveMining, liveAmount);
+        _deposit(nextMining, nextAmount);
         emit CallServed(callId, rig.operator, operatorAmount, minerAmount, c.answer);
+    }
+
+    function _deposit(IMiningReward pool, uint256 amount) internal {
+        if (amount == 0) return;
+        require(payment.approve(address(pool), amount), "Approve failed");
+        pool.depositReward(amount);
     }
 
     function _setBeat(uint256 rigId, bool on) internal {
