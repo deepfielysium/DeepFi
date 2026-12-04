@@ -462,6 +462,9 @@ button { font: inherit; }
 .frame-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .frame-steps li { display: grid; gap: 4px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .frame-steps .eyebrow { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.mkt-panel { margin-top: 20px; }
+.mkt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.mkt-actions a { text-decoration: none; }
 .panel-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .panel-head p, .muted { color: var(--ink-3); font-size: 0.93rem; }
 .panel-head p { margin-top: 4px; }

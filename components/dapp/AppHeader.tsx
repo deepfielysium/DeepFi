@@ -11,6 +11,7 @@ import { useI18n } from '@/lib/i18n';
 const LINKS = [
   { href: '/app', key: 'nav.mine' as const },
   { href: '/app/treasury', key: 'nav.treasury' as const },
+  { href: '/app/marketplace', key: 'nav.market' as const },
 ];
 
 export default function AppHeader() {
