@@ -8,6 +8,7 @@ import {DeepFiToken} from "../contracts/DeepFiToken.sol";
 interface VmReg {
     function prank(address) external;
     function deal(address, uint256) external;
+    function warp(uint256) external;
 }
 address constant HEVM_REG = address(uint160(uint256(keccak256("hevm cheat code"))));
 
@@ -102,24 +103,57 @@ contract AgentRegistryTest {
         uint256 beforeBal = wnvda.balanceOf(address(reg));
         vm.prank(operator);
         uint256 rigId = reg.registerRig(LABEL);
-        (address who,, bool serving) = reg.rigs(rigId);
+        (address who,, uint64 beat) = reg.rigs(rigId);
         require(who == operator, "operator");
-        require(!serving, "starts dark");
+        require(beat == 0 && !reg.isServing(rigId), "starts dark");
         require(wnvda.balanceOf(address(reg)) == beforeBal, "no tokens");
     }
 
-    function test_pay_waits_until_a_computer_is_serving() public {
+    function test_a_dark_computer_takes_nothing() public {
         vm.prank(caller);
         uint256 modelId = reg.listModel(NAME, PRICE);
         vm.prank(operator);
         uint256 rigId = reg.registerRig(LABEL);
         vm.prank(operator);
         reg.bindModel(rigId, modelId);
+        uint256 beforeBal = wnvda.balanceOf(caller);
         vm.prank(caller);
         wnvda.approve(address(reg), PRICE);
         vm.prank(caller);
         try reg.pay(modelId, rigId) returns (uint256) { _reverted(true); } catch { _reverted(false); }
+        require(wnvda.balanceOf(caller) == beforeBal, "nothing taken");
+        require(wnvda.balanceOf(address(reg)) == 0, "nothing held");
+        require(reg.callCount() == 0, "no call");
         require(mining.pendingRewardPool() == 0, "pool untouched");
+    }
+
+    function test_a_stale_heartbeat_releases_and_takes_nothing_more() public {
+        (uint256 modelId, uint256 rigId) = _listAndArm();
+        uint256 callId = _pay(modelId, rigId);
+        vm.warp(block.timestamp + reg.HEARTBEAT() + 1);
+        require(!reg.isServing(rigId), "stale");
+
+        vm.prank(operator);
+        try reg.serve(callId, ANSWER) { _reverted(true); } catch { _reverted(false); }
+
+        uint256 beforeBal = wnvda.balanceOf(caller);
+        vm.prank(caller);
+        reg.refund(callId);
+        require(wnvda.balanceOf(caller) == beforeBal + PRICE, "released");
+
+        vm.prank(caller);
+        wnvda.approve(address(reg), PRICE);
+        vm.prank(caller);
+        try reg.pay(modelId, rigId) returns (uint256) { _reverted(true); } catch { _reverted(false); }
+        require(wnvda.balanceOf(address(reg)) == 0, "nothing held");
+
+        vm.prank(operator);
+        reg.beat(rigId);
+        require(reg.isServing(rigId), "fresh");
+        vm.prank(caller);
+        uint256 again = reg.pay(modelId, rigId);
+        (,,, uint256 escrow,, bool served,) = reg.calls(again);
+        require(escrow == PRICE && !served, "paid, unanswered");
     }
 
     function test_pay_does_not_answer() public {

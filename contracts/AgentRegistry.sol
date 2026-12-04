@@ -21,8 +21,9 @@ interface IMiningReward {
  * buys no machine.
  *
  * Q2 marketplace. listModel records a name and a wNVDAx price.
- * pay escrows that price against one rig. The call stays unanswered
- * until that rig's operator serves it.
+ * pay takes wNVDAx only while the operator's heartbeat is fresh, and it
+ * does not answer the call. A stale heartbeat takes nothing. serve answers
+ * only while that same heartbeat is fresh.
  * Q2 operators. registerRig is the operator's own computer. serving
  * starts off. DeepFi does not buy the first machine and has no
  * function that purchases hardware.
@@ -42,6 +43,9 @@ contract AgentRegistry {
     IMiningReward public immutable mining;
     uint256 public immutable operatorBps;
     uint256 public immutable minerBps;
+    /// A rig is serving only while its operator has beaten within this window.
+    /// A dead process cannot leave the rig open.
+    uint256 public constant HEARTBEAT = 90 seconds;
 
     address public owner;
 
@@ -59,7 +63,7 @@ contract AgentRegistry {
     struct Rig {
         address operator;
         bytes32 label;
-        bool serving;
+        uint64 beat;
     }
 
     struct Call {
@@ -137,20 +141,29 @@ contract AgentRegistry {
         emit ModelUnlisted(modelId);
     }
 
-    /// @notice The operator brings the computer. serving starts false.
+    /// @notice The operator brings the computer. The beat starts at zero.
     /// Registration pulls no tokens and buys nothing.
     function registerRig(bytes32 label) external returns (uint256 rigId) {
         require(label != bytes32(0), "Empty label");
         rigId = ++rigCount;
-        rigs[rigId] = Rig({operator: msg.sender, label: label, serving: false});
+        rigs[rigId] = Rig({operator: msg.sender, label: label, beat: 0});
         emit RigRegistered(rigId, msg.sender, label);
     }
 
-    function setServing(uint256 rigId, bool serving) external {
-        Rig storage rig = rigs[rigId];
-        require(msg.sender == rig.operator, "Only the operator");
-        rig.serving = serving;
-        emit ServingSet(rigId, serving);
+    /// @notice True only inside HEARTBEAT of the operator's last beat.
+    function isServing(uint256 rigId) public view returns (bool) {
+        uint64 last = rigs[rigId].beat;
+        return last != 0 && block.timestamp <= uint256(last) + HEARTBEAT;
+    }
+
+    /// @notice Refresh the heartbeat. The VPS tool calls this while it is alive.
+    function beat(uint256 rigId) external {
+        _setBeat(rigId, true);
+    }
+
+    /// @notice Explicit stop. A zero beat takes no payment and answers nothing.
+    function setServing(uint256 rigId, bool on) external {
+        _setBeat(rigId, on);
     }
 
     function bindModel(uint256 rigId, uint256 modelId) external {
@@ -161,15 +174,15 @@ contract AgentRegistry {
         _setBound(rigId, modelId, false);
     }
 
-    /// @notice Escrow the listed price. The call is not served here,
-    /// even though a computer has to be serving before the escrow opens.
+    /// @notice Take the listed price only while the rig's heartbeat is fresh.
+    /// The tokens move after that check, and the call is still unanswered.
     function pay(uint256 modelId, uint256 rigId) external nonReentrant returns (uint256 callId) {
         Model storage model = models[modelId];
         Rig storage rig = rigs[rigId];
         require(model.listed, "Model not listed");
         require(rig.operator != address(0), "Unknown rig");
         require(bound[rigId][modelId], "Rig does not serve this model");
-        require(rig.serving, "No computer serving");
+        require(isServing(rigId), "No computer serving");
 
         uint256 beforeBal = payment.balanceOf(address(this));
         require(payment.transferFrom(msg.sender, address(this), model.price), "Payment failed");
@@ -196,7 +209,7 @@ contract AgentRegistry {
         require(c.escrow > 0 && !c.served && !c.refunded, "Call is not open");
         Rig storage rig = rigs[c.rigId];
         require(msg.sender == rig.operator, "Only the operator");
-        require(rig.serving, "No computer serving");
+        require(isServing(c.rigId), "No computer serving");
         require(answer != bytes32(0), "Empty answer");
 
         uint256 escrow = c.escrow;
@@ -231,6 +244,13 @@ contract AgentRegistry {
     function renounceOwnership() external onlyOwner {
         owner = address(0);
         emit OwnershipRenounced(msg.sender);
+    }
+
+    function _setBeat(uint256 rigId, bool on) internal {
+        Rig storage rig = rigs[rigId];
+        require(msg.sender == rig.operator, "Only the operator");
+        rig.beat = on ? uint64(block.timestamp) : 0;
+        emit ServingSet(rigId, on);
     }
 
     function _setBound(uint256 rigId, uint256 modelId, bool on) internal {

@@ -8,6 +8,9 @@
     "start": "next start",
     "check": "node scripts/check-chain.mjs",
     "keeper": "node scripts/keeper.mjs",
+    "operator": "node scripts/operator.mjs",
+    "operator-backend": "node scripts/operator-backend.mjs",
+    "operator-e2e": "node scripts/operator-e2e.mjs",
     "brand": "node scripts/brand.mjs"
   },
   "dependencies": {
