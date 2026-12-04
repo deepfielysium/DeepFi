@@ -5,14 +5,17 @@ import { usePathname } from 'next/navigation';
 import Logo from '@/components/Logo';
 import { useMiner } from './MinerProvider';
 import { CHAIN, fmt, short } from '@/lib/chain';
+import LanguageSwitch from '@/components/LanguageSwitch';
+import { useI18n } from '@/lib/i18n';
 
 const LINKS = [
-  { href: '/app', label: 'Mine' },
-  { href: '/app/treasury', label: 'Treasury' },
+  { href: '/app', key: 'nav.mine' as const },
+  { href: '/app/treasury', key: 'nav.treasury' as const },
 ];
 
 export default function AppHeader() {
   const path = usePathname();
+  const { t } = useI18n();
   const { address, pos, busy, connect, disconnect } = useMiner();
 
   return (
@@ -24,12 +27,13 @@ export default function AppHeader() {
             {LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={path === l.href ? 'page' : undefined}>
-                  {l.label}
+                  {t(l.key)}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
+        <LanguageSwitch />
         <span className="chain-chip">
           <span className="dot" /> {CHAIN.name}
         </span>
@@ -40,16 +44,16 @@ export default function AppHeader() {
               <span className="wallet-bal">{fmt(pos.wallet)} DeepFi</span>
             </summary>
             <div className="wallet-menu">
-              <p className="eyebrow">Connected</p>
+              <p className="eyebrow">{t('app.connected')}</p>
               <p className="mono wallet-addr">{address}</p>
               <button type="button" className="btn-line" onClick={disconnect}>
-                Disconnect
+                {t('app.disconnect')}
               </button>
             </div>
           </details>
         ) : (
           <button type="button" className="btn-solid" onClick={connect} disabled={!!busy}>
-            {busy === 'Connecting wallet' ? 'Connecting…' : 'Connect wallet'}
+            {busy === 'Connecting wallet' ? t('app.connecting') : t('app.connect')}
           </button>
         )}
       </div>

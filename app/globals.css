@@ -27,7 +27,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), "PingFang SC", "PingFang TC", "Hiragino Sans GB", "Microsoft YaHei", "Microsoft JhengHei", "Noto Sans SC", "Noto Sans TC", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -82,7 +82,26 @@ button { font: inherit; }
 .iso-art { display: inline-block; vertical-align: middle; }
 .iso-art svg { width: 100%; height: 100%; }
 
-.nav { display: flex; align-items: center; gap: 32px; padding-block: 22px; }
+.nav { position: relative; z-index: 4; display: flex; align-items: center; gap: 32px; padding-block: 22px; }
+.lang-menu { position: relative; flex: none; margin-left: 10px; }
+.lang-switch {
+  cursor: pointer; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 700; font-size: 0.86rem;
+  padding: 10px 14px; min-width: 4.6rem;
+}
+.lang-menu ul {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 16.5rem;
+  margin: 0; padding: 6px; list-style: none; background: var(--card); border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(15 42 31 / 0.16);
+}
+.lang-menu li button {
+  width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: left;
+  border: 0; background: transparent; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit;
+}
+.lang-menu li button[aria-selected='true'],
+.lang-menu li button:hover { background: var(--mint-50); }
+.lang-menu small { color: var(--ink-3); font-size: 0.75rem; font-weight: 500; }
+.app-head .lang-menu { margin-left: 0; }
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
 .nav-links { display: flex; gap: 28px; margin-left: 12px; }
 .nav-links a { text-decoration: none; font-weight: 500; font-size: 0.97rem; }
@@ -102,7 +121,7 @@ button { font: inherit; }
 }
 .nav-menu summary::-webkit-details-marker { display: none; }
 .nav-menu ul {
-  position: absolute; right: 0; top: calc(100% + 8px); width: 210px; z-index: 10; background: var(--card);
+  position: absolute; left: 0; top: calc(100% + 8px); width: 210px; z-index: 10; background: var(--card);
   border-radius: 12px; padding: 8px; box-shadow: 0 12px 32px rgb(15 42 31 / 0.15);
 }
 .nav-menu a { display: block; padding: 11px 12px; border-radius: 8px; text-decoration: none; }
@@ -361,6 +380,8 @@ button { font: inherit; }
   .hero-art { width: 190%; max-width: none; flex: none; }
   .nav-social { display: none; }
   .btn-nav { margin-left: auto; padding: 11px 14px; }
+  .lang-menu { margin-left: 8px; }
+  .lang-switch { padding: 10px 12px; }
   .updates { grid-template-columns: 1fr; gap: 16px; }
   .updates-head { flex-direction: row; align-items: center; }
   .stats-row { grid-template-columns: repeat(2, 1fr); }
@@ -438,6 +459,9 @@ button { font: inherit; }
 .app-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .panel h2 { font-size: 1.2rem; font-weight: 600; }
+.frame-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.frame-steps li { display: grid; gap: 4px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.frame-steps .eyebrow { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .panel-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .panel-head p, .muted { color: var(--ink-3); font-size: 0.93rem; }
 .panel-head p { margin-top: 4px; }

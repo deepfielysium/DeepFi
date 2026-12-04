@@ -6,6 +6,8 @@ import AutoRefresh from '@/components/AutoRefresh';
 import { fetchCreatorFees, fetchInflows, treasuryAddress, type CreatorFees } from '@/lib/montra';
 import { simNetwork, simLatestEpoch, simReceipts, simFees, simInflows } from '@/lib/sim';
 import { MINING_ADDRESS } from '@/lib/contracts';
+import Tr from '@/components/Tr';
+import type { Key } from '@/lib/i18n';
 
 export const metadata: Metadata = { title: 'DeepFi App | Treasury' };
 export const dynamic = 'force-dynamic';
@@ -37,11 +39,11 @@ export default async function TreasuryPage() {
   const receipts = sim ? simReceipts() : realReceipts;
   const fees = realFees ?? (sim ? simFees() : null);
   const inflows = sim ? simInflows() : (realInflows ?? []);
-  const POOLS = [
-    { label: 'wNVDAx reward pool', value: net ? `${poolFmt(net.pendingReward)} wNVDAx` : '—', note: 'Accumulating this epoch' },
-    { label: 'HYPE reward pool', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'Accumulating this epoch' },
-    { label: 'DeepFi reward pool', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'Penalties recycle here' },
-    { label: 'DeepFi locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked, 2)) + ' DeepFi' : '—', note: net ? `${fmt(net.miners)} active miner${net.miners === 1 ? '' : 's'}` : 'RPC unreachable — retrying' },
+  const POOLS: { label: Key; value: string; note: Key; vars?: Record<string, string | number> }[] = [
+    { label: 'tre.nvda', value: net ? `${poolFmt(net.pendingReward)} wNVDAx` : '—', note: 'tre.accrue' },
+    { label: 'tre.hype', value: net ? `${fmt(net.pendingNative, 4)} HYPE` : '—', note: 'tre.accrue' },
+    { label: 'tre.deepfi', value: net ? `${fmt(net.pendingDeepfi, 4)} DeepFi` : '—', note: 'tre.pen' },
+    { label: 'stat.locked', value: net ? (net.totalStaked >= 1e6 ? `${fmt(net.totalStaked / 1e6, 2)}M` : fmt(net.totalStaked, 2)) + ' DeepFi' : '—', note: net ? (net.miners === 1 ? 'tre.one' : 'tre.miners') : 'tre.rpc', vars: net ? { n: fmt(net.miners) } : undefined },
   ];
 
   return (
@@ -49,8 +51,8 @@ export default async function TreasuryPage() {
       <AutoRefresh />
       <div className="app-title">
         <div>
-          <h1>Treasury</h1>
-          <p>Every tax split, burn and payout, each with its receipt.</p>
+          <h1><Tr k="nav.treasury" /></h1>
+          <p><Tr k="tre.lede" /></p>
         </div>
         <p className="epoch-pill">
           <span className="dot" /> {sim ? 'simulation · live data starts at deploy' : latest ? `Last epoch · ${new Date(latest.endTime).toUTCString().slice(5, 25)}` : net && net.miners > 0 ? `Epoch ${fmt(net.epoch)} open · ${net.miners === 1 ? '1 miner' : `${fmt(net.miners)} miners`} on the clock` : 'First epoch settling soon'}
@@ -60,9 +62,9 @@ export default async function TreasuryPage() {
       <dl className="kpis">
         {POOLS.map((p) => (
           <div key={p.label}>
-            <dt>{p.label}</dt>
+            <dt><Tr k={p.label} /></dt>
             <dd>{p.value}</dd>
-            <small>{p.note}</small>
+            <small><Tr k={p.note} vars={p.vars} /></small>
           </div>
         ))}
       </dl>
@@ -72,8 +74,8 @@ export default async function TreasuryPage() {
           <section className="panel" aria-labelledby="tax-title">
             <div className="panel-head">
               <div>
-                <h2 id="tax-title">Where the 3% trade tax goes</h2>
-                <p>The 30% mining slice is the ceiling when the whole supply is locked. What miners actually receive is that slice times locked ÷ supply. The figures under the list are what moved.</p>
+                <h2 id="tax-title"><Tr k="tax.eye" /></h2>
+                <p><Tr k="tax.note" /></p>
               </div>
               <IsoArt model="pie" box={96} />
             </div>
@@ -83,10 +85,10 @@ export default async function TreasuryPage() {
               ))}
             </div>
             <ul className="tax-list wide">
-              {TAX.map((t) => (
-                <li key={t.label}>
-                  <span>{t.label}</span>
-                  <b>{t.pct}%</b>
+              {TAX.map((item) => (
+                <li key={item.label}>
+                  <span><Tr k={item.label === 'Treasury' ? 'tax.treasury' : item.label === 'Mining pool' ? 'tax.mining' : item.label === 'Operator reserve' ? 'tax.operator' : 'tax.burn'} /></span>
+                  <b>{item.pct}%</b>
                 </li>
               ))}
             </ul>
@@ -100,8 +102,8 @@ export default async function TreasuryPage() {
           <section className="panel" aria-labelledby="earn-title">
             <div className="panel-head">
               <div>
-                <h2 id="earn-title">Creator earn</h2>
-                <p>Montra trade fees owed to the treasury, claimed automatically by the keeper.</p>
+                <h2 id="earn-title"><Tr k="tre.earn" /></h2>
+                <p><Tr k="tre.earnP" /></p>
               </div>
               <IsoArt model="coins" box={72} />
             </div>
@@ -146,7 +148,7 @@ export default async function TreasuryPage() {
           <section className="panel" aria-labelledby="receipts-title">
             <div className="panel-head">
               <div>
-                <h2 id="receipts-title">Epoch receipts</h2>
+                <h2 id="receipts-title"><Tr k="foot.receipts" /></h2>
                 <p>Settled by the Foreman, today in UTC.</p>
               </div>
               <IsoArt model="report" box={72} />
@@ -175,7 +177,7 @@ export default async function TreasuryPage() {
           </section>
 
           <section className="panel" aria-labelledby="phase-title">
-            <h2 id="phase-title">Roadmap, as receipts</h2>
+            <h2 id="phase-title"><Tr k="tre.phases" /></h2>
             <ol className="phases">
               {PHASES.map((p) => {
                 const live = 'live' in p && realNet && p.live?.(realNet, realFees) ? 'Done' : p.state;
@@ -204,8 +206,8 @@ function BurnSupplyPanel({ burn }: { burn: BurnSupply | null }) {
     <section className="panel" id="burn" aria-labelledby="burn-title">
       <div className="panel-head">
         <div>
-          <h2 id="burn-title">Burned supply</h2>
-          <p>DeepFi held by the dead address. This balance is read from the chain on each refresh.</p>
+          <h2 id="burn-title"><Tr k="tre.burn" /></h2>
+          <p><Tr k="tre.burnP" /></p>
         </div>
         <IsoArt model="burn" box={72} />
       </div>

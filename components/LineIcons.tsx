@@ -29,7 +29,8 @@ export function EpochIcon() {
       <path d="M14 72 V80 A46 26 0 0 0 106 80 V72" />
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2;
-        return <circle key={i} cx={60 + Math.cos(a) * 38} cy={72 + Math.sin(a) * 21.5} r={i % 3 ? 1 : 2} fill="currentColor" stroke="none" />;
+        const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
+        return <circle key={i} cx={r4(60 + Math.cos(a) * 38)} cy={r4(72 + Math.sin(a) * 21.5)} r={i % 3 ? 1 : 2} fill="currentColor" stroke="none" />;
       })}
       <path d="M60 72 L60 56 M60 72 L84 79" strokeWidth="1.6" />
       <ellipse cx="60" cy="72" rx="56" ry="33" strokeDasharray="3 4" />

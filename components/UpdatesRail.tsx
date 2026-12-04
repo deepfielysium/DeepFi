@@ -3,22 +3,24 @@
 import { useRef } from 'react';
 import IsoArt from './IsoArt';
 import type { Model } from './IsoArt';
+import { useI18n } from '@/lib/i18n';
 
 type Update = { title: string; model: Model; href: string };
 
 export default function UpdatesRail({ items }: { items: Update[] }) {
+  const { t } = useI18n();
   const rail = useRef<HTMLDivElement>(null);
   const move = (dir: number) => rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: 'smooth' });
 
   return (
     <div className="updates">
       <div className="updates-head">
-        <h2>Latest from the mine</h2>
+        <h2>{t('upd.h')}</h2>
         <div className="updates-nav">
-          <button type="button" onClick={() => move(-1)} aria-label="Previous updates">
+          <button type="button" onClick={() => move(-1)} aria-label={t('upd.prev')}>
             <Arrow dir="left" />
           </button>
-          <button type="button" onClick={() => move(1)} aria-label="Next updates">
+          <button type="button" onClick={() => move(1)} aria-label={t('upd.next')}>
             <Arrow dir="right" />
           </button>
         </div>
@@ -31,7 +33,7 @@ export default function UpdatesRail({ items }: { items: Update[] }) {
             </span>
             <span className="update-body">
               <span className="update-title">{u.title}</span>
-              <span className="link-arrow">Read more</span>
+              <span className="link-arrow">{t('upd.more')}</span>
             </span>
           </a>
         ))}
