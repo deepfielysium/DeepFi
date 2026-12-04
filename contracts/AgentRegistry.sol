@@ -21,9 +21,12 @@ interface IMiningReward {
  * buys no machine.
  *
  * Q2 marketplace. listModel records a name and a wNVDAx price.
- * pay takes wNVDAx only while the operator's heartbeat is fresh, and it
- * does not answer the call. A stale heartbeat takes nothing. serve answers
- * only while that same heartbeat is fresh.
+ * pay takes wNVDAx only while the operator's heartbeat is fresh, and only
+ * up to the max the caller passes. It does not answer the call. A stale
+ * heartbeat takes nothing. serve records an answer only while that same
+ * heartbeat is fresh. An answer is not a proof of computation. The caller
+ * can refund it for REVIEW. After that hour, settle pays the split.
+ * This contract does not call the quantum vault.
  * Q2 operators. registerRig is the operator's own computer. serving
  * starts off. DeepFi does not buy the first machine and has no
  * function that purchases hardware.
@@ -34,9 +37,10 @@ interface IMiningReward {
  * day the treasury pays for it, DeepFi registers like any operator and
  * the invoice is published off-chain. Nothing here buys it.
  *
- * A served call pays the operator their share and deposits the rest into
- * the mining reward pool. The split is fixed in the constructor. It is
- * not the 3% trade-tax target. The only admin act is renounceOwnership.
+ * An accepted or settled call pays the operator their share and deposits
+ * the rest into the mining reward pool. The split is fixed in the
+ * constructor. It is not the 3% trade-tax target. The only admin act is
+ * renounceOwnership.
  */
 contract AgentRegistry {
     IERC20 public immutable payment;
@@ -46,6 +50,9 @@ contract AgentRegistry {
     /// A rig is serving only while its operator has beaten within this window.
     /// A dead process cannot leave the rig open.
     uint256 public constant HEARTBEAT = 90 seconds;
+    /// How long the caller can reject an answer. This is not a proof the
+    /// computer did the work. After it, refund is closed and settle pays.
+    uint256 public constant REVIEW = 1 hours;
 
     address public owner;
 
@@ -74,6 +81,7 @@ contract AgentRegistry {
         bytes32 answer;
         bool served;
         bool refunded;
+        uint64 answeredAt;
     }
 
     mapping(uint256 => Model) public models;
@@ -88,6 +96,7 @@ contract AgentRegistry {
     event ServingSet(uint256 indexed rigId, bool serving);
     event ModelBound(uint256 indexed rigId, uint256 indexed modelId, bool bound);
     event CallPaid(uint256 indexed callId, address indexed caller, uint256 indexed modelId, uint256 rigId, uint256 escrow);
+    event CallAnswered(uint256 indexed callId, address indexed operator, bytes32 answer);
     event CallServed(uint256 indexed callId, address indexed operator, uint256 operatorAmount, uint256 minerAmount, bytes32 answer);
     event CallRefunded(uint256 indexed callId, address indexed caller, uint256 escrow);
     event OwnershipRenounced(address indexed previousOwner);
@@ -174,18 +183,21 @@ contract AgentRegistry {
         _setBound(rigId, modelId, false);
     }
 
-    /// @notice Take the listed price only while the rig's heartbeat is fresh.
-    /// The tokens move after that check, and the call is still unanswered.
-    function pay(uint256 modelId, uint256 rigId) external nonReentrant returns (uint256 callId) {
+    /// @notice Take the listed price only while the rig's heartbeat is fresh
+    /// and the price is within the caller's max. The tokens move after that
+    /// check, and the call is still unanswered.
+    function pay(uint256 modelId, uint256 rigId, uint256 maxPrice) external nonReentrant returns (uint256 callId) {
         Model storage model = models[modelId];
         Rig storage rig = rigs[rigId];
         require(model.listed, "Model not listed");
         require(rig.operator != address(0), "Unknown rig");
         require(bound[rigId][modelId], "Rig does not serve this model");
         require(isServing(rigId), "No computer serving");
+        uint256 price = model.price;
+        require(price <= maxPrice, "Price above the caller's max");
 
         uint256 beforeBal = payment.balanceOf(address(this));
-        require(payment.transferFrom(msg.sender, address(this), model.price), "Payment failed");
+        require(payment.transferFrom(msg.sender, address(this), price), "Payment failed");
         uint256 got = payment.balanceOf(address(this)) - beforeBal;
         require(got > 0, "Nothing received");
 
@@ -197,41 +209,50 @@ contract AgentRegistry {
             escrow: got,
             answer: bytes32(0),
             served: false,
-            refunded: false
+            refunded: false,
+            answeredAt: 0
         });
         emit CallPaid(callId, msg.sender, modelId, rigId, got);
     }
 
-    /// @notice The operator of the rig answers. A dark computer cannot.
-    /// The miner's share is deposited into the existing mining contract.
+    /// @notice The operator records an answer. A dark computer cannot.
+    /// Funds stay in escrow. Any non-zero word is accepted here, and the
+    /// caller can reject it until REVIEW ends.
     function serve(uint256 callId, bytes32 answer) external nonReentrant {
         Call storage c = calls[callId];
-        require(c.escrow > 0 && !c.served && !c.refunded, "Call is not open");
+        require(c.escrow > 0 && !c.served && !c.refunded && c.answeredAt == 0, "Call is not open");
         Rig storage rig = rigs[c.rigId];
         require(msg.sender == rig.operator, "Only the operator");
         require(isServing(c.rigId), "No computer serving");
         require(answer != bytes32(0), "Empty answer");
 
-        uint256 escrow = c.escrow;
-        uint256 operatorAmount = (escrow * operatorBps) / 10000;
-        uint256 minerAmount = escrow - operatorAmount;
-        require(operatorAmount > 0 && minerAmount > 0, "Split too small");
-
-        c.served = true;
         c.answer = answer;
-        c.escrow = 0;
-
-        require(payment.transfer(rig.operator, operatorAmount), "Operator transfer failed");
-        require(payment.approve(address(mining), minerAmount), "Approve failed");
-        mining.depositReward(minerAmount);
-        emit CallServed(callId, rig.operator, operatorAmount, minerAmount, answer);
+        c.answeredAt = uint64(block.timestamp);
+        emit CallAnswered(callId, msg.sender, answer);
     }
 
-    /// @notice The caller takes the escrow back when nobody has answered.
+    /// @notice The caller releases the split before the review hour ends.
+    function accept(uint256 callId) external nonReentrant {
+        require(msg.sender == calls[callId].caller, "Only the caller");
+        require(calls[callId].answeredAt != 0, "No answer");
+        _release(callId);
+    }
+
+    /// @notice After REVIEW, the split is paid. The caller can no longer refund.
+    function settle(uint256 callId) external nonReentrant {
+        Call storage c = calls[callId];
+        require(c.answeredAt != 0, "No answer");
+        require(block.timestamp > uint256(c.answeredAt) + REVIEW, "Review open");
+        _release(callId);
+    }
+
+    /// @notice The caller takes the escrow back. After an answer, this stays
+    /// open only until REVIEW ends.
     function refund(uint256 callId) external nonReentrant {
         Call storage c = calls[callId];
         require(msg.sender == c.caller, "Only the caller");
         require(c.escrow > 0 && !c.served && !c.refunded, "Call is not open");
+        require(c.answeredAt == 0 || block.timestamp <= uint256(c.answeredAt) + REVIEW, "Review closed");
         uint256 escrow = c.escrow;
         c.refunded = true;
         c.escrow = 0;
@@ -244,6 +265,24 @@ contract AgentRegistry {
     function renounceOwnership() external onlyOwner {
         owner = address(0);
         emit OwnershipRenounced(msg.sender);
+    }
+
+    function _release(uint256 callId) internal {
+        Call storage c = calls[callId];
+        require(c.escrow > 0 && !c.served && !c.refunded, "Call is not open");
+        Rig storage rig = rigs[c.rigId];
+        uint256 escrow = c.escrow;
+        uint256 operatorAmount = (escrow * operatorBps) / 10000;
+        uint256 minerAmount = escrow - operatorAmount;
+        require(operatorAmount > 0 && minerAmount > 0, "Split too small");
+
+        c.served = true;
+        c.escrow = 0;
+
+        require(payment.transfer(rig.operator, operatorAmount), "Operator transfer failed");
+        require(payment.approve(address(mining), minerAmount), "Approve failed");
+        mining.depositReward(minerAmount);
+        emit CallServed(callId, rig.operator, operatorAmount, minerAmount, c.answer);
     }
 
     function _setBeat(uint256 rigId, bool on) internal {

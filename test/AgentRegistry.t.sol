@@ -96,7 +96,7 @@ contract AgentRegistryTest {
         vm.prank(caller);
         wnvda.approve(address(reg), PRICE);
         vm.prank(caller);
-        callId = reg.pay(modelId, rigId);
+        callId = reg.pay(modelId, rigId, PRICE);
     }
 
     function test_register_pulls_no_tokens() public {
@@ -120,7 +120,7 @@ contract AgentRegistryTest {
         vm.prank(caller);
         wnvda.approve(address(reg), PRICE);
         vm.prank(caller);
-        try reg.pay(modelId, rigId) returns (uint256) { _reverted(true); } catch { _reverted(false); }
+        try reg.pay(modelId, rigId, PRICE) returns (uint256) { _reverted(true); } catch { _reverted(false); }
         require(wnvda.balanceOf(caller) == beforeBal, "nothing taken");
         require(wnvda.balanceOf(address(reg)) == 0, "nothing held");
         require(reg.callCount() == 0, "no call");
@@ -144,22 +144,22 @@ contract AgentRegistryTest {
         vm.prank(caller);
         wnvda.approve(address(reg), PRICE);
         vm.prank(caller);
-        try reg.pay(modelId, rigId) returns (uint256) { _reverted(true); } catch { _reverted(false); }
+        try reg.pay(modelId, rigId, PRICE) returns (uint256) { _reverted(true); } catch { _reverted(false); }
         require(wnvda.balanceOf(address(reg)) == 0, "nothing held");
 
         vm.prank(operator);
         reg.beat(rigId);
         require(reg.isServing(rigId), "fresh");
         vm.prank(caller);
-        uint256 again = reg.pay(modelId, rigId);
-        (,,, uint256 escrow,, bool served,) = reg.calls(again);
+        uint256 again = reg.pay(modelId, rigId, PRICE);
+        (,,, uint256 escrow,, bool served,,) = reg.calls(again);
         require(escrow == PRICE && !served, "paid, unanswered");
     }
 
     function test_pay_does_not_answer() public {
         (uint256 modelId, uint256 rigId) = _listAndArm();
         uint256 callId = _pay(modelId, rigId);
-        (,,, uint256 escrow, bytes32 answer, bool served, bool refunded) = reg.calls(callId);
+        (,,, uint256 escrow, bytes32 answer, bool served, bool refunded,) = reg.calls(callId);
         require(escrow == PRICE, "escrow");
         require(answer == bytes32(0) && !served && !refunded, "unanswered");
         require(mining.pendingRewardPool() == 0, "pool untouched");
@@ -181,11 +181,21 @@ contract AgentRegistryTest {
         reg.setServing(rigId, true);
         vm.prank(operator);
         reg.serve(callId, ANSWER);
+        (,,, uint256 held, bytes32 posted, bool paid,, uint64 answeredAt) = reg.calls(callId);
+        require(!paid && held == PRICE && posted == ANSWER && answeredAt != 0, "answered, unpaid");
+        require(mining.pendingRewardPool() == 0 && wnvda.balanceOf(operator) == 0, "funds still escrowed");
 
+        vm.prank(stranger);
+        try reg.accept(callId) { _reverted(true); } catch { _reverted(false); }
+        vm.prank(operator);
+        try reg.serve(callId, ANSWER) { _reverted(true); } catch { _reverted(false); }
+
+        vm.prank(caller);
+        reg.accept(callId);
         uint256 operatorAmount = (PRICE * OPERATOR_BPS) / 10000;
         require(wnvda.balanceOf(operator) == operatorAmount, "operator share");
         require(mining.pendingRewardPool() == PRICE - operatorAmount, "miner share");
-        (,,, uint256 escrow, bytes32 answer, bool served,) = reg.calls(callId);
+        (,,, uint256 escrow, bytes32 answer, bool served,,) = reg.calls(callId);
         require(served && escrow == 0 && answer == ANSWER, "served");
     }
 
@@ -227,8 +237,8 @@ contract AgentRegistryTest {
         vm.prank(caller);
         fee.approve(address(feeReg), PRICE);
         vm.prank(caller);
-        uint256 callId = feeReg.pay(modelId, rigId);
-        (,,, uint256 escrow,, bool served,) = feeReg.calls(callId);
+        uint256 callId = feeReg.pay(modelId, rigId, PRICE);
+        (,,, uint256 escrow,, bool served,,) = feeReg.calls(callId);
         require(escrow == (PRICE * 9) / 10, "delta");
         require(!served, "unanswered");
     }
@@ -250,6 +260,89 @@ contract AgentRegistryTest {
         reg.renounceOwnership();
         require(reg.owner() == address(0), "renounced");
         try reg.renounceOwnership() { _reverted(true); } catch { _reverted(false); }
+    }
+
+    function test_a_raised_price_takes_nothing() public {
+        address lister = address(0x1157);
+        vm.prank(lister);
+        uint256 modelId = reg.listModel(NAME, PRICE);
+        vm.prank(operator);
+        uint256 rigId = reg.registerRig(LABEL);
+        vm.prank(operator);
+        reg.bindModel(rigId, modelId);
+        vm.prank(operator);
+        reg.setServing(rigId, true);
+        vm.prank(lister);
+        reg.setPrice(modelId, PRICE * 2);
+        vm.prank(caller);
+        wnvda.approve(address(reg), PRICE * 2);
+        uint256 beforeBal = wnvda.balanceOf(caller);
+        vm.prank(caller);
+        try reg.pay(modelId, rigId, PRICE) returns (uint256) { _reverted(true); } catch { _reverted(false); }
+        require(wnvda.balanceOf(caller) == beforeBal, "nothing taken");
+        require(reg.callCount() == 0, "no call");
+    }
+
+    function test_a_lower_price_charges_the_lower_one() public {
+        (uint256 modelId, uint256 rigId) = _listAndArm();
+        vm.prank(caller);
+        reg.setPrice(modelId, PRICE / 2);
+        vm.prank(caller);
+        wnvda.approve(address(reg), PRICE);
+        vm.prank(caller);
+        uint256 callId = reg.pay(modelId, rigId, PRICE);
+        (,,, uint256 escrow,,,,) = reg.calls(callId);
+        require(escrow == PRICE / 2, "lower price");
+        require(wnvda.balanceOf(caller) == 1_000 ether - PRICE / 2, "charged the list price");
+    }
+
+    function test_a_junk_answer_can_be_refunded() public {
+        (uint256 modelId, uint256 rigId) = _listAndArm();
+        uint256 callId = _pay(modelId, rigId);
+        vm.prank(operator);
+        reg.serve(callId, bytes32(uint256(1)));
+        require(mining.pendingRewardPool() == 0, "unpaid");
+        uint256 beforeBal = wnvda.balanceOf(caller);
+        vm.prank(caller);
+        reg.refund(callId);
+        require(wnvda.balanceOf(caller) == beforeBal + PRICE, "refunded");
+        require(wnvda.balanceOf(operator) == 0, "operator got nothing");
+    }
+
+    function test_settle_waits_out_the_review() public {
+        (uint256 modelId, uint256 rigId) = _listAndArm();
+        uint256 callId = _pay(modelId, rigId);
+        vm.prank(operator);
+        reg.serve(callId, ANSWER);
+        vm.prank(stranger);
+        try reg.settle(callId) { _reverted(true); } catch { _reverted(false); }
+        vm.warp(block.timestamp + reg.REVIEW() + 1);
+        vm.prank(caller);
+        try reg.refund(callId) { _reverted(true); } catch { _reverted(false); }
+        vm.prank(stranger);
+        reg.settle(callId);
+        uint256 operatorAmount = (PRICE * OPERATOR_BPS) / 10000;
+        require(wnvda.balanceOf(operator) == operatorAmount, "operator share");
+        require(wnvda.balanceOf(stranger) == 0, "settler unpaid");
+        require(mining.pendingRewardPool() == PRICE - operatorAmount, "miner share");
+    }
+
+    function test_a_marketplace_call_leaves_the_mining_lock() public {
+        address miner = address(0xA11CE);
+        deepfi.transfer(miner, 10_000 ether);
+        vm.prank(miner);
+        deepfi.approve(address(mining), 10_000 ether);
+        vm.prank(miner);
+        mining.lock(10_000 ether);
+        (uint256 modelId, uint256 rigId) = _listAndArm();
+        uint256 callId = _pay(modelId, rigId);
+        vm.prank(operator);
+        reg.serve(callId, ANSWER);
+        vm.prank(caller);
+        reg.accept(callId);
+        (uint256 locked,,,) = mining.miners(miner);
+        require(locked == 10_000 ether, "lock stayed");
+        require(mining.totalStaked() == 10_000 ether, "stake stayed");
     }
 
     function test_registry_does_not_take_hype() public {

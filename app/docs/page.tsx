@@ -32,7 +32,7 @@ const RULES: [string, string][] = [
   ['Epoch length', '1 hour. advanceEpoch() settles it, permissionless'],
   ['Keeper fee', '0.1% of each pool snapshot, paid to the settler'],
   ['Mining deposit', '30% of creator fees × DeepFi locked ÷ 1B supply. The 30% is the ceiling at full supply'],
-  ['Top-up', 'Adds to the lock and restarts the whole ramp'],
+  ['Top-up', 'A new lock keeps its own clock. It does not restart an older lock'],
   ['Withdraw', 'Day 22 onward: 10% of the original lock per full day'],
   ['Emergency exit', '90% back at once; 10% recycles into the DeepFi pool'],
 ];
@@ -48,7 +48,7 @@ const FUNCS: [string, string][] = [
   ['advanceEpoch()', 'Settle the hourly epoch. Anyone may call it'],
   ['claim(uint256) / claimBatch(uint256[])', 'Collect your share of settled epochs'],
   ['withdraw()', 'Pull the unlocked portion of a lock'],
-  ['emergencyExit()', 'Leave early: 90% back, rewards forfeited'],
+  ['emergencyExit()', 'Any day: 90% back, 10% to the pool. A settled claim can still be collected'],
   ['depositReward(uint256)', 'Fund the wNVDAx reward pool'],
   ['depositRevenue(uint256)', 'Fund the HYPE (payable) and DeepFi pools'],
   ['setRewardToken(address)', 'Wire wNVDAx. Owner-only, once, before keys are renounced'],
@@ -83,7 +83,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Is DeepFi quantum-resistant?',
-    a: `No. Elysium accounts stay ECDSA, and so do miner locks. The first Lamport release of ${quantum.proof.amount} was authorized by 256 keccak preimages. The upgrade is a hardened vault: it rejects an empty or repeated next commitment and binds chain id. That vault has released three times, 0.003 HYPE, then 1 HYPE, then 0.1 HYPE, and each key signed once. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain.`,
+    a: `No. Elysium accounts stay ECDSA. Locks on the live mining contract stay on the account key. The first release of ${quantum.proof.amount} was authorized by 256 keccak preimages. The upgrade is a hardened vault: it rejects an empty or repeated next commitment and binds chain id. That vault has released three times, 0.003 HYPE, then 1 HYPE, then 0.1 HYPE, and each key signed once. Shor does not apply to that check. Grover lowers the ideal preimage search to about 2^128 queries, which is not the same thing as a quantum-proof chain. A separate mining contract in the source would use that same check before a lock leaves. It has no address. The vault stays a vault.`,
   },
   {
     q: 'Where do creator fees actually go?',
@@ -120,6 +120,8 @@ export default function DocsPage() {
             <a href="#tax">Trade tax</a>
             <a href="#ecosystem">Ecosystem</a>
             <a href="#contract">Contract</a>
+            <a href="#registry">Agent registry</a>
+            <a href="#next-lock">Next lock</a>
             <a href="#quantum">Quantum horizon</a>
             <a href="#faq">FAQ</a>
             <a href="#verify">Verify</a>
@@ -278,6 +280,68 @@ export default function DocsPage() {
               </table>
             </section>
 
+            <section id="registry" className="docs-section panel">
+              <h2>Agent registry</h2>
+              <p>
+                The registry lists a model and a price in wNVDAx. It is in the source and
+                has no address, so this site cannot take a marketplace payment.
+              </p>
+              <p>
+                A caller names the highest price they will pay. A listed price above that
+                max takes nothing. If the lister lowers the price, the caller pays the
+                lower one. The payment is taken only while the operator’s computer has
+                checked in within ninety seconds.
+              </p>
+              <p>
+                An answer does not pay by itself. For one hour the caller can refund a
+                bad answer, or accept it and release the split. After that hour the
+                refund is closed and the same split can be settled. The hour is not a
+                proof the computer did the work. If nobody answers, the caller calls
+                refund and takes the payment back.
+              </p>
+              <p>
+                The operator’s share is chosen when the contract is deployed, and it is
+                not published here. It is not the 3% trade tax. The registry does not
+                move a mining lock, and it does not call the vault. Hourly mining stays
+                on the live contract above.
+              </p>
+              <p>
+                <a href="https://github.com/deepfielysium/DeepFi/blob/main/contracts/AgentRegistry.sol">Read the registry source</a>.
+              </p>
+            </section>
+
+            <section id="next-lock" className="docs-section panel">
+              <h2>Next lock</h2>
+              <p>
+                Day 21 is when a lock on the live contract reaches full mining power.
+                The tokens do not all come home that day. From the next day, 10% of the
+                lock can be withdrawn, and another 10% each full day. The whole lock
+                can be withdrawn on day 31. What is still locked keeps mining.
+              </p>
+              <p>
+                There is also an immediate exit, open any day, including after day 21.
+                It returns 90% at once. The other 10% stays in the pool. An hourly
+                reward that was already settled can still be claimed after either exit.
+              </p>
+              <p>
+                A miner who wants the hash check leaves through one of those two exits
+                first. The tokens return to that miner’s own wallet. They can then lock
+                again in a separate contract. That contract is in the source and has no
+                address. A lock that is still inside the live contract stays there.
+                The live contract does not gain a second exit.
+              </p>
+              <p>
+                On the next contract, the account key can add to the lock and can claim
+                an hour. It cannot withdraw the lock, and it cannot take the immediate
+                exit. Those two exits use 256 keccak256 preimages. One key signs once.
+                The vault already on Elysium stays a vault. It does not become the
+                mining contract.
+              </p>
+              <p>
+                <a href="https://github.com/deepfielysium/DeepFi/blob/main/contracts/MiningContractQ.sol">Read the next contract</a>.
+              </p>
+            </section>
+
             <section id="quantum" className="docs-section panel">
               <h2>Quantum horizon</h2>
               <p>
@@ -350,7 +414,7 @@ export default function DocsPage() {
                   <span className="docs-step-n">03</span>
                   <div>
                     <b>Two vaults</b>
-                    <p>The first receipt is the original vault. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. The upgrade is the hardened vault. It does both. Its releases are 0.003 HYPE, then 1 HYPE, then 0.1 HYPE.</p>
+                    <p>The first receipt is the original vault. Its message has no chain id, and that contract does not reject an empty or repeated next commitment. Do not send new funds to it. The upgrade is the hardened vault. It does both. Its releases are 0.003 HYPE, then 1 HYPE, then 0.1 HYPE.</p>
                   </div>
                 </li>
                 <li>
@@ -385,7 +449,7 @@ export default function DocsPage() {
               <ul className="docs-links">
                 <li><a href={explorer}>Elysium explorer</a>. Every call and receipt</li>
                 <li><a href="/app/treasury">Treasury</a>. Pools, creator earn, epoch receipts</li>
-                <li>Source. Contracts, tests, keeper — repo opens at launch</li>
+                <li><a href="https://github.com/deepfielysium/DeepFi">Source</a>. Contracts and tests. The registry and the next lock have no address</li>
                 <li><a href="https://montramarkets.xyz/docs">Montra docs</a>. The launchpad underneath</li>
               </ul>
             </section>

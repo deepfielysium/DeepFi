@@ -8,6 +8,8 @@
 //
 // An answer is submitted only when the backend returns a non-empty body.
 // This process does not invent one. The chain stores the hash of that body.
+// Answering does not pay. The caller can refund a bad answer for REVIEW.
+// After that hour, anyone can settle the same split.
 //
 // OPERATOR_KEY signs the beat and the answer. It is read from the environment
 // and never printed. The registry has no address until it is deployed, so
@@ -24,7 +26,7 @@ const CHAINS = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/chains.json'),
 const ABI = [
   'function HEARTBEAT() view returns (uint256)',
   'function callCount() view returns (uint256)',
-  'function calls(uint256) view returns (address caller, uint256 modelId, uint256 rigId, uint256 escrow, bytes32 answer, bool served, bool refunded)',
+  'function calls(uint256) view returns (address caller, uint256 modelId, uint256 rigId, uint256 escrow, bytes32 answer, bool served, bool refunded, uint64 answeredAt)',
   'function isServing(uint256 rigId) view returns (bool)',
   'function rigs(uint256 rigId) view returns (address operator, bytes32 label, uint64 beat)',
   'function beat(uint256 rigId)',
@@ -133,7 +135,7 @@ async function tick() {
   const count = await registry.callCount();
   for (let i = 1n; i <= count; i++) {
     const call = await registry.calls(i);
-    if (call.rigId !== BigInt(rigId) || call.served || call.refunded || call.escrow === 0n) continue;
+    if (call.rigId !== BigInt(rigId) || call.served || call.refunded || call.escrow === 0n || call.answeredAt !== 0n) continue;
     const content = await answerBody(i, call.modelId);
     if (content.length === 0) {
       console.error(`call ${i} has no answer yet. it stays refundable.`);
@@ -146,7 +148,7 @@ async function tick() {
     }
     const tx = await registry.serve(i, ethers.keccak256(ethers.toUtf8Bytes(content)));
     await tx.wait();
-    console.error(`call ${i} served`);
+    console.error(`call ${i} answered. the payment stays in escrow.`);
   }
 }
 
