@@ -286,7 +286,7 @@ export default function DocsPage() {
                 {contracts.AGENT_REGISTRY ? (
                   <>
                     The registry is on Elysium at <a href={`${explorer}/address/${contracts.AGENT_REGISTRY}`}>{contracts.AGENT_REGISTRY}</a>.
-                    A paid answer keeps 95% for the computer that did the work. The other 5% is split by mining power across the live lock and the next lock. This site does not send the payment.
+                    A paid answer keeps 95% for the computer that did the work. The other 5% is split by mining power across the live lock and the next lock. The first answer to record is Yes or No at 0.01 wNVDAx. The chain has not recorded that row yet. This site does not send the payment.
                   </>
                 ) : (
                   <>
